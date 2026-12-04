@@ -118,10 +118,13 @@ img,video{display:block;max-width:100%}
 
 /* mechanical: the real CAD, seen from above, moved by the two motors */
 .mech{display:grid;grid-template-columns:minmax(0,.5fr) minmax(0,1fr);gap:4vw;align-items:center;width:100%;max-width:1400px}
-.xystage{position:relative;height:min(74vh,760px);border-radius:26px;background:radial-gradient(70% 70% at 50% 45%,#f3f5ff,#fff 75%);overflow:hidden}
+.xystage{position:relative;height:min(74vh,760px);border-radius:26px;background:radial-gradient(70% 70% at 50% 45%,#f3f5ff,#fff 75%);overflow:visible}
 #xy3d{position:absolute;inset:0;width:100%;height:100%}
 .mlab{position:absolute;transform:translate(-50%,-50%);font:600 12px var(--mono);color:#fff;padding:4px 9px;border-radius:999px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .4s}
 .mlab.a{background:var(--acc)}.mlab.b{background:var(--hot)}
+.meq{position:absolute;transform:translate(-50%,-50%);font:600 clamp(15px,1.25vw,19px) var(--sans);letter-spacing:-.01em;padding:7px 14px;border-radius:12px;background:rgba(255,255,255,.92);box-shadow:0 0 0 1.5px currentColor,0 14px 30px -18px rgba(20,30,80,.45);pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .5s}
+.meq i{font-family:Georgia,"Times New Roman",serif;font-size:1.1em;font-weight:400}
+.meq.a{color:var(--acc)}.meq.b{color:var(--hot)}
 .readout{display:none;position:absolute;left:18px;bottom:14px;font:12px var(--mono);color:var(--muted)}
 .readout b{font-weight:600}.readout .a{color:var(--acc)}.readout .b{color:var(--hot)}
 .moves{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -228,10 +231,12 @@ img,video{display:block;max-width:100%}
 .tl tr:nth-child(3) td span{background:#e6f6ee}
 
 /* bloopers */
-.bloop{display:grid;grid-template-columns:repeat(4,minmax(0,min(21vh,240px)));justify-content:center;gap:18px 26px;margin-top:22px}
+.bloop-in{display:grid;grid-template-columns:minmax(0,300px) 1fr;align-items:center;gap:40px}
+.bloop{display:grid;grid-template-columns:repeat(3,minmax(0,min(27vh,300px)));justify-content:center;gap:20px 28px}
 .polaroid{background:#fff;border-radius:16px;padding:12px 12px 16px;box-shadow:0 24px 50px -28px rgba(20,30,80,.45),0 0 0 1px var(--line);transform:rotate(var(--r)) translateY(30px);opacity:0;transition:all .8s var(--ease);transition-delay:var(--d)}
 .on .polaroid{transform:rotate(var(--r));opacity:1}
 .on .polaroid:hover{transform:rotate(0) scale(1.04);transition-delay:0s}
+.bloop .polaroid{cursor:zoom-in}.bloop .polaroid.zoom{cursor:zoom-out}
 .polaroid .ph{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;text-align:center;font:12px var(--mono);color:var(--muted);background:repeating-linear-gradient(135deg,#f6f7f3 0 10px,#eff1ec 10px 20px)}
 .polaroid .ph img,.polaroid .ph video{width:100%;height:100%;object-fit:cover;border-radius:10px}
 .polaroid p{margin:12px 2px 0;font-weight:600;letter-spacing:-.02em;font-size:clamp(18px,1.6vw,23px)}
@@ -244,6 +249,15 @@ img,video{display:block;max-width:100%}
 .bts img,.bts video{width:100%;height:100%;object-fit:cover}
 .end .ring{width:84px;height:84px;margin:0 auto 26px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 16px #fff,0 0 0 3px var(--ink);opacity:0;transform:scale(.6);transition:all .8s var(--ease)}
 .on .ring{opacity:1;transform:none}
+/* the skit video plays behind the thank-you, muted and darkened so the words stay readable */
+.end .bg{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);object-fit:cover;filter:blur(4px) saturate(1.1);transform:scale(1.08);transition:transform 6s var(--ease)}
+.end.on .bg{transform:none}
+.end .shade{position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 62%,rgba(8,10,16,.72),rgba(8,10,16,.5) 70%),linear-gradient(180deg,rgba(8,10,16,.25),rgba(8,10,16,.6))}
+.end .inner{position:relative;z-index:1}
+.end .say{color:#fff}
+.end .say.small{color:rgba(255,255,255,.7)}
+.end .lede{color:rgba(255,255,255,.72)}
+.end .lede a{color:#fff;text-underline-offset:3px}
 
 /* inspiration */
 .insp{display:grid;grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr);gap:24px;align-items:center;margin-top:34px}
@@ -293,7 +307,7 @@ img,video{display:block;max-width:100%}
 .mate:hover::after{transform:scale(1.5)}
 .mate .av{position:relative;width:min(150px,17vh);height:min(150px,17vh);border-radius:50%;padding:4px;background:#0d0f0e;box-shadow:0 8px 16px -8px rgba(0,0,0,.4)}
 .mate .av div{width:100%;height:100%;border-radius:50%;border:3px solid #fff;background:var(--soft);display:grid;place-items:center;font:600 22px var(--sans);color:var(--ink);overflow:hidden}
-.mate .av img{width:100%;height:100%;object-fit:cover;transform:scale(1.18)}
+.mate .av img{width:100%;height:100%;object-fit:cover}
 .mate b{display:block;margin-top:14px;font-size:22px;letter-spacing:-.025em}
 .mate span{display:block;font:12px var(--mono);color:var(--acc);margin-top:3px}
 .mate .ig{position:relative;z-index:1;display:inline-block;margin-top:10px;font:12px var(--mono);color:var(--ink);text-decoration:none;padding:4px 10px;border-radius:999px;background:var(--soft)}
@@ -367,6 +381,17 @@ img,video{display:block;max-width:100%}
 .shot img{width:100%;height:100%;object-fit:cover}
 .shot.whole img{object-fit:contain}
 .shot figcaption{position:absolute;left:14px;bottom:14px;font:12px var(--mono);color:#fff;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:999px}
+/* duo shot: photo of the printed part beside the same part isolated in the CAD */
+.shot.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:#fff;overflow:visible}
+.shot.duo .half{position:relative;border-radius:24px;overflow:hidden;opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .7s var(--ease)}
+.shot.duo.cur .half{opacity:1;transform:none}
+.shot.duo.cur .half.cad{transition-delay:.18s}
+.shot.duo .photo{background:#111;box-shadow:0 30px 60px -34px rgba(20,30,80,.55)}
+.shot.duo .cad{background:radial-gradient(80% 70% at 50% 45%,#f3f5ff,#fff 75%);box-shadow:0 0 0 1px var(--line),0 30px 60px -34px rgba(20,30,80,.35)}
+.shot.duo .cad::before{content:'';position:absolute;inset:0;background-image:linear-gradient(#e9ecf5 1px,transparent 1px),linear-gradient(90deg,#e9ecf5 1px,transparent 1px);background-size:28px 28px;-webkit-mask-image:radial-gradient(70% 60% at 50% 55%,#000,transparent);mask-image:radial-gradient(70% 60% at 50% 55%,#000,transparent);opacity:.8}
+.shot.duo canvas{position:relative;display:block;width:100%;height:100%}
+.shot .pill{position:absolute;left:14px;bottom:14px;font:12px var(--mono);color:#fff;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:999px}
+.shot .pill.light{color:var(--acc);background:var(--acc-soft)}
 
 /* wordmark (reveal): the o is a puck seen slightly from above; it glides in and settles into the word */
 .mark{text-shadow:0 .035em .06em rgba(13,15,14,.12)}
@@ -387,7 +412,7 @@ img,video{display:block;max-width:100%}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.w,.rise,.eyebrow,.polaroid,.stage,.score{opacity:1;transform:none;filter:none}.filmbox{transform:none;border-radius:0}}
 @media (max-width:900px){.insp{grid-template-columns:1fr}.insp .arrow{display:none}.team{grid-template-columns:1fr 1fr}.evidence{gap:20px}.photos{height:44vh}.filmbox .phone{right:50%;transform:translate(50%,-50%)!important;height:62vh}.filmbox .cap{right:7vw;bottom:6vh}.ff{right:8vw}
   .build,.split{grid-template-columns:1fr}.stage{height:46vh}.prow{flex-wrap:wrap}.pl{flex-basis:100%}.pa{display:none}.pc{flex:1 1 40%}.chain{flex-wrap:wrap;gap:10px}.chain li{flex:1 1 30%}.chain li::after{display:none}.ebody{grid-template-columns:1fr}.clip{display:none}.team .mate{flex-basis:calc(50% - 10px)}.tl{font-size:12px}
-  .bloop{grid-template-columns:1fr 1fr}.bts{grid-template-columns:repeat(3,1fr)}.bts figure:nth-child(n+4){display:none}.tabs a{padding:5px 8px}.count{display:none}.score{top:76px}.score b{font-size:32px}}
+  .bloop-in{grid-template-columns:1fr}.bloop{grid-template-columns:1fr 1fr}.bts{grid-template-columns:repeat(3,1fr)}.bts figure:nth-child(n+4){display:none}.tabs a{padding:5px 8px}.count{display:none}.score{top:76px}.score b{font-size:32px}}
 </style>
 </head>
 <body class="dark-on">
@@ -439,7 +464,7 @@ img,video{display:block;max-width:100%}
   <!-- 3 ── reveal -->
   <section class="scene" data-sfx="boom@.7 pop@2.1">
     <div class="inner" style="text-align:center">
-      <p class="say small" data-split>So we built one.</p>
+      <p class="say small" data-split>So we are building one.</p>
       <h2 class="say mark" style="font-size:clamp(70px,14vw,200px);margin-top:10px" aria-label="Puckbot."><span class="w" style="transition-delay:.7s" aria-hidden="true">Puckb<i class="po"><b></b></i>t.</span></h2>
       <p class="lede rise" style="margin:14px auto 0;transition-delay:1.1s">An air hockey robot · by PuckGang</p>
     </div>
@@ -459,11 +484,10 @@ img,video{display:block;max-width:100%}
     <div class="inner">
       <div class="eyebrow">Inspiration</div>
       <h2 class="say mid" data-split>Inspiration: PuckPilot (UBC)</h2>
-      <p class="lede rise" style="transition-delay:.8s">Their CoreXY gantry was our starting point. We redesigned it for our table.</p>
       <div class="insp">
         <figure class="rise pop" style="--d:.6s"><div class="ph"><img src="assets/slides/ubc_puckpilot.jpg" loading="eager" alt="PuckPilot, University of British Columbia: two students beside their CoreXY air hockey robot"></div><figcaption><b>PuckPilot</b>Univ. of British Columbia</figcaption></figure>
         <div class="arrow rise pop" style="--d:1.6s"><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M4 20H66"/><path class="hd" d="M58 10l12 10-12 10"/></svg></div>
-        <figure class="rise pop" style="--d:2.6s"><div class="ph"><img src="assets/slides/ours_cad.jpg" loading="eager" alt="Our CAD: CoreXY gantry mounted on our full-size air hockey table"></div><figcaption><b>Puckbot</b>our CAD · USC Makers</figcaption></figure>
+        <figure class="rise pop" style="--d:2.6s"><div class="ph"><img src="assets/slides/ours_cad.jpg" loading="eager" alt="CAD: CoreXY gantry mounted on our full-size air hockey table"></div><figcaption><b>Puckbot</b>CAD</figcaption></figure>
       </div>
     </div>
   </section>
@@ -475,7 +499,7 @@ img,video{display:block;max-width:100%}
         <div class="eyebrow">Mechanical</div>
         <h2 class="say mid" data-split>Mechanical overview</h2>
         <ul class="facts rise" style="transition-delay:.7s" id="facts">
-          <li class="cur">CAD finished: 44 printed parts</li>
+          <li class="cur">CAD finished, core parts printed</li>
           <li>Table sides replaced with wood, so we screw straight in</li>
           <li>Part fits tested for the gantry and table mount</li>
           <li>Camera on a tripod overhead</li>
@@ -484,10 +508,14 @@ img,video{display:block;max-width:100%}
       </div>
       <div class="stage">
         <canvas id="gantry" aria-label="3D CAD of the gantry assembling itself on the table, then spinning. Drag to orbit."></canvas>
-        <div class="hud" id="hud"><b>PB-A00</b>loading CAD</div>
+        <div class="hud" id="hud">loading CAD</div>
         <button class="replay" id="replay" type="button">replay</button>
-        <figure class="shot" data-k="1"><img src="assets/slides/bts_table.jpg" alt="Table tipped on its side while we fit the new wooden sides" loading="lazy"><figcaption>new wooden sides</figcaption></figure>
-        <figure class="shot" data-k="2"><img src="assets/slides/bts_measure.jpg" alt="Measuring and marking boards for the mount" loading="lazy"><figcaption>fit checks</figcaption></figure>
+        <figure class="shot" data-k="1"><img src="assets/slides/bts_measure.jpg" alt="Measuring and marking the boards for the new wooden table sides" loading="lazy"><figcaption>new wooden sides</figcaption></figure>
+        <!-- fit check: the printed paddle carrier in hand, next to the same part in the gantry CAD (rest ghosted) -->
+        <figure class="shot duo" data-k="2">
+          <div class="half photo"><img src="assets/slides/fit_paddle_carrier.jpg" alt="Rao holding the printed paddle carrier, with the mallet and rail block fitted" loading="lazy"><span class="pill">paddle carrier</span></div>
+          <div class="half cad"><canvas id="solo" aria-label="Gantry CAD with the paddle carrier highlighted and every other part ghosted"></canvas><span class="pill light">in the gantry</span></div>
+        </figure>
         <figure class="shot whole" data-k="3"><img src="assets/slides/bts_camera.jpg" alt="Overhead camera on a tripod, laptop showing its view of the table" loading="lazy"><figcaption>camera on a tripod</figcaption></figure>
       </div>
     </div>
@@ -499,15 +527,18 @@ img,video{display:block;max-width:100%}
       <div>
         <div class="eyebrow">Mechanical</div>
         <h2 class="say mid" data-split>CoreXY gantry</h2>
-        <p class="lede rise" style="transition-delay:.7s">Keeps the carriage in tension and uses two belt systems to move in both X and Y. Commonly used in 3D printers.</p>
+        <p class="lede rise" style="transition-delay:.7s">Chosen for high speed, using two motors and belt systems to move in both X and Y. Commonly used in 3D printers.</p>
         <div class="printers one rise" style="transition-delay:.9s">
-          <figure><img src="assets/slides/printer_voron_top.jpg" alt="Voron 2.4 3D printer seen from above: the CoreXY gantry, with the X beam and print head carriage across the frame"><figcaption><b>CoreXY gantry in a 3D printer (Voron 2.4, from above)</b><small>photo: disinterpreter, CC BY-SA 2.0</small></figcaption></figure>
+          <!-- photo: disinterpreter, CC BY-SA 2.0 -->
+          <figure><img src="assets/slides/printer_voron_top.jpg" alt="Voron 2.4 3D printer seen from above: the CoreXY gantry, with the X beam and print head carriage across the frame"><figcaption><b>CoreXY gantry in a 3D printer (Voron 2.4, from above)</b></figcaption></figure>
         </div>
       </div>
       <div class="rise" style="transition-delay:.3s">
         <div class="xystage">
           <canvas id="xy3d" aria-label="Our CAD seen from above: as motors A and B turn, the beam and mallet carriage move."></canvas>
           <span class="mlab a" id="lab-a">motor A</span><span class="mlab b" id="lab-b">motor B</span>
+          <!-- CoreXY: each motor moves its belt by x + y or x − y, so turning both together moves the mallet in x, opposite moves it in y -->
+          <span class="meq a" id="eq-a">Δ<i>A</i> = Δ<i>x</i> + Δ<i>y</i></span><span class="meq b" id="eq-b">Δ<i>B</i> = Δ<i>x</i> − Δ<i>y</i></span>
           <div class="readout" id="readout">loading CAD</div>
         </div>
       </div>
@@ -521,7 +552,7 @@ img,video{display:block;max-width:100%}
       <h2 class="say mid" data-split>Electrical overview</h2>
       <div class="ebody">
         <div class="eleft">
-          <svg class="sysd rise" style="transition-delay:.5s" viewBox="-6 20 1010 370" role="img" aria-label="System diagram: the camera sends frames to the laptop; the laptop sends target x, y to the ESP32 and gets motor positions back; the ESP32 sends 3.3 V step and direction through the level shifter, which outputs 5 V to the motor drivers; each driver powers a stepper motor and reads its encoder back; a 30 V supply powers the drivers."><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f4bff"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a1f"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0d0f0e"/></marker></defs><g><rect class="bx" x="0" y="70" width="128" height="180" rx="14"/><text class="t" x="64.0" y="162.0">Camera</text><text class="s" x="64.0" y="183.0">Arducam 120 fps</text></g><g><rect class="bx" x="174" y="70" width="128" height="180" rx="14"/><image href="assets/slides/elec_mac.jpg" x="184" y="80" width="108" height="84" preserveAspectRatio="xMidYMid slice" clip-path="inset(0 round 8px)"/><text class="t" x="238.0" y="198">Laptop</text><text class="s" x="238.0" y="219">vision + policy</text></g><g><rect class="bx" x="348" y="70" width="128" height="180" rx="14"/><image href="assets/slides/elec_esp32.jpg" x="358" y="80" width="108" height="84" preserveAspectRatio="xMidYMid slice" clip-path="inset(0 round 8px)"/><text class="t" x="412.0" y="198">ESP32</text><text class="s" x="412.0" y="219">motion control</text></g><g class="hl"><rect class="bx" x="522" y="70" width="128" height="180" rx="14"/><text class="t" x="586.0" y="162.0">Level shifter</text><text class="s" x="586.0" y="183.0">3.3 V → 5 V</text></g><g><rect class="bx" x="696" y="70" width="128" height="180" rx="14"/><path class="sep" d="M696 160.0H824"/><text class="t" x="760.0" y="117.0">Driver</text><text class="s" x="760.0" y="136.0">closed loop ×2</text><text class="t" x="760.0" y="207.0">Encoder</text><text class="s" x="760.0" y="226.0">1000 line</text><text class="cap" x="760.0" y="34">Motor driver</text></g><g><rect class="bx" x="870" y="70" width="128" height="180" rx="14"/><text class="t" x="934.0" y="162.0">Stepper</text><text class="s" x="934.0" y="183.0">NEMA 23 ×2</text></g><path class="ln" d="M131 128H165" marker-end="url(#ah)"/><text class="l" x="151.0" y="56">frames</text><path class="ln" d="M305 116H339" marker-end="url(#ah)"/><path class="ln fb" d="M345 140H311" marker-end="url(#ahb)"/><text class="l" x="325.0" y="56">target x, y</text><text class="l fbt" x="325.0" y="276">motor positions</text><path class="ln" d="M479 128H513" marker-end="url(#ah)"/><text class="l" x="499.0" y="56">STEP/DIR 3.3 V</text><path class="ln" d="M653 115.0H687" marker-end="url(#ah)"/><text class="l" x="673.0" y="56">STEP/DIR 5 V</text><path class="ln" d="M827 115.0H861" marker-end="url(#ah)"/><path class="ln fb" d="M867 205.0H833" marker-end="url(#ahb)"/><text class="l" x="847.0" y="56">current</text><text class="l fbt" x="847.0" y="276">encoder</text><g><rect class="bx" x="696" y="310" width="128" height="70" rx="14"/><text class="t" x="760.0" y="341">Power supply</text><text class="s" x="760.0" y="362">30 V (24–48 V)</text></g><path class="ln pwl" d="M760.0 307V259" marker-end="url(#ahp)"/><text class="l pwt" x="776.0" y="290" text-anchor="start">30 V</text></svg>
+          <svg class="sysd rise" style="transition-delay:.5s" viewBox="-6 20 1010 370" role="img" aria-label="System diagram: the camera sends frames to the laptop; the laptop sends target x, y to the ESP32 and gets motor positions back; the ESP32 sends 3.3 V step and direction through the level shifter, which outputs 5 V to the motor drivers; each driver powers a stepper motor and reads its encoder back; a 30 V supply powers the drivers."><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2f4bff"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff5a1f"/></marker><marker id="ahp" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0d0f0e"/></marker></defs><g><rect class="bx" x="0" y="70" width="128" height="180" rx="14"/><text class="t" x="64.0" y="162.0">Camera</text><text class="s" x="64.0" y="183.0">Arducam 120 fps</text></g><g><rect class="bx" x="174" y="70" width="128" height="180" rx="14"/><image href="assets/slides/elec_mac.jpg" x="184" y="80" width="108" height="84" preserveAspectRatio="xMidYMid slice" clip-path="inset(0 round 8px)"/><text class="t" x="238.0" y="198">Laptop</text><text class="s" x="238.0" y="219">vision + policy</text></g><g><rect class="bx" x="348" y="70" width="128" height="180" rx="14"/><image href="assets/slides/elec_esp32.jpg" x="358" y="80" width="108" height="84" preserveAspectRatio="xMidYMid slice" clip-path="inset(0 round 8px)"/><text class="t" x="412.0" y="198">ESP32</text><text class="s" x="412.0" y="219">motion control</text></g><g class="hl"><rect class="bx" x="522" y="70" width="128" height="180" rx="14"/><text class="t" x="586.0" y="162.0">Level shifter</text><text class="s" x="586.0" y="183.0">3.3 V → 5 V</text></g><g><rect class="bx" x="696" y="70" width="128" height="180" rx="14"/><path class="sep" d="M696 160.0H824"/><text class="t" x="760.0" y="117.0">Driver</text><text class="s" x="760.0" y="136.0">closed loop ×2</text><text class="t" x="760.0" y="207.0">Encoder</text><text class="s" x="760.0" y="226.0">1000 line</text><text class="cap" x="760.0" y="34">Motor driver</text></g><g><rect class="bx" x="870" y="70" width="128" height="180" rx="14"/><text class="t" x="934.0" y="162.0">Stepper</text><text class="s" x="934.0" y="183.0">NEMA 23 ×2</text></g><path class="ln" d="M131 128H165" marker-end="url(#ah)"/><text class="l" x="151.0" y="56">frames</text><path class="ln" d="M305 116H339" marker-end="url(#ah)"/><path class="ln fb" d="M345 140H311" marker-end="url(#ahb)"/><text class="l" x="325.0" y="56">target x, y</text><text class="l fbt" x="325.0" y="276">motor positions</text><path class="ln" d="M479 128H513" marker-end="url(#ah)"/><text class="l" x="499.0" y="56">STEP/DIR 3.3 V</text><path class="ln" d="M653 115.0H687" marker-end="url(#ah)"/><text class="l" x="673.0" y="56">STEP/DIR 5 V</text><path class="ln" d="M827 115.0H861" marker-end="url(#ah)"/><path class="ln fb" d="M867 205.0H833" marker-end="url(#ahb)"/><text class="l" x="847.0" y="56">current</text><text class="l fbt" x="847.0" y="276">encoder</text><g><rect class="bx" x="696" y="310" width="128" height="70" rx="14"/><text class="t" x="760.0" y="341">Power supply</text><text class="s" x="760.0" y="362">30 V (24–48 V)</text></g><path class="ln pwl" d="M760.0 307V259" marker-end="url(#ahp)"/><text class="l pwt" x="788.0" y="290" text-anchor="start">30 V</text></svg>
         </div>
         <div class="clip rise" style="transition-delay:.9s"><video class="autoplay" src="assets/slides/motors.mp4" poster="assets/slides/motors_poster.jpg" muted playsinline loop preload="none" aria-label="Driver wiring on the floor, then the NEMA 23 motor spinning"></video><span>first spin</span></div>
       </div>
@@ -551,16 +582,16 @@ img,video{display:block;max-width:100%}
       <h2 class="say mid" data-split>Project timeline</h2>
       <table class="tl rise" style="transition-delay:.5s">
         <thead><tr><th style="width:16%"></th><th>January</th><th>February</th><th>March</th><th>April</th><th>May</th></tr></thead>
-        <tbody><tr><td>Gantry</td><td><span>Finalize design</span></td><td><span>Build and mount on table</span></td><td></td><td></td><td></td></tr><tr><td>Electrical &amp; controls</td><td></td><td><span>Size and wire power supply</span></td><td><span>Measure motor speed and acceleration</span></td><td><span>Test controller on table</span></td><td></td></tr><tr><td>Software &amp; testing</td><td></td><td><span>Develop motor control software</span></td><td><span>Log motor test data</span></td><td><span>Run sim with motor data</span></td><td><span>Play against a person</span></td></tr></tbody>
+        <tbody><tr><td>Mechanical</td><td><span>Finalize design</span></td><td><span>Build and mount on table</span></td><td></td><td></td><td></td></tr><tr><td>Electrical</td><td></td><td><span>Size and wire power supply</span></td><td><span>Measure motor speed and acceleration</span></td><td><span>Test controller on table</span></td><td></td></tr><tr><td>Software</td><td></td><td><span>Develop motor control software</span></td><td><span>Log motor test data</span></td><td><span>Run sim with motor data</span></td><td><span>Play against a person</span></td></tr></tbody>
       </table>
     </div>
   </section>
 
   <!-- 8 ── bloopers -->
-  <section class="scene" id="bloop-scene" data-sfx="scratch@.15">
-    <div class="inner" style="position:relative">
-      <div class="eyebrow">Build log</div>
-      <h2 class="say mid" data-split>Bloopers</h2>
+  <section class="scene" id="bloop-scene" data-quiet>
+    <div class="inner bloop-in" style="position:relative">
+      <div><div class="eyebrow">Build log</div>
+      <h2 class="say mid" data-split>Bloopers</h2></div>
       <div class="bloop">
         <div class="polaroid" style="--r:-3deg;--d:.5s"><div class="ph"><img src="assets/slides/bloop_bit_photo.jpg" alt="Teammate smiling, holding a drill, with the drill bit stuck in the board" loading="lazy"></div><p>Drill bit 1, us 0.</p><small>the bit lives there now</small></div>
         <div class="polaroid" style="--r:2.5deg;--d:.62s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_bit.mp4" muted playsinline loop preload="none"></video></div><p>How it happened.</p><small>RIP, bit #1</small></div>
@@ -568,7 +599,6 @@ img,video{display:block;max-width:100%}
         <div class="polaroid" style="--r:3deg;--d:.86s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_table.mp4" muted playsinline loop preload="none"></video></div><p>Drilling into the table.</p><small>the table did not consent</small></div>
         <div class="polaroid" style="--r:-2deg;--d:.98s"><div class="ph"><img src="assets/slides/bloop_smashed.jpg" alt="3D-printed gantry part with its screw holes smashed through" loading="lazy"></div><p>Screw holes: forced.</p><small>the part did not survive</small></div>
         <div class="polaroid" style="--r:2.5deg;--d:1.14s"><div class="ph"><img src="assets/slides/bloop_dropped.jpg" alt="Sam in a hallway looking down at everything he just dropped, Vardhan holding his head" loading="lazy"></div><p>Sam dropped everything.</p><small>the bag gave up first</small></div>
-        <div class="polaroid" style="--r:-1.5deg;--d:1.3s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_skit.mp4" poster="assets/slides/bloop_skit.jpg" playsinline loop preload="none" aria-label="Skit competition: one of us on the floor mid-skit"></video></div><p>Skit competition.</p><small>somebody always ends up on the floor</small></div>
       </div>
       <div class="borrowed" aria-label="Tools we borrowed">
         <figure class="exhibit side" style="--r:-6deg;--d:0s"><span class="tag">Exhibit A</span>
@@ -605,7 +635,8 @@ img,video{display:block;max-width:100%}
     </div>
   </section>
 
-  <!-- 8d ── group photos -->
+  <!-- 8d ── group photos: parked for now; move the section out of the <template> to bring it back -->
+  <template id="group-photos">
   <section class="scene" data-sfx="pop@.4 pop@.5 pop@.6 pop@.7 pop@.8">
     <div class="inner">
       <div class="eyebrow">PuckGang</div>
@@ -615,9 +646,12 @@ img,video{display:block;max-width:100%}
       </div>
     </div>
   </section>
+  </template>
 
   <!-- 9 ── end -->
-  <section class="scene end" data-sfx="ding@.4">
+  <section class="scene end" data-sfx="ding@.4" data-dark>
+    <video class="autoplay bg" src="assets/slides/bloop_skit.mp4" poster="assets/slides/bloop_skit.jpg" muted playsinline loop preload="none" aria-hidden="true"></video>
+    <div class="shade" aria-hidden="true"></div>
     <div class="inner" style="text-align:center">
       <div class="bts" aria-label="Making of Puckbot">
         <figure style="--r:-2deg;--d:.1s"><img src="assets/slides/bts_measure.jpg" alt="Measuring and marking boards on the floor" loading="lazy"></figure>
@@ -628,7 +662,6 @@ img,video{display:block;max-width:100%}
       </div>
       <h2 class="say" data-split>Thank you!</h2>
       <p class="say small rise" style="transition-delay:.7s;margin-top:6px">By: PuckGang</p>
-      <p class="lede rise" style="margin:18px auto 0;transition-delay:1s">Puckbot · USC Makers · <a href="https://github.com/uscmakers/puckbot">GitHub</a> · <a href="https://www.figma.com/slides/G4Z5eb8V5124EqCAHJsoK7">Figma deck</a></p>
     </div>
   </section>
 
@@ -647,7 +680,7 @@ document.querySelectorAll('.scene').forEach(scene => {
 
 // ── team: edit this list (photo = path under assets/, or leave '' for initials) ──
 const TEAM = [
-  {name: 'Sam Doane', photo: 'assets/team/sam_kid.jpg', ig: 'sam__doane'}, {name: 'Kelly Cai', photo: 'assets/team/kelly.jpg'},
+  {name: 'Sam Doane', photo: 'assets/team/sam_kid.jpg'}, {name: 'Kelly Cai', photo: 'assets/team/kelly_kid.jpg'},
   {name: 'Rao Deng', photo: 'assets/team/rao_kid.jpg'}, {name: 'Cynthia Liu', photo: 'assets/team/cynthia_kid.jpg'},
   {name: 'Urvi Bhuwania', photo: '', ig: 'urvi.bhu5_____'}, {name: 'Vardhan Jain', photo: 'assets/team/vardhan_kid.jpg'},
   {name: 'Akshay', photo: 'assets/team/akshay.jpg'}];
@@ -742,7 +775,8 @@ const overview = (() => {
   const facts = [...document.querySelectorAll('#facts li')], shots = [...document.querySelectorAll('.shot')];
   const FIRST = 7.5, EACH = 3.6;   // seconds: the CAD gets time to assemble + spin, then each photo
   let timers = [], cur = 0;
-  const show = k => { cur = k; facts.forEach((f, i) => f.classList.toggle('cur', i === k)); shots.forEach(sh => sh.classList.toggle('cur', +sh.dataset.k === k)); };
+  const show = k => { cur = k; facts.forEach((f, i) => f.classList.toggle('cur', i === k)); shots.forEach(sh => sh.classList.toggle('cur', +sh.dataset.k === k));
+    solo.toggle(k === 2); };
   const stop = () => { timers.forEach(clearTimeout); timers = []; };
   const start = () => { stop(); show(0); };   // points only advance on Next
   facts.forEach((f, i) => f.onclick = () => { stop(); show(i); });
@@ -768,20 +802,22 @@ const twoStep = (sceneId, wait, onStep) => { let step = 0, timer = null;
            prev() { clearTimeout(timer); if (!step) return false; set(0); return true; } }; };
 const STEPPERS = {
   'build-scene': overview,
-  // bloopers: all cards, then each card zooms to the middle in turn, then the borrowed-tools reveal
-  'bloop-scene': (() => { const cards = [...document.querySelectorAll('#bloop-scene .polaroid')], n = cards.length;
+  // bloopers: every card at once (no clicking through them); click a card to zoom it, → for the borrowed-tools reveal
+  'bloop-scene': (() => { const cards = [...document.querySelectorAll('#bloop-scene .polaroid')];
     const grid = document.querySelector('#bloop-scene .bloop'), borrowed = document.querySelector('#bloop-scene .borrowed');
-    return nStep([2.5, ...cards.map(() => 4.5)], k => {
-      cards.forEach(c => { c.classList.remove('zoom'); c.style.transform = ''; c.style.transitionDelay = '0s'; });
-      grid.classList.toggle('focus', k >= 1 && k <= n);
-      grid.classList.toggle('back', k > n); borrowed.classList.toggle('show', k > n);
-      if (k > n) { sfx.play('boom'); return; }
-      if (k < 1) return;
-      const c = cards[k - 1], box = c.offsetParent.getBoundingClientRect();
+    let step = 0, zoomed = null;
+    const unzoom = () => { if (!zoomed) return false; zoomed.classList.remove('zoom'); zoomed.style.transform = ''; grid.classList.remove('focus'); zoomed = null; return true; };
+    const zoom = c => { unzoom(); cards.forEach(x => x.style.transitionDelay = '0s');
+      const box = c.offsetParent.getBoundingClientRect();
       const cx = box.left + c.offsetLeft + c.offsetWidth / 2, cy = box.top + c.offsetTop + c.offsetHeight / 2;
       const sc = Math.min(innerHeight * 0.86 / c.offsetHeight, innerWidth * 0.6 / c.offsetWidth);
-      c.classList.add('zoom'); c.style.transform = `translate(${innerWidth / 2 - cx}px, ${(innerHeight + 50) / 2 - cy}px) scale(${sc})`;
-    }); })(),
+      c.classList.add('zoom'); grid.classList.add('focus'); zoomed = c;
+      c.style.transform = `translate(${innerWidth / 2 - cx}px, ${(innerHeight + 50) / 2 - cy}px) scale(${sc})`; };
+    cards.forEach(c => c.addEventListener('click', () => { if (!step) zoomed === c ? unzoom() : zoom(c); }));
+    const set = k => { step = k; unzoom(); grid.classList.toggle('back', k > 0); borrowed.classList.toggle('show', k > 0); };
+    return { start() { set(0); }, stop() { unzoom(); },
+             next() { if (unzoom()) return true; if (step) return false; set(1); return true; },
+             prev() { if (unzoom()) return true; if (!step) return false; set(0); return true; } }; })(),
   'soft-scene': nStep([null, null], k => { document.getElementById('pipes').dataset.step = k; if (k) sfx.play('whoosh'); })
 };
 
@@ -796,7 +832,8 @@ const seen = new IntersectionObserver(es => es.forEach(e => {
   if (STEPPERS[e.target.id]) e.isIntersecting ? STEPPERS[e.target.id].start() : STEPPERS[e.target.id].stop();
   e.target.querySelectorAll('video.autoplay').forEach(v => e.isIntersecting ? v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }) : v.pause());
   if (!e.isIntersecting) { if (e.target.id === 'insp-scene') e.target.classList.remove('on'); return; }
-  const i = scenes.indexOf(e.target); if (i !== current) { sfx.play('whoosh'); sfx.scene(e.target); } current = i;
+  // data-quiet: no sound at all on that scene (bloopers)
+  const i = scenes.indexOf(e.target); if (i !== current && !('quiet' in e.target.dataset)) { sfx.play('whoosh'); sfx.scene(e.target); } current = i;
   e.target.classList.add('on');
   document.body.classList.toggle('dark-on', 'dark' in e.target.dataset);
   [...dots.children].forEach((d, k) => d.classList.toggle('cur', k === i));
@@ -820,7 +857,7 @@ addEventListener('keydown', e => {
 const cadWaiting = []; let cadState = 0, gantryBuilt = false, xyBuilt = false;
 function loadCad(fn) {
   if ((fn === buildGantry && gantryBuilt) || (fn === buildCoreXY && xyBuilt)) return;
-  if (fn === buildGantry) gantryBuilt = true; else xyBuilt = true;
+  if (fn === buildGantry) gantryBuilt = true; else if (fn === buildCoreXY) xyBuilt = true;
   if (cadState === 2) return fn();
   cadWaiting.push(fn); if (cadState === 1) return; cadState = 1;
   const s = document.createElement('script'); s.src = 'assets/gantry/models.js';
@@ -850,12 +887,57 @@ function cadKit(canvas) {
   return {T, M, renderer, scene, place};
 }
 
+// ── fit check: the paddle carrier lit up in the gantry CAD, every other part ghosted (like isolate in Fusion) ──
+// Steps: 1. build once (the first time its photo shows)  2. start wide on the whole gantry
+//        3. glide in to the paddle carrier  4. slow turn around it while it stays on screen
+const solo = (() => {
+  const canvas = document.getElementById('solo'), box = canvas.parentElement;
+  const COLORS = {carr_body: '#2f4bff', carr_belt_anchor: '#1b1d1c', carr_mallet: '#f2f2ee', carr_y_block: '#5d636c'};   // as printed
+  const GLIDE = 2.2, TURN = .09;   // seconds to glide in; radians per second of turn after
+  let view = null, on = false, raf = 0, t0 = 0;
+  function build() {
+    const {T, M, renderer, scene, place} = cadKit(canvas);
+    const ghost = new T.MeshBasicMaterial({color: 0x9aa3b8, transparent: true, opacity: .12, depthWrite: false});
+    const tableGhost = new T.MeshBasicMaterial({color: 0x9aa3b8, transparent: true, opacity: .05, depthWrite: false});
+    // everything else, ghosted
+    const rest = new T.Group();
+    if (M.table) { const t = place(M.table, new T.Group()); t.traverse(o => { if (o.isMesh) o.material = tableGhost; }); rest.add(t); }
+    Object.keys(M.units).filter(k => k !== 'y_carriage').forEach(k => place(M.units[k], rest));
+    rest.children.forEach(g => g.traverse(o => { if (o.isMesh && o.material !== tableGhost) o.material = ghost; }));
+    // the paddle carrier: printed colours + crisp edges
+    const part = place(M.units.y_carriage, new T.Group()), edge = new T.LineBasicMaterial({color: 0x0d0f0e, transparent: true, opacity: .55});
+    [...part.children].forEach((m, i) => {
+      const c = COLORS[M.units.y_carriage.parts[i].name];
+      if (c) { const col = new T.Color(c); col.convertSRGBToLinear(); m.material = new T.MeshPhongMaterial({color: col, specular: 0x222222, shininess: 40, side: T.DoubleSide, flatShading: true}); }
+      const e = new T.LineSegments(new T.EdgesGeometry(m.geometry, 28), edge); e.matrixAutoUpdate = false; e.matrix.copy(m.matrix); part.add(e); });
+    scene.add(rest, part);
+    const camera = new T.PerspectiveCamera(28, 1, 10, 40000); camera.up.set(0, 0, 1);
+    const whole = new T.Box3().setFromObject(rest), aim = new T.Box3().setFromObject(part).getCenter(new T.Vector3());
+    const dir = new T.Vector3(-.62, -.95, .62).normalize();
+    const wide = {at: whole.getCenter(new T.Vector3()), dist: whole.getSize(new T.Vector3()).length() * 1.9};
+    const near = {at: aim, dist: 1250};
+    const resize = () => { renderer.setSize(box.clientWidth, box.clientHeight, false); camera.aspect = box.clientWidth / Math.max(1, box.clientHeight); camera.updateProjectionMatrix(); };
+    new ResizeObserver(resize).observe(box); resize();
+    const inOut = t => t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    const at = new T.Vector3(), d = new T.Vector3();
+    view = now => {
+      const t = (now - t0) / 1000, k = inOut((t - .35) / GLIDE), a = Math.max(0, t - .35 - GLIDE) * TURN;
+      at.lerpVectors(wide.at, near.at, k);
+      d.copy(dir).applyAxisAngle(new T.Vector3(0, 0, 1), a).multiplyScalar(wide.dist + (near.dist - wide.dist) * k);
+      camera.position.copy(at).add(d); camera.lookAt(at); renderer.render(scene, camera); };
+  }
+  const frame = now => { if (!on) return; view(now); raf = requestAnimationFrame(frame); };
+  const begin = () => { if (!view) build(); t0 = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(frame); };
+  return { toggle(show) { if (show === on) return; on = show; if (on) loadCad(begin); else cancelAnimationFrame(raf); } };
+})();
+
 // ── mechanical: our CAD from above; motor A / B turn and the beam + mallet follow ──
 function buildCoreXY() {
   const canvas = document.getElementById('xy3d'), stage = canvas.parentElement;
   const {T, M, renderer, scene, place} = cadKit(canvas);
   const readout = document.getElementById('readout'), moves = [...document.querySelectorAll('#moves li')];
   const labA = document.getElementById('lab-a'), labB = document.getElementById('lab-b');
+  const eqA = document.getElementById('eq-a'), eqB = document.getElementById('eq-b');
   // fixed frame, and the two moving groups
   if (M.table) scene.add(place(M.table, new T.Group()));
   ['side_rail_py', 'side_rail_ny', 'rear_tower_py', 'rear_tower_ny', 'rear_portal', 'front_tower_py', 'front_tower_ny']
@@ -894,6 +976,7 @@ function buildCoreXY() {
   const resize = () => { renderer.setSize(stage.clientWidth, stage.clientHeight, false); camera.aspect = stage.clientWidth / stage.clientHeight; camera.updateProjectionMatrix(); };
   new ResizeObserver(resize).observe(stage); resize();
   // (A, B) in mm of belt pulled in by each motor; which list row to light up
+  const EQ_OFF = 135;
   const D = 240, KEYS = [[D, 0, 0], [0, 0, 0], [0, D, 1], [0, 0, 1], [D, D, 2], [-D, -D, 2], [0, 0, 2], [D, -D, 3], [-D, D, 3], [0, 0, 3]];
   const MOVE = 0.55, HOLD = 0.2, GLIDE_AT = 0.6, GLIDE = 1.3, RUN_AT = GLIDE_AT + GLIDE + 0.3;
   const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
@@ -921,9 +1004,12 @@ function buildCoreXY() {
     dialA.visible = dialB.visible = g > .6;
     moves.forEach((li, k) => li.classList.toggle('on', k === row));
     readout.innerHTML = t > RUN_AT ? `<b class="a">A ${A >= 0 ? '+' : '−'}${Math.abs(A).toFixed(0)} mm</b> &nbsp; <b class="b">B ${B >= 0 ? '+' : '−'}${Math.abs(B).toFixed(0)} mm</b> &nbsp; → mallet x ${dx >= 0 ? '+' : '−'}${Math.abs(dx).toFixed(0)}, y ${dy >= 0 ? '+' : '−'}${Math.abs(dy).toFixed(0)}`
-                                  : (g > 0 ? 'top view' : 'our CAD');
+                                  : (g > 0 ? 'top view' : 'CAD');
     [[labA, 608], [labB, -608]].forEach(([el, y]) => { v.set(MOTOR + 120, y, Z).project(camera);
       el.style.left = (v.x + 1) / 2 * stage.clientWidth + 'px'; el.style.top = (1 - v.y) / 2 * stage.clientHeight + 'px'; el.style.opacity = g > .8 ? 1 : 0; });
+    // the equations sit just outside each motor: above A, below B
+    [[eqA, 608 + EQ_OFF], [eqB, -608 - EQ_OFF]].forEach(([el, y]) => { v.set(MOTOR, y, Z).project(camera);
+      el.style.left = (v.x + 1) / 2 * stage.clientWidth + 'px'; el.style.top = (1 - v.y) / 2 * stage.clientHeight + 'px'; el.style.opacity = g > .9 ? 1 : 0; });
     renderer.render(scene, camera); requestAnimationFrame(frame);
   })(t0);
 }
@@ -983,10 +1069,10 @@ function buildGantry() {
     if (cur) hud.innerHTML = `<b>${String(cur.wave + 1).padStart(2, '0')} / 0${WAVES.length}</b>${cur.name}`;
     const k = (t - built - 0.2) / SPIN;                      // one fast lap once everything has landed
     if (k > 0 && k < 1) {
-      hud.innerHTML = '<b>PB-A00</b>gantry assembled · 360°';
+      hud.innerHTML = 'assembly in Fusion · 360°';
       const a = inOut(k) * Math.PI * 2, dx = home.x - c.x, dy = home.y - c.y;
       camera.position.set(c.x + dx * Math.cos(a) - dy * Math.sin(a), c.y + dx * Math.sin(a) + dy * Math.cos(a), home.z);
-    } else if (k >= 1 && !spun) { spun = true; controls.autoRotate = true; hud.innerHTML = '<b>PB-A00</b>gantry assembled'; }
+    } else if (k >= 1 && !spun) { spun = true; controls.autoRotate = true; hud.innerHTML = 'assembly in Fusion'; }
     controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame);
   })(t0);
 }
