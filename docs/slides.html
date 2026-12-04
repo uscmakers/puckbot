@@ -280,30 +280,11 @@ img,video{display:block;max-width:100%}
 .on .photos div{opacity:1;transform:none}
 .photos img{width:100%;height:100%;object-fit:cover;border-radius:18px}
 
-/* start screen (browsers only allow sound after a click) */
-.start{position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:12px;background:rgba(8,10,14,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:0;color:#fff;cursor:pointer;font:inherit;transition:opacity .7s}
+/* start button (browsers only allow sound after a click) */
+.start{position:absolute;left:50%;bottom:9vh;z-index:20;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:12px 22px 12px 18px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:var(--ink);font:600 15px var(--sans);letter-spacing:-.01em;cursor:pointer;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);transition:opacity .4s,transform .2s}
+.start:hover{transform:translateX(-50%) translateY(-1px)}
+.start svg{width:16px;height:16px;fill:currentColor}
 .start.gone{opacity:0;pointer-events:none}
-.start i{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,#2b302d 0 44%,#0d0f0e 46% 100%);box-shadow:inset 0 0 0 4px #3a403c,0 0 0 0 rgba(255,255,255,.5);animation:pulse 1.8s infinite}
-.start svg{width:40px;height:40px;fill:#fff;margin-left:5px}
-.start b{font-size:clamp(28px,3.4vw,44px);letter-spacing:-.04em;margin-top:8px}
-.start small{font:13px var(--mono);opacity:.75}
-.start:hover i{transform:scale(1.06)}
-@keyframes pulse{70%{box-shadow:inset 0 0 0 4px #3a403c,0 0 0 30px rgba(255,255,255,0)}100%{box-shadow:inset 0 0 0 4px #3a403c,0 0 0 0 rgba(255,255,255,0)}}
-
-/* hardware facts */
-.facts{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px}
-.facts li{position:relative;padding-left:24px;font-size:clamp(15px,1.25vw,18px);color:var(--muted);cursor:pointer;transition:color .4s,font-size .5s var(--ease)}
-.facts li::before{content:'';position:absolute;left:0;top:.5em;width:9px;height:9px;border-radius:2px;background:#cfd3cc;transition:all .4s}
-.facts li.cur{color:var(--ink);font-weight:600;letter-spacing:-.02em;font-size:clamp(21px,2vw,29px)}
-.facts li.cur::before{background:var(--acc);transform:scale(1.35)}
-.shot{position:absolute;inset:0;margin:0;z-index:3;border-radius:inherit;overflow:hidden;background:#111;opacity:0;transform:scale(1.05);pointer-events:none;transition:opacity .6s,transform .9s var(--ease)}
-.shot.cur{opacity:1;transform:none}
-.shot img{width:100%;height:100%;object-fit:cover}
-.shot figcaption{position:absolute;left:14px;bottom:14px;font:12px var(--mono);color:#fff;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:999px}
-
-/* puck (reveal) */
-.puck{display:block;width:70px;height:70px;margin:8px auto 0;border-radius:50%;background:radial-gradient(circle,#2b302d 0 44%,#0d0f0e 46% 100%);box-shadow:inset 0 0 0 3px #3a403c,0 14px 24px -10px rgba(0,0,0,.45);opacity:0;transform:translateX(-45vw) rotate(-540deg);transition:transform 1.2s cubic-bezier(.15,.85,.25,1) 1s,opacity .2s 1s}
-.on .puck{opacity:1;transform:none}
 
 /* ── side dots ── */
 .dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:10px}
@@ -331,7 +312,7 @@ img,video{display:block;max-width:100%}
 
   <!-- 1 ── film -->
   <section class="scene film" id="film" data-dark>
-    <button class="start" id="start" type="button" aria-label="Start the slides with sound"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i><b>Tap to start</b><small>sound on · use headphones or speakers</small></button>
+    <button class="start" id="start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Click to start · sound on</button>
     <div class="filmbox">
       <video class="blur" id="sam-bg" src="assets/slides/sam.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
       <div class="shade"></div>
@@ -662,7 +643,7 @@ const film = (() => {
   const v = document.getElementById('sam'), bg = document.getElementById('sam-bg'), ff = document.getElementById('ff');
   const sam = document.getElementById('s-sam'), sub = document.getElementById('sub'), snd = document.getElementById('snd');
   const FF_FROM = 1.8, FF_TO = 6.2, FAST = 2.5, FINAL = 15;   // score climbs to 15, then lands on ∞
-  let on = false, started = false, score = 0, cue = -1;
+  let on = false, started = false, blocked = false, score = 0, cue = -1;
   snd.onclick = () => { v.muted = !v.muted; sfx.set(!v.muted); snd.classList.toggle('on', !v.muted); snd.querySelector('span').textContent = v.muted ? 'muted' : 'sound on';
     if (!v.muted && (v.ended || v.currentTime > FF_TO)) { v.currentTime = bg.currentTime = 0; } v.play().catch(() => {}); bg.play().catch(() => {}); };
   v.addEventListener('ended', () => { bg.pause(); });
@@ -680,8 +661,12 @@ const film = (() => {
     requestAnimationFrame(tick);
   })();
   return {
-    begin() { started = true; sfx.init(); v.muted = false; snd.classList.add('on'); snd.querySelector('span').textContent = 'sound on';
-      v.currentTime = bg.currentTime = 0; document.getElementById('start').classList.add('gone'); this.play(); },
+    // play with sound right away; if the browser blocks that, play muted and turn sound on at the first key or click
+    begin() { started = true; on = true; v.muted = false; bg.play().catch(() => {});
+      v.play().then(() => { sfx.init(); this.soundOn(); }).catch(() => { v.muted = true; blocked = true; v.play().catch(() => {}); }); },
+    soundOn() { v.muted = false; sfx.init(); snd.classList.add('on'); snd.querySelector('span').textContent = 'sound on'; },
+    unlock(inFilm) { if (!blocked) return false; blocked = false; this.soundOn();
+      if (inFilm) { v.currentTime = bg.currentTime = 0; v.play().catch(() => {}); bg.play().catch(() => {}); } return inFilm; },
     get started() { return started; },
     play() { if (!started) return; if (!on) { on = true; v.play().catch(() => {}); bg.play().catch(() => {}); } else if (!v.ended) { v.play().catch(() => {}); bg.play().catch(() => {}); } },
     pause() { v.pause(); bg.pause(); }
@@ -740,9 +725,9 @@ const seen = new IntersectionObserver(es => es.forEach(e => {
   if (e.target.id === 'mech-scene') loadCad(buildCoreXY);
 }), {root: deck, threshold: .55});
 scenes.forEach(s => seen.observe(s));
-document.getElementById('start').onclick = () => film.begin();
+document.getElementById('start').onclick = () => { document.getElementById('start').classList.add('gone'); film.begin(); };
 addEventListener('keydown', e => {
-  if (!film.started && ['Enter', ' ', 'ArrowRight', 'ArrowDown'].includes(e.key)) { e.preventDefault(); film.begin(); return; }
+  if (!film.started && ['Enter', ' ', 'ArrowRight', 'ArrowDown'].includes(e.key)) { e.preventDefault(); document.getElementById('start').click(); return; }
   const here = scenes[current] && scenes[current].id;
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); if (STEPPERS[here] && STEPPERS[here].next()) return; go(current + 1); }
   if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); if (STEPPERS[here] && STEPPERS[here].prev()) return; go(current - 1); }
