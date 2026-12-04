@@ -51,6 +51,9 @@ code{font:13px var(--mono);background:var(--soft);border:1px solid var(--line);b
 .rail a span small{font:11px var(--mono);opacity:.6;margin-right:6px}
 .rail a:hover span,.rail a.on span{opacity:1}
 @media (max-width:620px){.rail{right:8px}.rail a.on span{opacity:0}.rail a:hover span{opacity:1}}
+.next{display:flex;align-items:center;gap:18px;margin-top:40px;padding:22px 26px;border:1px solid var(--line);border-radius:18px;background:var(--paper);text-decoration:none;transition:transform .2s,box-shadow .2s}
+.next:hover{transform:translateY(-2px);box-shadow:0 18px 40px -26px rgba(20,30,80,.35)}
+.next span{font:12.5px var(--mono);color:var(--acc)}.next b{font-weight:600;letter-spacing:-.01em}.next i{margin-left:auto;font-style:normal;font-size:20px;color:var(--acc)}
 /* ── hero ── */
 .hero{position:relative;overflow:hidden;padding:84px 0 0}
 .hero:before{content:"";position:absolute;inset:0;background:
@@ -145,7 +148,7 @@ tr:last-child td{border-bottom:0}
 .flow .wire{stroke:var(--acc);stroke-width:1.6;fill:none;stroke-dasharray:4 6;animation:flow 1.2s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-20}}
 
-footer{margin-top:120px;border-top:1px solid var(--line);padding:36px 0 60px;color:var(--muted);font-size:14px}
+footer{margin-top:60px;border-top:1px solid var(--line);padding:36px 0 60px;color:var(--muted);font-size:14px}
 footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
 
 .reveal{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
@@ -164,10 +167,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   <div class="wrap">
     <a class="brand" href="#top"><i></i>Puckbot</a>
     <div class="tabs"><a href="index.html" aria-current="page">Overview</a><a href="how.html">How it works</a><a href="slides.html">Slides</a><a href="manual.html">Build manual</a></div>
-    <nav>
-      <a href="#vision">Vision</a><a href="#world">World model</a><a href="#sim">Simulator</a>
-      <a href="#agents">Agents</a><a href="#training">Training</a><a href="#hardware">Hardware</a>
-    </nav>
     <a class="btn dark" href="https://github.com/uscmakers/puckbot">GitHub ↗</a>
   </div>
 </header>
@@ -178,7 +177,6 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
     <h1>A robot that <em>learns</em> air hockey.</h1>
     <p class="lede">An overhead camera tracks the puck. A policy trained in a simulator that we fitted to video of our own
       table picks the next move. A $300 CoreXY gantry moves the mallet.</p>
-    <div class="cta"><a class="btn dark" href="#vision">See how it works</a><a class="btn" href="manual.html">Build manual</a><a class="btn" href="slides.html">Slides</a></div>
 
     <div class="stage" id="stage">
       <canvas id="gantry" aria-label="3D CAD of the CoreXY gantry assembling itself on the table. Drag to orbit."></canvas>
@@ -196,194 +194,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
   </div>
 </div>
 
-<aside class="rail" id="rail" aria-label="Sections"><ol id="rail-list"><span class="fill" id="rail-fill"></span><li><a href="#vision"><span><small>01</small>Vision</span></a></li><li><a href="#world"><span><small>02</small>World model</span></a></li><li><a href="#sim"><span><small>03</small>Simulator</span></a></li><li><a href="#agents"><span><small>04</small>Agents</span></a></li><li><a href="#training"><span><small>05</small>Training</span></a></li><li><a href="#hardware"><span><small>06</small>Hardware</span></a></li></ol></aside>
 <main class="wrap">
-
-<!-- ── 01 Vision ── -->
-<section id="vision" class="reveal">
-  <div class="sec-head"><div class="sec-num">01</div><div>
-    <h2>Image-processing pipeline</h2>
-    <p>One frame in, puck and mallet positions on the table out. Each step does one job
-      (<code>src/puckbot/vision/</code>).</p></div></div>
-
-  <div class="steps">
-    <div><span>01</span><b>Find the table</b><p>Surface mask, edge lines, 4 corners → homography.</p></div>
-    <div><span>02</span><b>Find white shapes</b><p>Everything bright, then only what is on the table.</p></div>
-    <div><span>03</span><b>Sort them</b><p>Puck, mallet, or rejected with a reason.</p></div>
-    <div><span>04</span><b>Map to the table</b><p>Pixels → table inches, top-down.</p></div>
-  </div>
-  <div class="grid g4">
-    <figure><div class="media"><img src="assets/vision/0_original.jpg" alt="Original overhead photo" loading="lazy"></div>
-      <figcaption><span class="k">00 · input</span><b>Photo.</b> One overhead frame.</figcaption></figure>
-    <figure><div class="media"><img src="assets/vision/1a_surface_mask.jpg" alt="Surface mask" loading="lazy"></div>
-      <figcaption><span class="k">01a</span><b>Surface mask.</b> Blue pixels = the playing surface.</figcaption></figure>
-    <figure><div class="media"><img src="assets/vision/1b_corners.jpg" alt="Fitted corners" loading="lazy"></div>
-      <figcaption><span class="k">01b</span><b>Calibration.</b> A line per edge; 4 intersections give the homography.</figcaption></figure>
-    <figure><div class="media"><img src="assets/vision/2a_white_any.jpg" alt="White pixels anywhere" loading="lazy"></div>
-      <figcaption><span class="k">02a</span><b>White, anywhere.</b> Lines, logo and rails are white too.</figcaption></figure>
-    <figure><div class="media"><img src="assets/vision/2b_white_table.jpg" alt="White pixels on the table" loading="lazy"></div>
-      <figcaption><span class="k">02b</span><b>White, on the table.</b> Only shapes inside the outline.</figcaption></figure>
-    <figure><div class="media"><img src="assets/vision/2c_classify.jpg" alt="Shapes classified" loading="lazy"></div>
-      <figcaption><span class="k">03</span><b>Sort.</b> Size, roundness and fill decide puck / mallet / reject.</figcaption></figure>
-    <figure><div class="media"><img src="assets/vision/3_result_px.jpg" alt="Result in pixels" loading="lazy"></div>
-      <figcaption><span class="k">04a</span><b>Result.</b> Centre and size of each object.</figcaption></figure>
-    <figure><div class="media"><img src="assets/vision/4_top_down.jpg" alt="Top-down view" loading="lazy"></div>
-      <figcaption><span class="k">04b</span><b>Top-down.</b> Puck at (23.5, 49.3) in; the centre circle comes out round.</figcaption></figure>
-  </div>
-
-  <h3>Video tracking · new table</h3>
-  <div class="grid g3">
-    <figure><div class="media"><img src="assets/fit/raw.jpg" alt="Raw wide-angle frame" loading="lazy"></div>
-      <figcaption><span class="k">raw</span><b>Wide-angle frame.</b> 1280×720 grayscale; rails bow from lens distortion.</figcaption></figure>
-    <figure><div class="media"><img src="assets/fit/undistorted.jpg" alt="Undistorted frame" loading="lazy"></div>
-      <figcaption><span class="k">lens</span><b>Undistorted.</b> 3-term radial model fitted until the rail edges are straight (rms 0.4–2.4 px).</figcaption></figure>
-    <figure><div class="media"><img src="assets/fit/top_down.jpg" alt="Top-down table view" loading="lazy"></div>
-      <figcaption><span class="k">homography</span><b>Top-down.</b> Aspect chosen so the centre circle is round (3% spread).</figcaption></figure>
-  </div>
-  <div class="grid g2" style="margin-top:16px">
-    <figure class="plot"><div class="media"><img src="assets/fit/orientation.png" alt="Puck crops: logo side up (top row) and plain side up (bottom row)" loading="lazy"></div>
-      <figcaption><span class="k">filter</span><b>Right way up only.</b> Top row: logo up (kept). Bottom row: plain side up (dropped).
-        Scored on slow, sharp frames; 62 clips kept, 14 dropped, 47 unclear and dropped.</figcaption></figure>
-    <figure><div class="media"><img src="assets/fit/bounce_strobe.jpg" alt="Strobe of a puck bouncing off the rail" loading="lazy"></div>
-      <figcaption><span class="k">tracker</span><b>Background subtraction + roundness.</b> 11 frames stacked around one rail hit.
-        Puck found in 5,064 / 7,726 frames.</figcaption></figure>
-  </div>
-</section>
-
-<!-- ── 02 World model ── -->
-<section id="world" class="reveal">
-  <div class="sec-head"><div class="sec-num">02</div><div>
-    <h2>World model, fitted to video</h2>
-    <p>The tracks are cut into free glides and rail hits. Hands and mallets near the puck disqualify a clip. Three equations
-      describe everything the simulator needs to get right.</p></div></div>
-
-  <div class="grid g3">
-    <div class="card"><h4>Glide</h4><div class="eq"><i>dv</i>/<i>dt</i> = −(<i>a</i> + <i>b v</i>²)</div>
-      <p><i>a</i>: sliding friction, dominates slow pucks. <i>b v</i>²: drag, dominates fast ones.</p></div>
-    <div class="card"><h4>Bounce, into the rail</h4><div class="eq"><i>e</i><sub>n</sub> = −<i>v</i>′<sub>n</sub> / <i>v</i><sub>n</sub></div>
-      <p>Share of the speed straight into the rail that comes back out.</p></div>
-    <div class="card"><h4>Bounce, along the rail</h4><div class="eq"><i>e</i><sub>t</sub> = <i>v</i>′<sub>t</sub> / <i>v</i><sub>t</sub></div>
-      <p>Share of the along-rail speed that survives the hit.</p></div>
-  </div>
-
-  <h3>Fitted values</h3>
-  <div class="kpis">
-    <div class="kpi"><div class="l">a · friction</div><div class="v">0.44<small>m/s²</small></div><div class="n">19 glides</div></div>
-    <div class="kpi"><div class="l">b · drag</div><div class="v">0.26<small>1/m</small></div><div class="n">0.33–2.6 m/s range</div></div>
-    <div class="kpi"><div class="l">e<sub>n</sub> · into rail</div><div class="v">0.41</div><div class="n">19 hits · IQR 0.37–0.52</div></div>
-    <div class="kpi warn"><div class="l">e<sub>t</sub> · along rail</div><div class="v">~0.3</div><div class="n">only 6 hits · not trusted</div></div>
-  </div>
-
-  <div class="grid g2" style="margin-top:16px">
-    <figure class="plot"><div class="media"><img src="assets/fit/glide.png" alt="Deceleration against speed with fitted curve" loading="lazy"></div>
-      <figcaption><b>Glides.</b> Each dot is one clean glide's slowdown at its mean speed; the line is the fit.</figcaption></figure>
-    <figure class="plot"><div class="media"><img src="assets/fit/bounce.png" alt="Bounce coefficient per rail piece" loading="lazy"></div>
-      <figcaption><b>Rail bounces, by wooden rail.</b> Long rails 0.37 and 0.48; averaged to 0.41 because the wood is being replaced with metal.</figcaption></figure>
-  </div>
-  <figure class="plot" style="margin-top:16px"><div class="media"><img src="assets/fit/tracks.png" alt="Accepted glide tracks on the table, coloured by speed, with rail hits circled" loading="lazy"></div>
-    <figcaption><b>Every accepted glide</b>, top-down, coloured by speed; circles mark the rail hits used for the bounce fit.
-      Scale assumes an 82.5 mm puck until the table is measured.</figcaption></figure>
-</section>
-
-<!-- ── 03 Sim ── -->
-<section id="sim" class="reveal">
-  <div class="sec-head"><div class="sec-num">03</div><div>
-    <h2>MuJoCo, with the measured physics</h2>
-    <p>The table, puck and mallets come from our CAD. The fitted slow-down is applied as a force on the puck every 0.5 ms
-      physics tick, with one formula shared by the CPU sim and the GPU sim (MuJoCo Warp). The rail contact is tuned until
-      a simulated bounce matches the video.</p></div></div>
-
-  <div class="grid g2">
-    <div class="card" style="padding:8px 6px">
-      <table>
-        <tr><th>Quantity</th><th>Video</th><th>Sim</th><th></th></tr>
-        <tr><td>Slowdown at 0.5 m/s</td><td class="num">0.504 m/s²</td><td class="num">0.504</td><td><span class="tag ok">match</span></td></tr>
-        <tr><td>Slowdown at 1.5 m/s</td><td class="num">0.999 m/s²</td><td class="num">0.999</td><td><span class="tag ok">match</span></td></tr>
-        <tr><td>Slowdown at 2.9 m/s</td><td class="num">2.634 m/s²</td><td class="num">2.635</td><td><span class="tag ok">match</span></td></tr>
-        <tr><td>Bounce into rail, e<sub>n</sub></td><td class="num">0.405</td><td class="num">0.41</td><td><span class="tag ok">tuned</span></td></tr>
-        <tr><td>Bounce along rail, e<sub>t</sub></td><td class="num">~0.30</td><td class="num">0.71</td><td><span class="tag todo">floor</span></td></tr>
-      </table>
-    </div>
-    <div class="card">
-      <h4>Settings · <code>rl/sim/configs/sim.json</code></h4>
-      <table style="margin-top:8px">
-        <tr><td><code>friction_mps2</code></td><td class="num">0.444</td></tr>
-        <tr><td><code>drag_per_m</code></td><td class="num">0.257</td></tr>
-        <tr><td><code>bounce_damping_ratio</code></td><td class="num">0.32</td></tr>
-        <tr><td><code>rail_friction</code></td><td class="num">0.30</td></tr>
-      </table>
-      <p>e<sub>t</sub> can't go below ~2/3 in MuJoCo: a spinning disc keeps that much of its along-rail speed. The video's 0.3
-        comes from 6 hits, so we refit after the metal rails go in.</p>
-    </div>
-  </div>
-  <div class="grid g3" style="margin-top:16px">
-    <figure><div class="media"><img src="assets/agents/straight_shot.gif" alt="Sim straight shot" loading="lazy"></div>
-      <figcaption><span class="k">sim</span><b>Straight shot.</b></figcaption></figure>
-    <figure><div class="media"><img src="assets/agents/bank_shot.gif" alt="Sim bank shot" loading="lazy"></div>
-      <figcaption><span class="k">sim</span><b>Bank shot.</b> Aims flatter now: the rail keeps 0.57 as much across-speed as along-speed.</figcaption></figure>
-    <figure><div class="media"><img src="assets/agents/goalie.gif" alt="Sim goalie" loading="lazy"></div>
-      <figcaption><span class="k">sim</span><b>Goalie.</b> Predicts the crossing, bounces included.</figcaption></figure>
-  </div>
-</section>
-
-<!-- ── 04 Agents ── -->
-<section id="agents" class="reveal">
-  <div class="sec-head"><div class="sec-num">04</div><div>
-    <h2>Scripted agents</h2>
-    <p>Hand-written skills, no learning. They are the policy's first opponents and the baseline it has to beat.</p></div></div>
-  <div class="grid g3">
-    <figure><div class="media"><img src="assets/agents/straight_vs_goalie.gif" alt="Straight shooter vs goalie" loading="lazy"></div>
-      <figcaption><span class="k">match · 20 s</span><b>Straight shot vs goalie.</b> 6 shots, all blocked.</figcaption></figure>
-    <figure><div class="media"><img src="assets/agents/bank_vs_goalie.gif" alt="Bank shooter vs goalie" loading="lazy"></div>
-      <figcaption><span class="k">match · 20 s</span><b>Bank shot vs goalie.</b> 6 shots, all blocked.</figcaption></figure>
-    <figure><div class="media"><img src="assets/agents/bank_vs_straight.gif" alt="Bank shooter vs straight shooter" loading="lazy"></div>
-      <figcaption><span class="k">match · 20 s</span><b>Bank vs straight.</b> 0–5: the straight shooter cuts off bank shots.</figcaption></figure>
-  </div>
-</section>
-
-<!-- ── 05 Training ── -->
-<section id="training" class="reveal">
-  <div class="sec-head"><div class="sec-num">05</div><div>
-    <h2>Training</h2>
-    <p>PPO (RSL-RL defaults) in mjlab: 4,096 tables on one GPU, our policy against a scripted opponent drawn per
-      episode. Policy at 50 Hz, physics at 2 kHz, a simulated 120 fps camera with latency. 200 iterations ≈ 6 min on an L40S.</p></div></div>
-  <div class="timeline">
-    <figure><div class="media"><img src="assets/training/iter_000.gif" alt="Iteration 0" loading="lazy"></div><figcaption><span class="k">iter 0</span><b>Random.</b></figcaption></figure>
-    <figure><div class="media"><img src="assets/training/iter_050.gif" alt="Iteration 50" loading="lazy"></div><figcaption><span class="k">iter 50</span><b>Finds the puck.</b></figcaption></figure>
-    <figure><div class="media"><img src="assets/training/iter_100.gif" alt="Iteration 100" loading="lazy"></div><figcaption><span class="k">iter 100</span><b>Defends.</b></figcaption></figure>
-    <figure><div class="media"><img src="assets/training/iter_150.gif" alt="Iteration 150" loading="lazy"></div><figcaption><span class="k">iter 150</span><b>Rarely concedes.</b></figcaption></figure>
-    <figure><div class="media"><img src="assets/training/iter_199.gif" alt="Iteration 199" loading="lazy"></div><figcaption><span class="k">iter 199</span><b>Final.</b></figcaption></figure>
-  </div>
-  <div class="grid g2" style="margin-top:16px">
-    <div class="card" style="padding:8px 6px"><table>
-      <tr><th>First run</th><th>Iter 1</th><th>Iter 199</th></tr>
-      <tr><td>Mean reward</td><td class="num">−0.54</td><td class="num">0.97</td></tr>
-      <tr><td>Goals conceded</td><td class="num">65</td><td class="num">0.1</td></tr>
-      <tr><td>Goals scored</td><td class="num">—</td><td class="num">~1.5</td></tr>
-    </table></div>
-    <div class="card"><h4>What it learned, honestly</h4>
-      <p>It stopped conceding by parking at its forward reach limit: the approach-shaping reward was gamed. Next: a shot
-        reward at the centre line, then a longer run on the fitted physics.</p></div>
-  </div>
-  <div class="note"><b>●</b><div>These clips are from the first run, which used guessed physics. A new run on the fitted physics
-    is queued on the cluster; its clips replace these when it finishes.</div></div>
-</section>
-
-<!-- ── 06 Hardware ── -->
-<section id="hardware" class="reveal">
-  <div class="sec-head"><div class="sec-num">06</div><div>
-    <h2>Hardware loop</h2>
-    <p>The Mac does all the thinking; the ESP32 does all the timing. Step pulses never come from a Linux or macOS box.</p></div></div>
-  <div class="flow"><svg viewBox="0 0 1000 120" role="img" aria-label="Camera to Mac to ESP32 to stepper drivers to CoreXY gantry">
-    <rect class="box" x="2" y="22" width="160" height="76" rx="14"/><text x="82" y="56" text-anchor="middle">Camera</text><text class="sub" x="82" y="78" text-anchor="middle">60–120 fps USB</text>
-    <rect class="box hl" x="212" y="22" width="200" height="76" rx="14"/><text x="312" y="56" text-anchor="middle">Mac</text><text class="sub" x="312" y="78" text-anchor="middle">vision + ONNX policy</text>
-    <rect class="box" x="462" y="22" width="160" height="76" rx="14"/><text x="542" y="56" text-anchor="middle">ESP32</text><text class="sub" x="542" y="78" text-anchor="middle">motion, limits, e-stop</text>
-    <rect class="box" x="672" y="22" width="150" height="76" rx="14"/><text x="747" y="56" text-anchor="middle">Drivers</text><text class="sub" x="747" y="78" text-anchor="middle">2× NEMA 23</text>
-    <rect class="box" x="872" y="22" width="126" height="76" rx="14"/><text x="935" y="56" text-anchor="middle">CoreXY</text><text class="sub" x="935" y="78" text-anchor="middle">gantry</text>
-    <path class="wire" d="M164 60 H210"/><path class="wire" d="M414 60 H460"/><path class="wire" d="M624 60 H670"/><path class="wire" d="M824 60 H870"/>
-  </svg></div>
-</section>
-
+  <a class="next" href="how.html"><span>How it works</span><b>Vision → policy → motors, and how the policy is trained</b><i>→</i></a>
 </main>
 
 <footer><div class="wrap"><span>Puckbot · USC Makers student club · budget $500</span>
@@ -398,21 +210,6 @@ const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
 
-// ── right rail: dot per section, highlight the one in view, fill the line up to it ──
-(() => {
-  const rail = document.getElementById('rail'), links = [...rail.querySelectorAll('a')], fill = document.getElementById('rail-fill');
-  const secs = links.map(a => document.querySelector(a.getAttribute('href')));
-  function update() {
-    const y = innerHeight * 0.35; let i = -1;
-    secs.forEach((s, k) => { if (s.getBoundingClientRect().top < y) i = k; });
-    if (innerHeight + scrollY >= document.body.scrollHeight - 4) i = secs.length - 1;
-    rail.classList.toggle('show', secs[0].getBoundingClientRect().top < innerHeight * 0.9);
-    links.forEach((a, k) => { a.classList.toggle('on', k === i); a.classList.toggle('done', k < i); });
-    const ol = document.getElementById('rail-list').getBoundingClientRect();
-    fill.style.height = i < 0 ? '0px' : Math.max(0, links[i].getBoundingClientRect().top + 14 - ol.top - 8) + 'px';
-  }
-  addEventListener('scroll', update, {passive: true}); addEventListener('resize', update); update();
-})();
 
 // ── gantry: the CAD assembles itself, one module at a time ──
 (() => {
