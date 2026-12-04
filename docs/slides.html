@@ -301,6 +301,8 @@ img,video{display:block;max-width:100%}
 /* CoreXY printers */
 .printers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
 .printers figure{margin:0}
+.printers.one{grid-template-columns:1fr}
+.printers.one img{aspect-ratio:3/2}
 .printers img{width:100%;aspect-ratio:6/5;object-fit:cover;border-radius:16px;background:var(--soft)}
 .printers b{display:block;margin-top:10px;font-size:17px;letter-spacing:-.02em}
 .printers small{font:11px var(--mono);color:var(--muted)}
@@ -449,9 +451,8 @@ img,video{display:block;max-width:100%}
         <div class="eyebrow">Mechanical</div>
         <h2 class="say mid" data-split>CoreXY gantry</h2>
         <p class="lede rise" style="transition-delay:.7s">Keeps the carriage in tension and uses two belt systems to move in both X and Y. Commonly used in 3D printers.</p>
-        <div class="printers rise" style="transition-delay:.9s">
-          <figure><img src="assets/slides/printer_k1c.jpg" alt="Creality K1C, an enclosed CoreXY 3D printer"><figcaption><b>Creality K1C</b><small>photo: Mortymore, CC BY 2.0</small></figcaption></figure>
-          <figure><img src="assets/slides/printer_core_one.jpg" alt="Prusa Core One, an enclosed CoreXY 3D printer"><figcaption><b>Prusa Core One</b><small>photo: MAKEORAMA, CC BY 4.0</small></figcaption></figure>
+        <div class="printers one rise" style="transition-delay:.9s">
+          <figure><img src="assets/slides/printer_voron_top.jpg" alt="Voron 2.4 3D printer seen from above: the CoreXY gantry, with the X beam and print head carriage across the frame"><figcaption><b>CoreXY gantry in a 3D printer (Voron 2.4, from above)</b><small>photo: disinterpreter, CC BY-SA 2.0</small></figcaption></figure>
         </div>
       </div>
       <div class="rise" style="transition-delay:.3s">
