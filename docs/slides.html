@@ -143,12 +143,12 @@ img,video{display:block;max-width:100%}
 .legend{display:flex;gap:18px;margin-top:14px;font:12px var(--mono);color:var(--muted)}
 .legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
 .elec3{width:100%;max-width:1400px}
-.chain{list-style:none;margin:22px 0 0;padding:0;display:flex;gap:30px}
-.chain li{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}
-.chain li:not(:last-child)::after{content:'';position:absolute;left:100%;top:50%;width:30px;height:2px;background:linear-gradient(90deg,var(--acc) 50%,transparent 0) 0 0/8px 2px;animation:right .8s linear infinite}
+.chain{list-style:none;margin:30px 0 0;padding:0;display:flex;gap:44px}
+.chain li{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:26px 22px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.chain li:not(:last-child)::after{content:'';position:absolute;left:100%;top:50%;width:44px;height:2px;background:linear-gradient(90deg,var(--acc) 50%,transparent 0) 0 0/8px 2px;animation:right .8s linear infinite}
 @keyframes right{to{background-position:8px 0}}
-.chain b{font-size:17px;letter-spacing:-.02em}
-.chain small{font:12px var(--mono);color:var(--muted);margin-top:2px}
+.chain b{font-size:clamp(20px,1.9vw,28px);letter-spacing:-.02em}
+.chain small{font:clamp(12px,1vw,15px) var(--mono);color:var(--muted);margin-top:6px}
 .chain li.hl{border-color:var(--acc);background:var(--acc-soft)}
 .ebody{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3vw;align-items:end;margin-top:22px}
 .ls{border:1px solid var(--line);border-radius:18px;padding:12px 16px;background:#fff}
@@ -162,11 +162,11 @@ img,video{display:block;max-width:100%}
 .ls .w{stroke-width:3;stroke:#0d0f0e}
 .ls .w.in{stroke:var(--acc)}.ls .w.out{stroke:var(--hot)}.ls .w.u{stroke:#c9ccc5}.ls .w.v{stroke:#e0453a}
 .ls .l.in{fill:var(--acc)}.ls .l.out{fill:var(--hot)}.ls .l.u{fill:#9aa39c}.ls .l.v{fill:#e0453a}
-.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .specs div{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff}
-.specs b{display:block;font-size:clamp(20px,1.9vw,28px);letter-spacing:-.03em}
+.specs b{display:block;font-size:clamp(24px,2.4vw,36px);letter-spacing:-.03em}
 .specs span{font:11.5px var(--mono);color:var(--muted)}
-.clip{position:relative;height:min(58vh,560px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#111;box-shadow:0 30px 60px -30px rgba(20,30,80,.5)}
+.clip{position:relative;height:min(46vh,460px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#111;box-shadow:0 30px 60px -30px rgba(20,30,80,.5)}
 .clip video{width:100%;height:100%;object-fit:cover}
 .clip span{position:absolute;left:12px;bottom:12px;font:11.5px var(--mono);color:#fff;background:rgba(0,0,0,.45);padding:4px 9px;border-radius:999px}
 
@@ -286,21 +286,12 @@ img,video{display:block;max-width:100%}
 .start svg{width:16px;height:16px;fill:currentColor}
 .start.gone{opacity:0;pointer-events:none}
 
-/* CoreXY diagram */
-.xyd{margin-top:20px;border:1px solid var(--line);border-radius:18px;background:#fff;padding:14px}
-.xyd svg{width:100%;height:auto;max-height:46vh;display:block}
-.xyd .frame{fill:none;stroke:#0d0f0e;stroke-width:2}
-.xyd .beam{fill:#f3f4f0;stroke:#c9ccc5}
-.xyd .ba,.xyd .bb{fill:none;stroke-width:3;stroke-linejoin:round}
-.xyd .ba{stroke:var(--acc)}.xyd .bb{stroke:var(--hot)}
-.xyd .pul circle{fill:#fff;stroke:#0d0f0e;stroke-width:2}
-.xyd .car{fill:#fff;stroke:#0d0f0e;stroke-width:2}
-.xyd .mal{fill:#0d0f0e}
-.xyd .ax{fill:none;stroke:#6b716c;stroke-width:1.6}
-.xyd .mot{stroke:#0d0f0e;stroke-width:2}.xyd .mot.a{fill:var(--acc)}.xyd .mot.b{fill:var(--hot)}
-.xyd text{font:12px var(--mono);fill:#6b716c}
-.xyd text.a,.xyd tspan.a{fill:var(--acc)}.xyd text.b,.xyd tspan.b{fill:var(--hot)}
-.xyd .eq{font-size:14px;fill:var(--ink)}
+/* CoreXY printers */
+.printers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
+.printers figure{margin:0}
+.printers img{width:100%;aspect-ratio:6/5;object-fit:cover;border-radius:16px;background:var(--soft)}
+.printers b{display:block;margin-top:10px;font-size:17px;letter-spacing:-.02em}
+.printers small{font:11px var(--mono);color:var(--muted)}
 
 /* hardware facts */
 .facts{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px}
@@ -441,21 +432,9 @@ img,video{display:block;max-width:100%}
         <div class="eyebrow">Mechanical</div>
         <h2 class="say mid" data-split>CoreXY gantry</h2>
         <p class="lede rise" style="transition-delay:.7s">Keeps the carriage in tension and uses two belt systems to move in both X and Y. Commonly used in 3D printers.</p>
-        <div class="xyd rise" style="transition-delay:.9s">
-          <svg viewBox="0 0 420 400" role="img" aria-label="CoreXY belt diagram: motor A and motor B fixed at the front corners, two belts cross at the back and both end at the carriage on the beam. Delta X equals half of delta A plus delta B; delta Y equals half of delta A minus delta B.">
-            <rect class="frame" x="20" y="20" width="380" height="316" rx="6"/>
-            <rect class="beam" x="44" y="160" width="332" height="40" rx="4"/>
-            <path class="ba" d="M40 300V44L352 60V170H230"/><path class="ba" d="M190 170H56V300"/>
-            <path class="bb" d="M380 300V44L68 60V190H190"/><path class="bb" d="M230 190H364V300"/>
-            <g class="pul"><circle cx="40" cy="44" r="7"/><circle cx="352" cy="60" r="7"/><circle cx="352" cy="170" r="7"/><circle cx="56" cy="170" r="7"/>
-              <circle cx="380" cy="44" r="7"/><circle cx="68" cy="60" r="7"/><circle cx="68" cy="190" r="7"/><circle cx="364" cy="190" r="7"/></g>
-            <rect class="car" x="190" y="150" width="40" height="60" rx="5"/><circle cx="210" cy="180" r="9" class="mal"/>
-            <path class="ax" d="M248 124h30M248 124v-28M274 120l6 4-6 4M244 100l4-6 4 6"/><text x="286" y="128">X</text><text x="243" y="88">Y</text>
-            <rect class="mot a" x="30" y="292" width="36" height="36" rx="5"/><circle cx="48" cy="310" r="7" fill="#fff"/>
-            <rect class="mot b" x="354" y="292" width="36" height="36" rx="5"/><circle cx="372" cy="310" r="7" fill="#fff"/>
-            <text class="a" x="48" y="354" text-anchor="middle">Motor A</text><text class="b" x="372" y="354" text-anchor="middle">Motor B</text>
-            <text class="eq" x="110" y="388" text-anchor="middle">ΔX = ½(<tspan class="a">ΔA</tspan> + <tspan class="b">ΔB</tspan>)</text><text class="eq" x="310" y="388" text-anchor="middle">ΔY = ½(<tspan class="a">ΔA</tspan> − <tspan class="b">ΔB</tspan>)</text>
-          </svg>
+        <div class="printers rise" style="transition-delay:.9s">
+          <figure><img src="assets/slides/printer_k1c.jpg" alt="Creality K1C, an enclosed CoreXY 3D printer"><figcaption><b>Creality K1C</b><small>photo: Mortymore, CC BY 2.0</small></figcaption></figure>
+          <figure><img src="assets/slides/printer_core_one.jpg" alt="Prusa Core One, an enclosed CoreXY 3D printer"><figcaption><b>Prusa Core One</b><small>photo: MAKEORAMA, CC BY 4.0</small></figcaption></figure>
         </div>
       </div>
       <div class="rise" style="transition-delay:.3s">
@@ -476,33 +455,12 @@ img,video{display:block;max-width:100%}
       <ol class="chain rise" style="transition-delay:.5s">
         <li><b>Camera</b><small>puck position</small></li>
         <li><b>Computer</b><small>vision + policy</small></li>
-        <li><b>ESP32</b><small>step / dir, 3.3 V</small></li>
-        <li class="hl"><b>Level shifter</b><small>3.3 V → 5 V</small></li>
+        <li><b>ESP32</b><small>step / dir pulses</small></li>
         <li><b>Motor driver</b><small>closed loop</small></li>
         <li><b>Stepper motor</b><small>NEMA 23</small></li>
       </ol>
       <div class="ebody">
-        <div class="rise" style="transition-delay:.7s">
-          <div class="ls">
-            <svg viewBox="0 0 660 340" role="img" aria-label="SN74HCT125 pinout as wired: channel 1 buffers STEP and channel 2 buffers DIR from 3.3 volt ESP32 logic to 5 volt driver inputs; output enables 1 and 2 tied to ground; channels 3 and 4 unused; VCC 5 volts.">
-            <rect class="chip" x="250" y="30" width="160" height="270" rx="8"/><path class="notch" d="M315 30a15 15 0 0 0 30 0"/>
-            <text class="cn" x="330" y="326" text-anchor="middle">SN74HCT125</text><text class="s" x="452" y="326">quad buffer</text>
-            <path class="w k" d="M228 56H250"/><text class="pn" x="258" y="60">1 1OE</text><text class="l k" x="222" y="60" text-anchor="end">GND · enabled</text>
-            <path class="w in" d="M228 94H250"/><text class="pn" x="258" y="98">2 1A</text><text class="l in" x="222" y="98" text-anchor="end">STEP 3.3 V ← ESP32</text>
-            <path class="w out" d="M228 132H250"/><text class="pn" x="258" y="136">3 1Y</text><text class="l out" x="222" y="136" text-anchor="end">STEP 5 V → driver PUL</text>
-            <path class="w k" d="M228 170H250"/><text class="pn" x="258" y="174">4 2OE</text><text class="l k" x="222" y="174" text-anchor="end">GND · enabled</text>
-            <path class="w in" d="M228 208H250"/><text class="pn" x="258" y="212">5 2A</text><text class="l in" x="222" y="212" text-anchor="end">DIR 3.3 V ← ESP32</text>
-            <path class="w out" d="M228 246H250"/><text class="pn" x="258" y="250">6 2Y</text><text class="l out" x="222" y="250" text-anchor="end">DIR 5 V → driver DIR</text>
-            <path class="w k" d="M228 284H250"/><text class="pn" x="258" y="288">7 GND</text><text class="l k" x="222" y="288" text-anchor="end">GND (shared)</text>
-            <path class="w v" d="M410 56H432"/><text class="pn" x="402" y="60" text-anchor="end">VCC 14</text><text class="l v" x="438" y="60">+5 V</text>
-            <path class="w u" d="M410 94H432"/><text class="pn" x="402" y="98" text-anchor="end">4OE 13</text><text class="l u" x="438" y="98">+5 V · unused</text>
-            <path class="w u" d="M410 132H432"/><text class="pn" x="402" y="136" text-anchor="end">4A 12</text><text class="l u" x="438" y="136">GND · unused</text>
-            <path class="w u" d="M410 170H432"/><text class="pn" x="402" y="174" text-anchor="end">4Y 11</text><text class="l u" x="438" y="174">n/c</text>
-            <path class="w u" d="M410 208H432"/><text class="pn" x="402" y="212" text-anchor="end">3OE 10</text><text class="l u" x="438" y="212">+5 V · unused</text>
-            <path class="w u" d="M410 246H432"/><text class="pn" x="402" y="250" text-anchor="end">3A 9</text><text class="l u" x="438" y="250">GND · unused</text>
-            <path class="w u" d="M410 284H432"/><text class="pn" x="402" y="288" text-anchor="end">3Y 8</text><text class="l u" x="438" y="288">n/c</text>
-            </svg>
-          </div>
+        <div class="rise" style="transition-delay:.7s;align-self:end">
           <div class="specs">
             <div><b>1,600</b><span>RPM now</span></div>
             <div><b>2,000</b><span>RPM possible</span></div>
