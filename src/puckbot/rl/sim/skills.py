@@ -127,7 +127,7 @@ class Goalie(Skill):
         speed_toward = -view.puck_vel[:, 0]
         coming = (speed_toward >= self.COMING_SPEED_MPS) & (view.puck_pos[:, 0] >= defence_x)
         seconds = (view.puck_pos[:, 0] - defence_x) / speed_toward.clamp(min=self.COMING_SPEED_MPS)
-        crossing = _fold_into_table(view.puck_pos[:, 1] + view.puck_vel[:, 1] * seconds, g.puck_limit_y)
+        crossing, _ = fold_into_table(view.puck_pos[:, 1] + view.puck_vel[:, 1] * seconds, g.puck_limit_y)
         crossing = crossing.clamp(-reach, reach)
         guard = torch.stack([torch.full_like(crossing, float(defence_x)), crossing], dim=-1)
         return torch.where(coming.unsqueeze(-1), guard, self.home.expand_as(guard))
@@ -234,8 +234,14 @@ def _unit(vectors: torch.Tensor) -> torch.Tensor:
     return vectors / vectors.norm(dim=-1, keepdim=True)
 
 
-def _fold_into_table(y: torch.Tensor, limit: float) -> torch.Tensor:
-    """Where a puck heading for `y` really ends up once it bounces off the side rails (mirror bounces)."""
-    along = torch.remainder(y + limit, 4 * limit)
-    along = torch.where(along > 2 * limit, 4 * limit - along, along)
-    return along - limit
+def fold_into_table(y: torch.Tensor, limit: float, bounces: int = 3) -> tuple[torch.Tensor, torch.Tensor]:
+    """Where a puck heading for `y` (straight line, rails ignored) really crosses, and how many side-rail
+    bounces it takes. Each bounce sends it off flatter than a mirror: the distance it would have gone
+    past the rail shrinks by RAIL_BOUNCE_KEEP. Returns (y, bounce count)."""
+    count = torch.zeros_like(y)
+    for _ in range(bounces):
+        past = y.abs() - limit
+        hits = past > 0
+        y = torch.where(hits, torch.sign(y) * (limit - past * RAIL_BOUNCE_KEEP), y)
+        count = count + hits.to(y.dtype)
+    return y.clamp(-limit, limit), count

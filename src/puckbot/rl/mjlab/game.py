@@ -4,8 +4,14 @@
                paddle there is no opponent
     start      a shooter opponent gets the puck on its half (we defend); the goalie, or no opponent,
                leaves the puck on our half (we attack); our paddle starts at home (events.py)
-    reward     +1 scored, -1 conceded, plus potential-based shaping for closing the distance between
-               our paddle and the puck (a gap closed and reopened nets zero, so it cannot be farmed)
+    reward     +1 scored, -1 conceded, and small in-between rewards (weights in train.json `game`):
+                 touch       our paddle touches the puck on our half
+                 hit speed   puck speed just after our hit, unless it heads back toward our end (capped)
+                 on target   after our hit the puck's path (at most one side-rail bounce) enters their goal
+                 block       their shot was heading into our goal; after our hit it no longer is
+                 stall       the puck sat on our half for `stall_seconds` (penalty; repeats)
+               Touch, hit speed, on target and block pay once per visit of the puck to our half, judged
+               HIT_CHECK_TICKS after the hit (the puck has left the paddle by then).
     ends       a goal either way, or `episode_seconds`
 
 Physics: 0.5 ms ticks (rail bounces need it), 40 per control tick = 50 Hz, Euler integrator like the
@@ -34,41 +40,87 @@ from mjlab.viewer import ViewerConfig
 from puckbot.rl.mjlab.actions import OpponentActionCfg, PaddleActionCfg
 from puckbot.rl.mjlab.events import start_episode
 from puckbot.rl.mjlab.observations import OwnPaddle, camera_frames
-from puckbot.rl.mjlab.scene import TableFacts, make_scene_cfg
+from puckbot.rl.mjlab.scene import TOUCH_SENSOR, TableFacts, make_scene_cfg
 from puckbot.rl.mjlab.state import TableState, goal_flags
 from puckbot.rl.sim.layout import Layout
+from puckbot.rl.sim.skills import fold_into_table
 from puckbot.rl.train.settings import GameSettings, load_train_settings
 
 if TYPE_CHECKING:
     from mjlab.envs import ManagerBasedRlEnv
 
-DISCOUNT = 0.99  # PPO's discount; the shaping is potential-based with it
+HIT_CHECK_TICKS = 3  # judge a hit this many control ticks (60 ms) after it, once the puck is free
 
 
 # ── Judge: one place that works out what happened this tick ───────────────────
 
 
 class GameJudge:
-    """Scored / conceded and the shaping term, once per tick; rewards and terminations both read it."""
+    """Everything the rewards and terminations need, worked out once per control tick.
+
+    Our paddle is paddle 0 and defends -x; one puck (puck 0).
+    """
 
     def __init__(self, env: ManagerBasedRlEnv, facts: TableFacts):
-        self.facts = facts
+        if facts.n_pucks != 1:
+            raise ValueError("the game rewards assume one puck")
+        self.facts, self.game = facts, load_train_settings().game
         self.state = TableState(env, facts)
-        self.distance = torch.zeros(env.num_envs, device=env.device)
+        self.touch_sensor = env.scene[TOUCH_SENSOR.format(paddle=0, puck=0)]
+        n, dev = env.num_envs, env.device
+        self.paid = torch.zeros(n, dtype=torch.bool, device=dev)  # hit rewards already paid this visit
+        self.countdown = torch.full((n,), -1, dtype=torch.long, device=dev)  # ticks until a hit is judged
+        self.threat_at_hit = torch.zeros(n, dtype=torch.bool, device=dev)
+        self.stall_ticks = torch.zeros(n, dtype=torch.long, device=dev)
+        self.stall_limit = round(self.game.stall_seconds / env.step_dt)
         self.last_step = -1
 
     def update(self, env: ManagerBasedRlEnv) -> GameJudge:
-        if self.last_step != env.common_step_counter:
-            self.last_step = env.common_step_counter
-            snap = self.state.read()
-            self.scored, self.conceded = goal_flags(snap.puck_pos, self.facts)
-            distance = (snap.paddle_pos[:, 0] - snap.puck_pos[:, 0]).norm(dim=-1)
-            first_tick = env.episode_length_buf <= 1
-            self.shaping = torch.where(
-                first_tick, torch.zeros_like(distance), self.distance - DISCOUNT * distance
-            )
-            self.distance = distance
+        if self.last_step == env.common_step_counter:
+            return self
+        self.last_step = env.common_step_counter
+        snap = self.state.read()
+        pos, vel = snap.puck_pos[:, 0], snap.puck_vel[:, 0]
+        zeros = torch.zeros_like(pos[:, 0])
+
+        new = env.episode_length_buf <= 1  # first tick of an episode: forget the last one
+        self.paid[new], self.countdown[new], self.stall_ticks[new] = False, -1, 0
+
+        self.scored, self.conceded = goal_flags(snap.puck_pos, self.facts)
+        ours = pos[:, 0] < 0
+        self.paid &= ours  # a new visit to our half starts unpaid
+        threat = heading_into_goal(pos, vel, -1, self.facts)
+
+        # a touch starts a hit: pay the touch now, judge speed / aim / block a moment later
+        force = self.touch_sensor.data.force_history  # (envs, contacts, physics ticks, 3)
+        touched = (force.norm(dim=-1) > 0).flatten(1).any(dim=1)
+        hit = touched & ours & ~self.paid
+        self.touch = hit.float()
+        self.paid |= hit
+        self.countdown[hit] = HIT_CHECK_TICKS
+        self.threat_at_hit[hit] = threat[hit]
+
+        due = self.countdown == 0
+        self.countdown[self.countdown >= 0] -= 1
+        speed = vel.norm(dim=-1).clamp(max=self.game.hit_speed_cap_mps)
+        self.hit_speed = torch.where(due & (vel[:, 0] >= 0), speed, zeros)
+        self.on_target = (due & heading_into_goal(pos, vel, +1, self.facts)).float()
+        self.block = (due & self.threat_at_hit & ~threat).float()
+
+        self.stall_ticks = torch.where(ours, self.stall_ticks + 1, torch.zeros_like(self.stall_ticks))
+        self.stall = (self.stall_ticks >= self.stall_limit).float()
+        self.stall_ticks[self.stall_ticks >= self.stall_limit] = 0
         return self
+
+
+def heading_into_goal(pos: torch.Tensor, vel: torch.Tensor, end: int, facts: TableFacts) -> torch.Tensor:
+    """(envs,) bool: moving toward the goal at x = end * rail_x and arriving inside the goal mouth after
+    at most one side-rail bounce (the skills' bounce model, sim/skills.py). Ignores slow-down."""
+    g = facts.geometry
+    toward = vel[:, 0] * end > 1e-3
+    t = (end * g.rail_x - pos[:, 0]) / torch.where(toward, vel[:, 0], torch.ones_like(vel[:, 0]))
+    y, bounces = fold_into_table(pos[:, 1] + vel[:, 1] * t, g.puck_limit_y)
+    return toward & (bounces <= 1) & (y.abs() < g.goal_half_width)
 
 
 def _judge(env: ManagerBasedRlEnv, facts: TableFacts) -> GameJudge:
@@ -77,16 +129,16 @@ def _judge(env: ManagerBasedRlEnv, facts: TableFacts) -> GameJudge:
     return env._game_judge.update(env)
 
 
-def scored(env, facts: TableFacts) -> torch.Tensor:
-    return _judge(env, facts).scored
+def _term(name: str):
+    def term(env, facts: TableFacts) -> torch.Tensor:
+        return getattr(_judge(env, facts), name)
+
+    term.__name__ = name
+    return term
 
 
-def conceded(env, facts: TableFacts) -> torch.Tensor:
-    return _judge(env, facts).conceded
-
-
-def approach(env, facts: TableFacts) -> torch.Tensor:
-    return _judge(env, facts).shaping
+scored, conceded = _term("scored"), _term("conceded")
+touch, hit_speed, on_target, block, stall = (_term(k) for k in ("touch", "hit_speed", "on_target", "block", "stall"))
 
 
 # ── Env and PPO config ────────────────────────────────────────────────────────
@@ -131,7 +183,11 @@ def game_env_cfg(num_envs: int = 4096, play: bool = False) -> ManagerBasedRlEnvC
         rewards={
             "scored": RewardTermCfg(func=scored, weight=game.scored_reward, params=f),
             "conceded": RewardTermCfg(func=conceded, weight=game.conceded_reward, params=f),
-            "approach": RewardTermCfg(func=approach, weight=game.approach_reward_per_m, params=f),
+            "touch": RewardTermCfg(func=touch, weight=game.touch_reward, params=f),
+            "hit_speed": RewardTermCfg(func=hit_speed, weight=game.hit_speed_reward_per_mps, params=f),
+            "on_target": RewardTermCfg(func=on_target, weight=game.on_target_reward, params=f),
+            "block": RewardTermCfg(func=block, weight=game.block_reward, params=f),
+            "stall": RewardTermCfg(func=stall, weight=game.stall_penalty, params=f),
         },
         terminations={
             "time_out": TerminationTermCfg(func=time_out, time_out=True),

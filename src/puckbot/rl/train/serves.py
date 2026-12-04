@@ -4,11 +4,10 @@ Each serve picks a puck start, a speed and an aim:
     - start     anywhere on the far half of the table
     - aim       a point on our goal line, a bit wider than the slot (some shots miss, so doing
                 nothing is not always wrong, and the goalie must learn to tell)
-    - bank      with some probability the aim is the goal's mirror image behind a side rail,
-                so the puck bounces once first (rail energy loss is ignored; it is only an aim)
+    - bank      with some probability the aim is a point behind a side rail, so the puck bounces
+                once first (aimed with the measured bounce, RAIL_BOUNCE_KEEP in sim/skills.py)
 
-Slow pucks first (Hudson). The sim's puck sometimes gains speed near the goal mouths above
-~4 m/s, so the default range stays below that.
+Slow pucks first (Hudson).
 
 Usage:
     serve = random_serve(random, geometry, settings.goalie)
@@ -22,6 +21,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from puckbot.rl.sim.model import TableGeometry
+from puckbot.rl.sim.skills import RAIL_BOUNCE_KEEP
 from puckbot.rl.train.settings import GoalieSettings
 
 AIM_SPREAD_M = 0.10  # aim points go this far beyond the goal slot's edges
@@ -47,7 +47,8 @@ def random_serve(random: np.random.Generator, geometry: TableGeometry, goalie: G
     banks = bool(random.random() < goalie.bank_shot_fraction)
     if banks:
         wall_y = np.sign(start[1] or 1.0) * limit_y
-        aim_y = 2 * wall_y - aim_y  # mirror image of the aim point behind that rail
+        # behind that rail; the rail flattens the bounce, so the aim point sits further out than a mirror image
+        aim_y = wall_y + (wall_y - aim_y) / RAIL_BOUNCE_KEEP
     aim = np.array([-geometry.rail_x, aim_y])
 
     direction = (aim - start) / np.linalg.norm(aim - start)

@@ -5,64 +5,231 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Puckbot — Slides</title>
 <style>
-:root{--bg:#fbfbf9;--paper:#fff;--ink:#0d0f0e;--muted:#6b716c;--line:#e7e8e3;--soft:#f3f4f0;--acc:#2f4bff;--hot:#ff5a1f;
-  --sans:"Inter","SF Pro Text",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+:root{--bg:#ffffff;--ink:#0d0f0e;--muted:#7a807b;--line:#ecede9;--acc:#2f4bff;--hot:#ff5a1f;
+  --sans:"Inter","SF Pro Display",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
-.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
-.nav{position:sticky;top:0;z-index:5;background:rgba(251,251,249,.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.nav .wrap{display:flex;align-items:center;gap:28px;height:60px}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{overflow:hidden}
+
+/* ── top bar ── */
+.nav{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:center;gap:24px;height:60px;padding:0 28px;background:rgba(255,255,255,.75);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.02em;text-decoration:none;color:inherit}
-.brand i{width:18px;height:18px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 4px var(--bg),0 0 0 1.5px var(--ink)}
-.tabs{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
+.brand i{width:18px;height:18px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 4px #fff,0 0 0 1.5px var(--ink)}
+.tabs{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:#fff}
 .tabs a{font-size:13.5px;font-weight:500;color:var(--muted);text-decoration:none;padding:5px 13px;border-radius:999px}
 .tabs a:hover{color:var(--ink)}.tabs a[aria-current]{background:var(--ink);color:#fff}
-.btn{margin-left:auto;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:550;text-decoration:none;background:var(--ink);color:#fff}
-h1{font-size:clamp(34px,4.6vw,56px);letter-spacing:-.04em;line-height:1.05;font-weight:670;margin:64px 0 12px}
-.lede{color:var(--muted);font-size:18px;margin:0 0 32px;max-width:60ch}
-.frame{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--paper);box-shadow:0 30px 80px -40px rgba(20,30,80,.35)}
-.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;
-  background:radial-gradient(50% 60% at 70% 30%,rgba(47,75,255,.10),transparent 70%),radial-gradient(40% 50% at 20% 80%,rgba(255,90,31,.07),transparent 70%)}
-.empty b{display:block;font-size:22px;letter-spacing:-.02em;margin-bottom:6px}
-.empty span{color:var(--muted);font-size:14.5px}
-.empty code{font:12.5px var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
-.outline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0 80px}
-.outline div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
-.outline span{font:12px var(--mono);color:var(--acc)}.outline p{margin:4px 0 0;font-size:14px;color:var(--muted)}.outline b{display:block;margin-top:4px}
-@media(max-width:800px){.outline{grid-template-columns:repeat(2,1fr)}}
+.count{margin-left:auto;font:12.5px var(--mono);color:var(--muted)}
+
+/* ── deck: one scene per screen, snap scrolling ── */
+.deck{position:fixed;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scroll-behavior:smooth}
+.scene{position:relative;height:100vh;height:100dvh;scroll-snap-align:start;display:grid;place-items:center;padding:80px 8vw 60px;overflow:hidden}
+.inner{max-width:1100px;width:100%}
+
+/* text that rises in, word by word */
+.say{font-size:clamp(40px,6.6vw,96px);line-height:1.02;letter-spacing:-.05em;font-weight:680;margin:0}
+.say.small{font-size:clamp(26px,3.4vw,46px);letter-spacing:-.035em;font-weight:600;color:var(--muted);line-height:1.15}
+.w{display:inline-block;opacity:0;transform:translateY(.45em);filter:blur(8px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1),filter .7s}
+.on .w{opacity:1;transform:none;filter:none}
+.grad{background:linear-gradient(92deg,var(--acc),#7b5cff 55%,var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
+.strike{position:relative;display:inline-block}
+.strike:after{content:"";position:absolute;left:-2%;right:-2%;top:54%;height:.09em;background:var(--hot);border-radius:2px;transform:scaleX(0);transform-origin:left;transition:transform .6s 1.6s cubic-bezier(.6,0,.2,1)}
+.on .strike:after{transform:scaleX(1)}
+.eyebrow{font:13px var(--mono);color:var(--acc);margin-bottom:22px;opacity:0;transform:translateY(8px);transition:all .6s}
+.on .eyebrow{opacity:1;transform:none}
+
+/* scoreboard */
+.board{display:flex;gap:18px;margin-top:42px;opacity:0;transform:translateY(16px);transition:all .8s .9s}
+.on .board{opacity:1;transform:none}
+.board div{border:1px solid var(--line);border-radius:18px;padding:18px 24px;min-width:170px}
+.board span{display:block;font:12px var(--mono);color:var(--muted)}
+.board b{display:block;font-size:52px;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin-top:4px}
+.board .win b{color:var(--ink)}.board .lose b{color:#c9ccc7}
+
+/* puck that slides across */
+.puckline{position:absolute;left:0;right:0;bottom:16vh;height:2px;background:repeating-linear-gradient(90deg,var(--line) 0 10px,transparent 10px 18px)}
+.puck{position:absolute;bottom:calc(16vh - 17px);left:-60px;width:36px;height:36px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 7px #fff,0 0 0 2px var(--ink),0 14px 30px -10px rgba(0,0,0,.4)}
+.on .puck{animation:glide 2.6s .4s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes glide{to{left:calc(100% + 60px)}}
+
+/* CAD scene */
+.cad{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:4vw;align-items:center;width:100%;max-width:1300px}
+.stage{position:relative;height:min(62vh,600px);border-radius:24px;background:radial-gradient(70% 70% at 50% 40%,#f6f7ff,#fff 70%);opacity:0;transform:scale(.96);transition:all 1s .3s cubic-bezier(.2,.7,.2,1)}
+.on .stage{opacity:1;transform:none}
+#gantry{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.hud{position:absolute;left:18px;bottom:16px;font:12.5px var(--mono);color:var(--muted)}
+.hud b{color:var(--acc);font-weight:500;margin-right:8px}
+.facts{display:flex;flex-direction:column;gap:14px;margin-top:34px}
+.facts div{display:flex;align-items:baseline;gap:14px;opacity:0;transform:translateX(-12px);transition:all .6s}
+.on .facts div{opacity:1;transform:none}
+.facts b{font-size:30px;letter-spacing:-.04em;min-width:92px}
+.facts span{color:var(--muted);font-size:15px}
+
+/* side dots */
+.dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:10px}
+.dots a{width:9px;height:9px;border-radius:50%;background:#dcdfd9;transition:all .25s}
+.dots a.cur{background:var(--acc);transform:scale(1.35);box-shadow:0 0 0 4px #eef0ff}
+.hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);font:12px var(--mono);color:var(--muted);z-index:30;transition:opacity .4s}
+@media (prefers-reduced-motion:reduce){.w,.board,.eyebrow,.stage,.facts div{transition:none}.on .puck{animation:none}}
+@media (max-width:820px){.cad{grid-template-columns:1fr}.stage{height:44vh}.board{flex-wrap:wrap}.tabs a{padding:5px 8px}.count{display:none}}
 </style>
 </head>
 <body>
-<header class="nav"><div class="wrap">
+<header class="nav">
   <a class="brand" href="index.html"><i></i>Puckbot</a>
   <div class="tabs"><a href="index.html">Overview</a><a href="how.html">How it works</a><a href="slides.html" aria-current="page">Slides</a><a href="manual.html">Build manual</a></div>
-  <a class="btn" id="open" href="#" hidden>Open in Figma ↗</a>
-</div></header>
-<main class="wrap">
-  <h1>The deck.</h1>
-  <p class="lede">The project in slides: how the robot sees, the physics we measured, the simulator, and how the policy learns.</p>
-  <div class="frame" id="frame">
-    <div class="empty" id="empty"><div><b>Slides coming soon</b>
-      <span>The Figma deck goes here. To embed it, set <code>FIGMA_URL</code> in <code>docs/slides.html</code> to its share link.</span></div></div>
-  </div>
-  <div class="outline">
-    <div><span>01</span><b>Vision</b><p>Table calibration and puck tracking.</p></div>
-    <div><span>02</span><b>World model</b><p>Friction, drag and rail bounce from video.</p></div>
-    <div><span>03</span><b>Simulator</b><p>MuJoCo with the measured physics.</p></div>
-    <div><span>04</span><b>Learning</b><p>Scripted agents, PPO and next steps.</p></div>
-  </div>
-</main>
+  <span class="count" id="count">01 / 05</span>
+</header>
+<nav class="dots" id="dots" aria-label="Slides"></nav>
+<div class="hint" id="hint">scroll · or press → / space</div>
+
+<div class="deck" id="deck">
+
+  <section class="scene">
+    <div class="inner">
+      <div class="eyebrow">USC Makers · Puckbot</div>
+      <h1 class="say" data-split>Sam was too good at air&nbsp;hockey.</h1>
+    </div>
+    <div class="puckline"></div><div class="puck"></div>
+  </section>
+
+  <section class="scene">
+    <div class="inner">
+      <p class="say small" data-split>Every game ended the same way.</p>
+      <div class="board">
+        <div class="win"><span>Sam</span><b data-count="7">0</b></div>
+        <div class="lose"><span>everyone else</span><b data-count="0">0</b></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="scene">
+    <div class="inner">
+      <p class="say small" data-split>Sam needed a real opponent.</p>
+      <p class="say" style="margin-top:18px">
+        <span class="w">So</span> <span class="w">we</span> <span class="w">built</span> <span class="w">one.</span></p>
+    </div>
+  </section>
+
+  <section class="scene">
+    <div class="inner" style="text-align:center">
+      <div class="eyebrow">meet</div>
+      <h2 class="say" style="font-size:clamp(64px,13vw,190px)"><span class="w grad">Puckbot.</span></h2>
+      <p class="say small" data-split style="margin-top:22px">A robot that sees the puck, picks a move, and hits back.</p>
+    </div>
+  </section>
+
+  <section class="scene" id="cad-scene">
+    <div class="cad">
+      <div>
+        <div class="eyebrow">the hardware</div>
+        <h2 class="say" data-split style="font-size:clamp(36px,4.8vw,68px)">It builds itself onto our table.</h2>
+        <div class="facts">
+          <div style="transition-delay:.9s"><b>12</b><span>printed + aluminium modules</span></div>
+          <div style="transition-delay:1.05s"><b>2</b><span>NEMA 23 motors, one CoreXY belt loop each</span></div>
+          <div style="transition-delay:1.2s"><b>1</b><span>mallet, anywhere on our half</span></div>
+        </div>
+      </div>
+      <div class="stage">
+        <canvas id="gantry" aria-label="3D CAD of the gantry assembling itself on the table. Drag to orbit."></canvas>
+        <div class="hud" id="hud"><b>PB-A00</b>loading CAD</div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script src="assets/gantry/three.min.js"></script>
 <script>
-// Paste the Figma share link here (Share → Copy link). Leave empty to show the placeholder.
-const FIGMA_URL = "";
-if (FIGMA_URL) {
-  const f = document.createElement("iframe");
-  f.src = "https://www.figma.com/embed?embed_host=share&url=" + encodeURIComponent(FIGMA_URL);
-  f.allowFullscreen = true; f.title = "Puckbot slides (Figma)";
-  document.getElementById("empty").remove(); document.getElementById("frame").appendChild(f);
-  const o = document.getElementById("open"); o.href = FIGMA_URL; o.hidden = false;
+// ── split headline text into words that rise in one after another ──
+document.querySelectorAll('[data-split]').forEach(el => {
+  const words = el.innerHTML.split(/(\s+)/);
+  el.innerHTML = words.map(w => /^\s+$/.test(w) ? w : `<span class="w">${w}</span>`).join('');
+});
+document.querySelectorAll('.scene').forEach(scene => {
+  scene.querySelectorAll('.w').forEach((w, i) => w.style.transitionDelay = (0.15 + i * 0.09) + 's');
+});
+
+// ── which scene is on screen ──
+const deck = document.getElementById('deck'), scenes = [...document.querySelectorAll('.scene')];
+const dots = document.getElementById('dots'), count = document.getElementById('count'), hint = document.getElementById('hint');
+scenes.forEach((s, i) => { const a = document.createElement('a'); a.href = '#'; a.onclick = e => { e.preventDefault(); go(i); }; dots.appendChild(a); });
+let current = 0;
+function go(i) { i = Math.max(0, Math.min(scenes.length - 1, i)); deck.scrollTo({top: scenes[i].offsetTop}); }
+const seen = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  const i = scenes.indexOf(e.target); current = i;
+  e.target.classList.add('on');
+  [...dots.children].forEach((d, k) => d.classList.toggle('cur', k === i));
+  count.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(scenes.length).padStart(2, '0');
+  hint.style.opacity = i === 0 ? 1 : 0;
+  e.target.querySelectorAll('[data-count]').forEach(countUp);
+  if (e.target.id === 'cad-scene') startGantry();
+}), {root: deck, threshold: .55});
+scenes.forEach(s => seen.observe(s));
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(current + 1); }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(current - 1); }
+});
+function countUp(el) {
+  if (el.dataset.done) return; el.dataset.done = 1;
+  const end = +el.dataset.count, t0 = performance.now() + 900;
+  const tick = now => { const k = Math.min(1, Math.max(0, (now - t0) / 1200)); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+
+// ── the CAD: every module drops in and its parts close up, then it slowly turns ──
+let gantryStarted = false;
+function startGantry() {
+  if (gantryStarted) return; gantryStarted = true;
+  const s = document.createElement('script'); s.src = 'assets/gantry/models.js'; s.onload = buildGantry; document.body.appendChild(s);
+}
+function buildGantry() {
+  const ORDER = ['side_rail_py', 'side_rail_ny', 'rear_tower_py', 'rear_tower_ny', 'rear_portal', 'front_tower_py',
+                 'front_tower_ny', 'beam_joint_py', 'beam_joint_ny', 'x_beam', 'y_carriage', 'belts'];
+  const STEP = 0.75, FLY = 1.3, LIFT = 520, START = 0.3;
+  const T = THREE, M = window.PB_MODELS, canvas = document.getElementById('gantry'), stage = canvas.parentElement;
+  const hud = document.getElementById('hud');
+  const renderer = new T.WebGLRenderer({canvas, antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.outputEncoding = T.sRGBEncoding;
+  const scene = new T.Scene();
+  scene.add(new T.HemisphereLight(0xffffff, 0xb9c0d6, .62));
+  const sun = new T.DirectionalLight(0xfff6ea, .72); sun.position.set(-3, -4, 7); scene.add(sun);
+  const fill = new T.DirectionalLight(0xdfe5ff, .28); fill.position.set(4, 3, 2); scene.add(fill);
+  const camera = new T.PerspectiveCamera(28, 1, 10, 40000); camera.up.set(0, 0, 1);
+  const controls = new T.OrbitControls(camera, canvas); controls.enableDamping = true; controls.autoRotateSpeed = .7; controls.enableZoom = false;
+  const geoms = new Map(), mats = new Map();
+  const decode = (str, Type) => { const s = atob(str), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new Type(b.buffer); };
+  const geometry = k => { if (!geoms.has(k)) { const src = M.meshes[k], g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(decode(src.v, Float32Array), 3));
+    g.setIndex(new T.BufferAttribute(decode(src.i, Uint32Array), 1)); g.computeVertexNormals(); geoms.set(k, g); } return geoms.get(k); };
+  const material = c => { if (!mats.has(c)) { const col = new T.Color(c || '#9da8a1'); col.convertSRGBToLinear();
+    mats.set(c, new T.MeshPhongMaterial({color: col, specular: 0x151515, shininess: 30, side: T.DoubleSide, flatShading: true})); } return mats.get(c); };
+  const place = (u, group) => { for (const p of u.parts) {
+    const m = new T.Mesh(geometry(p.mesh), material(p.color)), v = p.matrix; m.matrixAutoUpdate = false;
+    const base = [v[3] + u.origin[0], v[7] + u.origin[1], v[11] + u.origin[2]];
+    m.matrix.set(v[0], v[1], v[2], base[0], v[4], v[5], v[6], base[1], v[8], v[9], v[10], base[2], 0, 0, 0, 1);
+    m.userData = {base, e: p.explode || [0, 0, 0]}; group.add(m); } };
+  const table = new T.Group(); if (M.table) place(M.table, table); scene.add(table);
+  const units = ORDER.filter(k => M.units[k]).map(k => { const g = new T.Group(); place(M.units[k], g); g.visible = false; scene.add(g);
+    return {g, code: M.units[k].code, title: M.units[k].title}; });
+  const box = new T.Box3(); scene.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrix)); } });
+  const c = box.getCenter(new T.Vector3()), size = box.getSize(new T.Vector3()).length();
+  controls.target.copy(c); camera.position.set(c.x - size * .6, c.y - size * .9, c.z + size * .7);
+  const resize = () => { renderer.setSize(stage.clientWidth, stage.clientHeight, false); camera.aspect = stage.clientWidth / stage.clientHeight; camera.updateProjectionMatrix(); };
+  new ResizeObserver(resize).observe(stage); resize();
+  const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
+  const t0 = performance.now();
+  (function frame(now) {
+    const t = (now - t0) / 1000; let landed = 0, cur = null;
+    units.forEach((u, k) => { const local = (t - START - k * STEP) / FLY, a = ease(local), r = 1 - a;
+      u.g.visible = local > 0; if (local > 0 && local < 1) cur = u; if (local >= 1) landed++;
+      for (const m of u.g.children) { const {base, e} = m.userData;
+        m.matrix.setPosition(base[0] + e[0] * r * 1.4, base[1] + e[1] * r * 1.4, base[2] + e[2] * r * 1.4 + LIFT * r); } });
+    if (cur) hud.innerHTML = `<b>${cur.code}</b>${cur.title}`;
+    else if (landed === units.length) { hud.innerHTML = '<b>PB-A00</b>gantry assembled'; controls.autoRotate = true; }
+    controls.update(); renderer.render(scene, camera); requestAnimationFrame(frame);
+  })(t0);
 }
 </script>
 </body>

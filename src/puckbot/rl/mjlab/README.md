@@ -13,7 +13,7 @@ sim/model.py build_spec ──► scene.py ──► mjlab env (game.py) ──�
    paddles, springs)        touch sensors,               opponent: a scripted skill -> planner -> spring
                             camera          camera.py    120 fps frames, latency, lags (a sensor)
                                             events.py    pick the opponent's skill, place the puck to match
-                                            game.py      +1 scored, -1 conceded, approach shaping; ends on a goal / 5 s
+                                            game.py      +-1 goals, hit / aim / block / touch rewards, stall penalty; ends on a goal / 30 s
 ```
 
 ### Timing
@@ -75,8 +75,7 @@ has `export_policy_to_onnx`; nothing calls it for our task).
 
 - Warp makes one contact point for puck-rail and puck-paddle hits (regular MuJoCo can make several), so
   paths after bounces drift by centimetres from the CPU sim. Outcomes matched in all 12 test shots.
-- Physics values are still placeholders until the table is measured (see the sim README).
-- The puck still sometimes gains speed at the goal-mouth corners above ~4 m/s (not fixed yet).
-- Rewards are deliberately simple (score / concede / approach) until we settle the reward design. The first
-  200-iteration run (2026-10-18) learned to stop conceding but parks at its reach limit: the approach
-  shaping is gamed, so the reward design is the next fix.
+- Puck slow-down and rail bounce are fitted to video of the wooden-rail table (see the sim README).
+- Goal-mouth corners no longer add speed (checked 2-8 m/s with bounce_damping_ratio 0.32).
+- The first 200-iteration run (2026-10-18) learned to stop conceding but parked at its reach limit: the
+  approach shaping was gamed. It is replaced by per-hit rewards (game.py docstring; weights in train.json).
