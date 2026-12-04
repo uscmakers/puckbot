@@ -124,12 +124,14 @@ add `--goalie` for the scripted goalie at the far goal). Physics values are stil
 
 These are placeholders until we have recordings from the real table.
 
-- **Puck slow-down** is MuJoCo's joint damping (`slowdown_ns_per_m`), not a fitted friction + drag.
-- **Rail bounce** is a soft contact tuned by eye. A square-on hit keeps 0.64-0.70 of its speed, a 30 deg
-  hit keeps 0.78 (prior teams measured 0.785). `bounce_damping_ratio` below 0.1, or a timestep above
-  0.5 ms, makes the contact unstable: the puck gains energy.
-- **Bank shot** assumes the 0.78 (`RAIL_BOUNCE_KEEP` in `skills.py`). It scores from all 28 grid
-  start spots with an empty goal, but it is not tuned beyond that.
+- **Puck slow-down** is fitted to one 4-minute video of the wooden-rail table (`physics_fit.md`):
+  dv/dt = -(0.444 + 0.257 v^2) m/s^2, applied as a force every physics tick (`puck_slowdown` in
+  `model.py`, shared with mjlab). Scale assumes an 82.5 mm puck until the table is measured.
+- **Rail bounce:** `bounce_damping_ratio` 0.32 gives the video's across-rail keep e_n = 0.405
+  (19 hits, IQR 0.37-0.52). Along-rail keep is 0.71 in the sim; the video says ~0.3 but from only 6
+  hits, and MuJoCo's spinning disc cannot go below ~2/3. Below 0.1 damping, or a timestep above
+  0.5 ms, the contact is unstable. The rails are wood and will be replaced with metal: refit then.
+- **Bank shot** aims with `RAIL_BOUNCE_KEEP` = 0.57 (e_n / e_t) in `skills.py`.
 - **Speed:** about 1650 control steps/s on one core (33 simulated seconds per real second) with one paddle.
 - **Paddle:** the top speed (3 m/s), acceleration limit (40 m/s^2, the middle of the 20-60 m/s^2 range
   misprit7 tested; Hudson's reports give no number), response time (5 ms: it trails its target by about

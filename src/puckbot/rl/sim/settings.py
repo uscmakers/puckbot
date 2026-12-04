@@ -31,10 +31,11 @@ class PaddleSettings:
 
 @dataclass
 class PuckSettings:
-    slowdown_ns_per_m: float  # MuJoCo joint damping: a simple stand-in for friction + drag
-    bounce_damping_ratio: (
-        float  # rail bounce: 1.0 = dead (CAD default), lower = livelier. Below ~0.1 it blows up
-    )
+    # slow-down while gliding: dv/dt = -(friction_mps2 + drag_per_m * v^2), fitted to video (physics_fit.md)
+    friction_mps2: float  # constant part (sliding friction), m/s^2
+    drag_per_m: float  # speed-squared part, 1/m
+    bounce_damping_ratio: float  # rail bounce: lower = livelier. Below ~0.1 it blows up
+    rail_friction: float  # puck-rail friction: how much along-rail speed a hit takes away
 
 
 @dataclass

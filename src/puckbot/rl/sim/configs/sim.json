@@ -10,7 +10,9 @@
     "home_position_m": [-0.85, 0.0]
   },
   "puck": {
-    "slowdown_ns_per_m": 0.003,
-    "bounce_damping_ratio": 0.1
+    "friction_mps2": 0.444,
+    "drag_per_m": 0.257,
+    "bounce_damping_ratio": 0.32,
+    "rail_friction": 0.3
   }
 }

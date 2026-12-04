@@ -249,8 +249,11 @@ def test_extra_paddles_and_pucks_do_not_change_the_physics(env):
     alone = run_skill(env, "bank_shot", (-0.40, 0.15), (0, 0), 3.0)
 
     with_opponent = run_skill(AirHockeyEnv(layout=Layout.of(2)), "bank_shot", (-0.40, 0.15), (0, 0), 3.0)
-    assert np.allclose(with_opponent.puck_pos[:, 0], alone.puck_pos[:, 0], atol=1e-9)
-    assert np.allclose(with_opponent.paddle_pos[:, 0], alone.paddle_pos[:, 0], atol=1e-9)
+    # until the puck reaches the opponent's half: past that the idle opponent paddle can block it
+    n = int(np.argmax(alone.puck_pos[:, 0, 0] > 0.3))
+    assert n > 10
+    assert np.allclose(with_opponent.puck_pos[:n, 0], alone.puck_pos[:n, 0], atol=1e-9)
+    assert np.allclose(with_opponent.paddle_pos[:n, 0], alone.paddle_pos[:n, 0], atol=1e-9)
 
     two_pucks = AirHockeyEnv(layout=Layout.of(1, pucks=2))
     state = two_pucks.reset(puck_pos=[(-0.40, 0.15), (0.2, -0.45)])

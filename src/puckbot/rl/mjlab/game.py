@@ -146,6 +146,7 @@ def game_env_cfg(num_envs: int = 4096, play: bool = False) -> ManagerBasedRlEnvC
             azimuth=90.0,
             width=640,
             height=360,
+            max_extra_envs=0,  # every world sits on the same spot: extra ones would draw on top of world 0
         ),
     )
 

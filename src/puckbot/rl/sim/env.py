@@ -37,6 +37,7 @@ from puckbot.rl.sim.model import (
     paddle_limits,
     puck_geom,
     puck_joints,
+    puck_slowdown,
 )
 from puckbot.rl.sim.paddle_motion import PaddleMotion
 from puckbot.rl.sim.settings import Settings, load_settings
@@ -95,6 +96,8 @@ class AirHockeyEnv:
         self._puck_qpos, self._puck_dof = _joint_slots(
             self.model, [puck_joints(i) for i in range(self.n_pucks)]
         )
+        self._puck_body = np.array([self.model.body(f"puck_{i}").id for i in range(self.n_pucks)])
+        self._puck_mass = self.model.body_mass[self._puck_body][:, None]
         self._paddle_qpos, self._paddle_dof = _joint_slots(
             self.model, [paddle_joints(i) for i in range(self.n_paddles)]
         )
@@ -146,6 +149,8 @@ class AirHockeyEnv:
             for motion, (goal_x, goal_y), (x_slot, y_slot) in paddles:
                 motion.advance(goal_x, goal_y, self.physics_dt)
                 ctrl[x_slot], ctrl[y_slot] = motion.x, motion.y  # each paddle's spring pulls it there
+            slowdown = puck_slowdown(self.data.qvel[self._puck_dof], self.settings)
+            self.data.xfrc_applied[self._puck_body, :2] = self._puck_mass * slowdown  # friction + drag
             mujoco.mj_step(self.model, self.data)
             self._qpos_trace[tick] = qpos
             if self.data.ncon:

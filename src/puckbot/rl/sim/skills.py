@@ -29,10 +29,9 @@ import torch
 
 SKILL_NAMES = ("hold", "goalie", "straight_shot", "bank_shot")
 
-# How much of its speed across the rail the puck keeps when it bounces. Measured in this sim for
-# angled hits (30 deg): 0.78. Square-on hits keep less (0.64-0.70). Replace with the real table's
-# value once we have recordings.
-RAIL_BOUNCE_KEEP = 0.78
+# How the rail turns the puck: across-rail speed kept / along-rail speed kept. Sim tuned to the video
+# (physics_fit.md): across 0.405, along 0.71 -> 0.57. The bounce comes off flatter than a mirror.
+RAIL_BOUNCE_KEEP = 0.57
 
 
 # ── What a skill sees ─────────────────────────────────────────────────────────
@@ -201,7 +200,7 @@ class Shot(Skill):
         if not self.bank:  # the goal centre
             return torch.tensor([g.rail_x, 0.0], device=puck_pos.device).expand_as(puck_pos)
         # Past the nearest side rail. A perfect rail would send the puck to the goal's mirror image, 2 x
-        # wall away; this rail keeps only RAIL_BOUNCE_KEEP of the across-speed, so aim further out.
+        # wall away; this rail flattens the bounce by RAIL_BOUNCE_KEEP, so aim further out.
         wall_y = torch.where(puck_pos[:, 1] < 0, -g.puck_limit_y, g.puck_limit_y)
         return torch.stack([torch.full_like(wall_y, g.rail_x), wall_y * (1 + 1 / RAIL_BOUNCE_KEEP)], dim=-1)
 

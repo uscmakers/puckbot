@@ -8,6 +8,8 @@ OpponentAction (the opponent, paddle 1):
     one skill per episode, chosen at reset (events.py). The policy does not control it.
 
 Both then run the planner (planner.py) every physics tick and hand its point to the paddle's spring.
+PaddleAction also pushes on the pucks every tick: the fitted glide slow-down (sim/model.py puck_slowdown),
+the same force the CPU sim applies. It lives here because action terms are mjlab's per-tick hook.
 
 Usage (in the env config):
     actions={
@@ -27,6 +29,7 @@ from mjlab.managers.action_manager import ActionTerm, ActionTermCfg
 from puckbot.rl.mjlab.planner import BatchedPlanner
 from puckbot.rl.mjlab.scene import ENTITY, TableFacts
 from puckbot.rl.mjlab.state import TableState
+from puckbot.rl.sim.model import puck_slowdown
 from puckbot.rl.sim.skills import Skill, make_skill
 
 if TYPE_CHECKING:
@@ -87,10 +90,25 @@ class PaddleAction(_PlannedPaddle):
         self._raw = torch.zeros(env.num_envs, 2, device=env.device)
         super().__init__(cfg, env)
         self._full_nudge_m = cfg.facts.settings.paddle.max_speed_mps * env.step_dt
+        self._settings = cfg.facts.settings
+        n_pucks = cfg.facts.n_pucks
+        self._puck_dofs, _ = self._entity.find_joints(
+            [f"puck_{p}_{axis}" for p in range(n_pucks) for axis in "xy"], preserve_order=True
+        )
+        self._puck_bodies, _ = self._entity.find_bodies([f"puck_{p}" for p in range(n_pucks)], preserve_order=True)
+        mass = self._entity.data.model.body_mass[:, self._entity.indexing.body_ids[self._puck_bodies]]
+        self._puck_mass = mass[..., None]  # (num_envs, pucks, 1)
+        self._force = torch.zeros(env.num_envs, n_pucks, 3, device=env.device)
 
     @property
     def action_dim(self) -> int:
         return 2
+
+    def apply_actions(self) -> None:  # every physics tick
+        super().apply_actions()
+        velocity = self._entity.data.joint_vel[:, self._puck_dofs].reshape(self.num_envs, -1, 2)
+        self._force[..., :2] = self._puck_mass * puck_slowdown(velocity, self._settings)  # friction + drag
+        self._entity.write_external_wrench_to_sim(self._force, torch.zeros_like(self._force), body_ids=self._puck_bodies)
 
     @property
     def raw_action(self) -> torch.Tensor:

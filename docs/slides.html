@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puckbot — Slides</title>
+<style>
+:root{--bg:#fbfbf9;--paper:#fff;--ink:#0d0f0e;--muted:#6b716c;--line:#e7e8e3;--soft:#f3f4f0;--acc:#2f4bff;--hot:#ff5a1f;
+  --sans:"Inter","SF Pro Text",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1160px;margin:0 auto;padding:0 28px}
+.nav{position:sticky;top:0;z-index:5;background:rgba(251,251,249,.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.02em;text-decoration:none;color:inherit}
+.brand i{width:18px;height:18px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 4px var(--bg),0 0 0 1.5px var(--ink)}
+.tabs{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
+.tabs a{font-size:13.5px;font-weight:500;color:var(--muted);text-decoration:none;padding:5px 13px;border-radius:999px}
+.tabs a:hover{color:var(--ink)}.tabs a[aria-current]{background:var(--ink);color:#fff}
+.btn{margin-left:auto;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:550;text-decoration:none;background:var(--ink);color:#fff}
+h1{font-size:clamp(34px,4.6vw,56px);letter-spacing:-.04em;line-height:1.05;font-weight:670;margin:64px 0 12px}
+.lede{color:var(--muted);font-size:18px;margin:0 0 32px;max-width:60ch}
+.frame{position:relative;aspect-ratio:16/9;border:1px solid var(--line);border-radius:20px;overflow:hidden;background:var(--paper);box-shadow:0 30px 80px -40px rgba(20,30,80,.35)}
+.frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;
+  background:radial-gradient(50% 60% at 70% 30%,rgba(47,75,255,.10),transparent 70%),radial-gradient(40% 50% at 20% 80%,rgba(255,90,31,.07),transparent 70%)}
+.empty b{display:block;font-size:22px;letter-spacing:-.02em;margin-bottom:6px}
+.empty span{color:var(--muted);font-size:14.5px}
+.empty code{font:12.5px var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.outline{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:28px 0 80px}
+.outline div{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.outline span{font:12px var(--mono);color:var(--acc)}.outline p{margin:4px 0 0;font-size:14px;color:var(--muted)}.outline b{display:block;margin-top:4px}
+@media(max-width:800px){.outline{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><i></i>Puckbot</a>
+  <div class="tabs"><a href="index.html">Overview</a><a href="slides.html" aria-current="page">Slides</a><a href="manual.html">Build manual</a></div>
+  <a class="btn" id="open" href="#" hidden>Open in Figma ↗</a>
+</div></header>
+<main class="wrap">
+  <h1>The deck.</h1>
+  <p class="lede">The project in slides: how the robot sees, the physics we measured, the simulator, and how the policy learns.</p>
+  <div class="frame" id="frame">
+    <div class="empty" id="empty"><div><b>Slides coming soon</b>
+      <span>The Figma deck goes here. To embed it, set <code>FIGMA_URL</code> in <code>docs/slides.html</code> to its share link.</span></div></div>
+  </div>
+  <div class="outline">
+    <div><span>01</span><b>Vision</b><p>Table calibration and puck tracking.</p></div>
+    <div><span>02</span><b>World model</b><p>Friction, drag and rail bounce from video.</p></div>
+    <div><span>03</span><b>Simulator</b><p>MuJoCo with the measured physics.</p></div>
+    <div><span>04</span><b>Learning</b><p>Scripted agents, PPO and next steps.</p></div>
+  </div>
+</main>
+<script>
+// Paste the Figma share link here (Share → Copy link). Leave empty to show the placeholder.
+const FIGMA_URL = "";
+if (FIGMA_URL) {
+  const f = document.createElement("iframe");
+  f.src = "https://www.figma.com/embed?embed_host=share&url=" + encodeURIComponent(FIGMA_URL);
+  f.allowFullscreen = true; f.title = "Puckbot slides (Figma)";
+  document.getElementById("empty").remove(); document.getElementById("frame").appendChild(f);
+  const o = document.getElementById("open"); o.href = FIGMA_URL; o.hidden = false;
+}
+</script>
+</body>
+</html>

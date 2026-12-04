@@ -30,6 +30,7 @@ DECK_GROUP = 2  # the deck: nothing slides on it, the air cushion carries the pu
 
 VIDEO_WIDTH_PX, VIDEO_HEIGHT_PX = 1280, 720  # biggest video frame the model can render
 OPPONENT_COLOUR = [0.30, 0.50, 0.85, 1.0]  # so the two paddles can be told apart in videos
+SLOWDOWN_SMOOTH_MPS = 0.01  # below this speed the friction part fades in with speed (no jitter at rest)
 
 # Names inside the model. Everything that looks things up by name uses these.
 
@@ -165,13 +166,24 @@ def _add_puck(spec: mujoco.MjSpec, template, index: int, settings: Settings) -> 
         puck.add_joint(
             name=name,
             type=mujoco.mjtJoint.mjJNT_SLIDE,
-            axis=axis,
-            damping=settings.puck.slowdown_ns_per_m,
+            axis=axis,  # no damping: the slow-down is a force (puck_slowdown, applied every tick)
         )
     puck.add_joint(name=f"puck_{index}_yaw", type=mujoco.mjtJoint.mjJNT_HINGE, axis=(0, 0, 1), damping=1e-5)
     # by handle, not spec.geom(name): older MuJoCo can't look up names added after a compile
     collision = next(geom for geom in puck.geoms if geom.name == puck_geom(index))
     collision.solref = [0.004, settings.puck.bounce_damping_ratio]
+    collision.friction[0] = settings.puck.rail_friction  # the puck has contact priority over the rails
+
+
+def puck_slowdown(velocity, settings: Settings):
+    """Acceleration on gliding pucks (..., 2) m/s -> (..., 2) m/s^2: -(a + b v^2) along the motion.
+
+    The constant part fades in below SLOWDOWN_SMOOTH_MPS so a stopped puck does not jitter.
+    Works on numpy arrays (CPU sim) and torch tensors (mjlab), so both sims share this one formula.
+    """
+    speed = (velocity**2).sum(-1)[..., None] ** 0.5
+    puck = settings.puck
+    return -velocity * (puck.friction_mps2 / speed.clip(min=SLOWDOWN_SMOOTH_MPS) + puck.drag_per_m * speed)
 
 
 def _add_paddle(
