@@ -56,6 +56,12 @@ img,video{display:block;max-width:100%}
 .filmbox .phone{position:absolute;right:12vw;top:50%;height:min(80vh,820px);aspect-ratio:9/16;border-radius:28px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.15);transform:translateY(-50%) scale(1.25);transition:transform 2.2s cubic-bezier(.7,0,.2,1)}
 .on .filmbox .phone{transform:translateY(-50%)}
 .filmbox .phone video{width:100%;height:100%;object-fit:cover}
+.sub{position:absolute;left:8%;right:8%;bottom:7%;text-align:center;font-size:clamp(15px,1.5vw,20px);font-weight:600;line-height:1.3;color:#fff;letter-spacing:-.01em;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s}
+.sub.show{opacity:1;transform:none}
+.sub span{background:rgba(10,12,20,.72);padding:5px 11px;border-radius:10px;-webkit-box-decoration-break:clone;box-decoration-break:clone;backdrop-filter:blur(6px)}
+.sub b{font:600 11px var(--mono);letter-spacing:.06em;color:#aab7ff;display:block;margin-bottom:5px}
+.snd{position:absolute;top:14px;left:14px;display:flex;align-items:center;gap:7px;font:600 12px var(--mono);color:#fff;background:rgba(10,12,20,.55);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 12px 7px 9px;cursor:pointer;backdrop-filter:blur(6px)}
+.snd svg{width:18px;height:18px;fill:#fff}.snd .wave{opacity:.35}.snd.on .wave{opacity:1}
 .filmbox .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 45%,rgba(0,0,0,.72))}
 .filmbox .cap{position:absolute;left:7vw;right:calc(12vw + min(45vh,462px) + 4vw);bottom:12vh;color:#fff}
 .filmbox .cap .eyebrow{color:#aab7ff}
@@ -195,9 +201,12 @@ img,video{display:block;max-width:100%}
   <!-- 1 ── film -->
   <section class="scene film" id="film" data-dark>
     <div class="filmbox">
-      <video class="blur" id="sam-bg" src="assets/slides/sam.mp4" muted playsinline loop preload="auto" aria-hidden="true"></video>
+      <video class="blur" id="sam-bg" src="assets/slides/sam.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
       <div class="shade"></div>
-      <div class="phone"><video id="sam" src="assets/slides/sam.mp4" poster="assets/slides/sam_poster.jpg" muted playsinline loop preload="auto" aria-label="Sam playing Kelly at air hockey"></video></div>
+      <div class="phone"><video id="sam" src="assets/slides/sam.mp4" poster="assets/slides/sam_poster.jpg" muted playsinline preload="auto" aria-label="Sam playing Kelly at air hockey"></video>
+        <div class="sub" id="sub" aria-live="polite"></div>
+        <button class="snd" id="snd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>sound on</span></button>
+      </div>
       <div class="ff" id="ff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z"/></svg><span>2.5×</span></div>
       <div class="score" aria-label="Scoreboard">
         <div><span>SAM</span><b id="s-sam">0</b></div><i></i>
@@ -379,20 +388,33 @@ document.querySelectorAll('.scene').forEach(scene => {
   scene.querySelectorAll('[data-split] .w').forEach((w, i) => w.style.transitionDelay = (base + i * 0.09) + 's');
 });
 
-// ── film: play at 1x while zooming in, then fast-forward while Sam's score climbs ──
+// ── film: real speed while they talk, fast-forward through the rally (score climbs), real speed for Sam's line ──
+// subtitles from Whisper word timestamps (seconds into sam.mp4; the second clip starts at 8.4 s)
+const CUES = [[0, .75, 'All right, ready?'], [.75, 1.75, 'Yeah, yeah.'], [6.3, 7, 'You know what?'],
+  [7, 8.4, 'That was good, that was good, that was good.'], [8.4, 11.1, 'Everyone sucks.', 'SAM'], [11.1, 13, 'I need to build my own opponent.', 'SAM']];
 const film = (() => {
-  const v = document.getElementById('sam'), bg = document.getElementById('sam-bg'), ff = document.getElementById('ff'), sam = document.getElementById('s-sam');
-  const FF_AT = 2600, GOAL_EVERY = 1200, FINAL = 7;
-  let started = false;
+  const v = document.getElementById('sam'), bg = document.getElementById('sam-bg'), ff = document.getElementById('ff');
+  const sam = document.getElementById('s-sam'), sub = document.getElementById('sub'), snd = document.getElementById('snd');
+  const FF_FROM = 1.8, FF_TO = 6.2, FAST = 2.5, FINAL = 7;
+  let on = false, score = 0, cue = -1;
+  snd.onclick = () => { v.muted = !v.muted; snd.classList.toggle('on', !v.muted); snd.querySelector('span').textContent = v.muted ? 'sound on' : 'sound off';
+    if (!v.muted && (v.ended || v.currentTime > FF_TO)) { v.currentTime = bg.currentTime = 0; } v.play().catch(() => {}); bg.play().catch(() => {}); };
+  v.addEventListener('ended', () => { bg.pause(); });
+  (function tick() {
+    const t = v.currentTime, fast = t > FF_FROM && t < FF_TO;
+    if (v.playbackRate !== (fast ? FAST : 1)) v.playbackRate = bg.playbackRate = fast ? FAST : 1;
+    ff.classList.toggle('go', fast);
+    if (Math.abs(bg.currentTime - t) > .25) bg.currentTime = t;
+    const k = Math.round(FINAL * Math.min(1, Math.max(0, (t - FF_FROM) / (FF_TO - FF_FROM))));
+    if (k !== score) { score = k; sam.textContent = k; sam.classList.remove('pop'); void sam.offsetWidth; sam.classList.add('pop'); }
+    const c = CUES.findIndex(([a, b]) => t >= a && t < b);
+    if (c !== cue) { cue = c; sub.classList.toggle('show', c >= 0);
+      if (c >= 0) sub.innerHTML = (CUES[c][3] ? `<b>${CUES[c][3]}</b>` : '') + `<span>${CUES[c][2]}</span>`; }
+    if (v.ended && cue < 0) { sub.innerHTML = '<b>SAM</b><span>I need to build my own opponent.</span>'; sub.classList.add('show'); }
+    requestAnimationFrame(tick);
+  })();
   return {
-    play() {
-      v.play().catch(() => {}); bg.play().catch(() => {});
-      if (started) return; started = true;
-      setTimeout(() => { v.playbackRate = bg.playbackRate = 2.5; ff.classList.add('go'); }, FF_AT);
-      for (let k = 1; k <= FINAL; k++) setTimeout(() => {
-        sam.textContent = k; sam.classList.remove('pop'); void sam.offsetWidth; sam.classList.add('pop');
-      }, FF_AT + k * GOAL_EVERY * (1 - k * 0.04));
-    },
+    play() { if (!on) { on = true; v.play().catch(() => {}); bg.play().catch(() => {}); } else if (!v.ended) { v.play().catch(() => {}); bg.play().catch(() => {}); } },
     pause() { v.pause(); bg.pause(); }
   };
 })();
