@@ -414,9 +414,14 @@ function startGantry() {
   const s = document.createElement('script'); s.src = 'assets/gantry/models.js'; s.onload = buildGantry; document.body.appendChild(s);
 }
 function buildGantry() {
-  const ORDER = ['side_rail_py', 'side_rail_ny', 'rear_tower_py', 'rear_tower_ny', 'rear_portal', 'front_tower_py',
-                 'front_tower_ny', 'beam_joint_py', 'beam_joint_ny', 'x_beam', 'y_carriage', 'belts'];
-  const STEP = 0.26, FLY = 0.62, LIFT = 700, START = 0.5, SPIN = 3.2;   // seconds, mm
+  // groups that land together: all towers at once, then the rails, then the beam, carriage, belts
+  const WAVES = [
+    {name: 'Towers', keys: ['rear_tower_py', 'rear_tower_ny', 'front_tower_py', 'front_tower_ny', 'rear_portal']},
+    {name: 'Rails', keys: ['side_rail_py', 'side_rail_ny']},
+    {name: 'Beam', keys: ['beam_joint_py', 'beam_joint_ny', 'x_beam']},
+    {name: 'Carriage + mallet', keys: ['y_carriage']},
+    {name: 'Belts', keys: ['belts']}];
+  const STEP = 0.5, FLY = 0.55, LIFT = 700, START = 0.5, SPIN = 3.2;   // seconds, mm
   const T = THREE, M = window.PB_MODELS, canvas = document.getElementById('gantry'), stage = canvas.parentElement;
   const hud = document.getElementById('hud'), meter = document.getElementById('meter');
   const renderer = new T.WebGLRenderer({canvas, antialias: true, alpha: true});
@@ -440,8 +445,8 @@ function buildGantry() {
     m.matrix.set(v[0], v[1], v[2], base[0], v[4], v[5], v[6], base[1], v[8], v[9], v[10], base[2], 0, 0, 0, 1);
     m.userData = {base, e: p.explode || [0, 0, 0]}; group.add(m); } };
   const table = new T.Group(); if (M.table) place(M.table, table); scene.add(table);
-  const units = ORDER.filter(k => M.units[k]).map(k => { const g = new T.Group(); place(M.units[k], g); g.visible = false; scene.add(g);
-    return {g, code: M.units[k].code, title: M.units[k].title}; });
+  const units = WAVES.flatMap((w, wave) => w.keys.filter(k => M.units[k]).map(k => {
+    const g = new T.Group(); place(M.units[k], g); g.visible = false; scene.add(g); return {g, wave, name: w.name}; }));
   const box = new T.Box3(); scene.traverse(o => { if (o.isMesh) { o.geometry.computeBoundingBox(); box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrix)); } });
   const c = box.getCenter(new T.Vector3()), size = box.getSize(new T.Vector3()).length();
   const home = new T.Vector3(c.x - size * .6, c.y - size * .9, c.z + size * .66);
@@ -450,17 +455,17 @@ function buildGantry() {
   new ResizeObserver(resize).observe(stage); resize();
   const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : 1 - Math.pow(1 - t, 3);
   const inOut = t => t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-  const built = START + STEP * (units.length - 1) + FLY;
+  const built = START + STEP * (WAVES.length - 1) + FLY;
   let t0 = performance.now(), spun = false;
   document.getElementById('replay').onclick = () => { t0 = performance.now(); spun = false; controls.autoRotate = false; camera.position.copy(home); };
   (function frame(now) {
     const t = (now - t0) / 1000; let landed = 0, cur = null;
-    units.forEach((u, k) => { const local = (t - START - k * STEP) / FLY, r = 1 - ease(local);
+    units.forEach(u => { const local = (t - START - u.wave * STEP) / FLY, r = 1 - ease(local);
       u.g.visible = local > 0; if (local > 0 && local < 1) cur = u; if (local >= 1) landed++;
       for (const m of u.g.children) { const {base, e} = m.userData;
         m.matrix.setPosition(base[0] + e[0] * r * 1.6, base[1] + e[1] * r * 1.6, base[2] + e[2] * r * 1.6 + LIFT * r); } });
     meter.style.width = Math.min(100, 100 * landed / units.length) + '%';
-    if (cur) hud.innerHTML = `<b>${cur.code}</b>${cur.title}`;
+    if (cur) hud.innerHTML = `<b>${String(cur.wave + 1).padStart(2, '0')} / 0${WAVES.length}</b>${cur.name}`;
     const k = (t - built - 0.2) / SPIN;                      // one fast lap once everything has landed
     if (k > 0 && k < 1) {
       hud.innerHTML = '<b>PB-A00</b>gantry assembled · 360°';
