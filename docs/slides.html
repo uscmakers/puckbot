@@ -757,7 +757,7 @@ const overview = (() => {
 const nStep = (waits, onStep) => { let step = 0, timers = [];
   const set = k => { step = k; onStep(k); };
   const stop = () => { timers.forEach(clearTimeout); timers = []; };
-  return { start() { stop(); set(0); let t = 0; waits.forEach((w, i) => { if (w == null) return; t += w; timers.push(setTimeout(() => set(i + 1), t * 1000)); });   // null = only on Next },
+  return { start() { stop(); set(0); let t = 0; waits.forEach((w, i) => { if (w == null) return; t += w; timers.push(setTimeout(() => set(i + 1), t * 1000)); }); },
            stop, next() { stop(); if (step >= waits.length) return false; set(step + 1); return true; },
            prev() { stop(); if (step <= 0) return false; set(step - 1); return true; } }; };
 const twoStep = (sceneId, wait, onStep) => { let step = 0, timer = null;
