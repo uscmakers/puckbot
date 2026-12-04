@@ -52,12 +52,14 @@ img,video{display:block;max-width:100%}
 .scene.film{padding:0}
 .filmbox{position:absolute;inset:0;overflow:hidden;background:#111;border-radius:32px;transform:scale(.42) translateY(8%);transition:transform 1.7s cubic-bezier(.7,0,.2,1),border-radius 1.7s}
 .on .filmbox{transform:none;border-radius:0}
-.filmbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.35);transition:transform 14s linear;filter:contrast(1.05)}
-.on .filmbox video{transform:scale(1.04)}
+.filmbox .blur{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(38px) saturate(1.3) brightness(.7)}
+.filmbox .phone{position:absolute;right:12vw;top:50%;height:min(80vh,820px);aspect-ratio:9/16;border-radius:28px;overflow:hidden;box-shadow:0 40px 90px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.15);transform:translateY(-50%) scale(1.25);transition:transform 2.2s cubic-bezier(.7,0,.2,1)}
+.on .filmbox .phone{transform:translateY(-50%)}
+.filmbox .phone video{width:100%;height:100%;object-fit:cover}
 .filmbox .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),transparent 30%,transparent 45%,rgba(0,0,0,.72))}
-.filmbox .cap{position:absolute;left:7vw;right:7vw;bottom:9vh;color:#fff}
+.filmbox .cap{position:absolute;left:7vw;right:calc(12vw + min(45vh,462px) + 4vw);bottom:12vh;color:#fff}
 .filmbox .cap .eyebrow{color:#aab7ff}
-.score{position:absolute;right:4vw;top:88px;display:flex;align-items:center;gap:6px;padding:8px;border-radius:20px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);box-shadow:0 20px 50px -20px rgba(0,0,0,.5);opacity:0;transform:translateY(-10px);transition:all .7s 1.6s}
+.score{position:absolute;left:7vw;top:112px;display:flex;align-items:center;gap:6px;padding:8px;border-radius:20px;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);box-shadow:0 20px 50px -20px rgba(0,0,0,.5);opacity:0;transform:translateY(-10px);transition:all .7s 1.6s}
 .on .score{opacity:1;transform:none}
 .score div{padding:8px 18px;text-align:center}
 .score span{display:block;font:11px var(--mono);letter-spacing:.06em;color:var(--muted)}
@@ -66,7 +68,7 @@ img,video{display:block;max-width:100%}
 .score i{width:1px;height:46px;background:var(--line)}
 .score b.pop{animation:pop .45s var(--ease)}
 @keyframes pop{40%{transform:scale(1.35);color:var(--acc)}}
-.ff{position:absolute;left:4vw;top:92px;display:flex;align-items:center;gap:8px;font:600 13px var(--mono);color:#fff;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);opacity:0;transition:opacity .4s}
+.ff{position:absolute;right:calc(12vw + 16px);top:calc(10vh + 16px);z-index:2;display:flex;align-items:center;gap:8px;font:600 13px var(--mono);color:#fff;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(8px);opacity:0;transition:opacity .4s}
 .ff.go{opacity:1}
 .ff svg{width:18px;height:18px;fill:#fff}
 .ff.go svg{animation:nudge .6s ease-in-out infinite}
@@ -124,7 +126,10 @@ img,video{display:block;max-width:100%}
 @keyframes blink{50%{opacity:.15}}
 .legend{display:flex;gap:18px;margin-top:14px;font:12px var(--mono);color:var(--muted)}
 .legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
-.slot{margin-top:16px;border:1.5px dashed #d6d9d2;border-radius:18px;height:110px;display:grid;place-items:center;font:12.5px var(--mono);color:var(--muted);background:#fff}
+.elec{display:grid;grid-template-columns:minmax(0,.55fr) minmax(0,1.25fr) minmax(0,.42fr);gap:3vw;align-items:center;width:100%;max-width:1440px}
+.clip{position:relative;aspect-ratio:9/16;border-radius:24px;overflow:hidden;background:#111;box-shadow:0 30px 60px -30px rgba(20,30,80,.5)}
+.clip video{width:100%;height:100%;object-fit:cover}
+.clip span{position:absolute;left:12px;bottom:12px;font:11.5px var(--mono);color:#fff;background:rgba(0,0,0,.45);padding:4px 9px;border-radius:999px;backdrop-filter:blur(6px)}
 
 /* software strip */
 .soft3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:38px}
@@ -142,7 +147,7 @@ img,video{display:block;max-width:100%}
 .on .polaroid{transform:rotate(var(--r));opacity:1}
 .on .polaroid:hover{transform:rotate(0) scale(1.04);transition-delay:0s}
 .polaroid .ph{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;text-align:center;font:12px var(--mono);color:var(--muted);background:repeating-linear-gradient(135deg,#f6f7f3 0 10px,#eff1ec 10px 20px)}
-.polaroid .ph img{width:100%;height:100%;object-fit:cover;border-radius:10px}
+.polaroid .ph img,.polaroid .ph video{width:100%;height:100%;object-fit:cover;border-radius:10px}
 .polaroid p{margin:12px 2px 0;font-weight:600;letter-spacing:-.02em;font-size:16px}
 .polaroid small{display:block;font:11.5px var(--mono);color:var(--muted);margin-top:3px;font-weight:400}
 
@@ -158,7 +163,8 @@ img,video{display:block;max-width:100%}
 .hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);font:12px var(--mono);color:rgba(255,255,255,.75);z-index:30;transition:opacity .4s}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.w,.rise,.eyebrow,.polaroid,.stage,.score{opacity:1;transform:none;filter:none}.filmbox{transform:none;border-radius:0}}
-@media (max-width:900px){.build,.split{grid-template-columns:1fr}.stage{height:46vh}.soft3{grid-template-columns:1fr}.soft3 figure:nth-child(n+2){display:none}
+@media (max-width:900px){.elec{grid-template-columns:1fr}.clip{max-width:240px}.filmbox .phone{right:50%;transform:translate(50%,-50%)!important;height:62vh}.filmbox .cap{right:7vw;bottom:6vh}.ff{right:8vw}
+  .build,.split{grid-template-columns:1fr}.stage{height:46vh}.soft3{grid-template-columns:1fr}.soft3 figure:nth-child(n+2){display:none}
   .bloop{grid-template-columns:1fr 1fr}.tabs a{padding:5px 8px}.count{display:none}.score{top:76px}.score b{font-size:32px}}
 </style>
 </head>
@@ -176,9 +182,10 @@ img,video{display:block;max-width:100%}
   <!-- 1 ── film -->
   <section class="scene film" id="film" data-dark>
     <div class="filmbox">
-      <video id="sam" src="assets/slides/sam.mp4" poster="assets/slides/sam_poster.jpg" muted playsinline loop preload="auto"></video>
+      <video class="blur" id="sam-bg" src="assets/slides/sam.mp4" muted playsinline loop preload="auto" aria-hidden="true"></video>
       <div class="shade"></div>
-      <div class="ff" id="ff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z"/></svg><span>4×</span></div>
+      <div class="phone"><video id="sam" src="assets/slides/sam.mp4" poster="assets/slides/sam_poster.jpg" muted playsinline loop preload="auto" aria-label="Sam playing Kelly at air hockey"></video></div>
+      <div class="ff" id="ff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z"/></svg><span>2.5×</span></div>
       <div class="score" aria-label="Scoreboard">
         <div><span>SAM</span><b id="s-sam">0</b></div><i></i>
         <div class="them"><span>EVERYONE ELSE</span><b>0</b></div>
@@ -264,7 +271,7 @@ img,video{display:block;max-width:100%}
 
   <!-- 6 ── electrical -->
   <section class="scene">
-    <div class="split" style="grid-template-columns:minmax(0,.62fr) minmax(0,1.38fr)">
+    <div class="elec">
       <div>
         <div class="eyebrow">02 · Electrical</div>
         <h2 class="say mid" data-split>A laptop thinks. A tiny chip keeps time.</h2>
@@ -291,8 +298,8 @@ img,video{display:block;max-width:100%}
           </svg>
         </div>
         <div class="legend"><span><i style="background:var(--acc)"></i>signal</span><span><i style="background:var(--hot)"></i>power</span><span><i style="background:#9aa39c"></i>feedback</span></div>
-        <div class="slot" id="motor-video">motor test video coming soon</div>
       </div>
+      <div class="clip rise" style="transition-delay:.7s"><video class="autoplay" src="assets/slides/motors.mp4" poster="assets/slides/motors_poster.jpg" muted playsinline loop preload="none" aria-label="Team wiring the drivers on the floor, then the NEMA 23 motor spinning"></video><span>first spin</span></div>
     </div>
   </section>
 
@@ -318,10 +325,10 @@ img,video{display:block;max-width:100%}
       <div class="eyebrow">Bloopers</div>
       <h2 class="say mid" data-split>It wasn't always pretty.</h2>
       <div class="bloop">
-        <div class="polaroid" style="--r:-3deg;--d:.5s"><div class="ph">photo<br>coming</div><p>Drill bit 1, us 0.</p><small>RIP, bit #1</small></div>
-        <div class="polaroid" style="--r:2.5deg;--d:.62s"><div class="ph">photo<br>coming</div><p>Holes: added by force.</p><small>tolerances are a suggestion</small></div>
-        <div class="polaroid" style="--r:-1.5deg;--d:.74s"><div class="ph">photo<br>coming</div><p>More soon.</p><small>&nbsp;</small></div>
-        <div class="polaroid" style="--r:3deg;--d:.86s"><div class="ph">photo<br>coming</div><p>More soon.</p><small>&nbsp;</small></div>
+        <div class="polaroid" style="--r:-3deg;--d:.5s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_bit.mp4" muted playsinline loop preload="none"></video></div><p>Drill bit 1, us 0.</p><small>RIP, bit #1</small></div>
+        <div class="polaroid" style="--r:2.5deg;--d:.62s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_remains.mp4" muted playsinline loop preload="none"></video></div><p>Inspecting the remains.</p><small>it was like that when we got here</small></div>
+        <div class="polaroid" style="--r:-1.5deg;--d:.74s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_holes.mp4" muted playsinline loop preload="none"></video></div><p>Holes: added by force.</p><small>tolerances are a suggestion</small></div>
+        <div class="polaroid" style="--r:3deg;--d:.86s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_table.mp4" muted playsinline loop preload="none"></video></div><p>Drilling into the table.</p><small>the table did not consent</small></div>
       </div>
     </div>
   </section>
@@ -350,19 +357,19 @@ document.querySelectorAll('.scene').forEach(scene => {
 
 // ── film: play at 1x while zooming in, then fast-forward while Sam's score climbs ──
 const film = (() => {
-  const v = document.getElementById('sam'), ff = document.getElementById('ff'), sam = document.getElementById('s-sam');
+  const v = document.getElementById('sam'), bg = document.getElementById('sam-bg'), ff = document.getElementById('ff'), sam = document.getElementById('s-sam');
   const FF_AT = 2600, GOAL_EVERY = 1200, FINAL = 7;
   let started = false;
   return {
     play() {
-      v.play().catch(() => {});
+      v.play().catch(() => {}); bg.play().catch(() => {});
       if (started) return; started = true;
-      setTimeout(() => { v.playbackRate = 4; ff.classList.add('go'); }, FF_AT);
+      setTimeout(() => { v.playbackRate = bg.playbackRate = 2.5; ff.classList.add('go'); }, FF_AT);
       for (let k = 1; k <= FINAL; k++) setTimeout(() => {
         sam.textContent = k; sam.classList.remove('pop'); void sam.offsetWidth; sam.classList.add('pop');
       }, FF_AT + k * GOAL_EVERY * (1 - k * 0.04));
     },
-    pause() { v.pause(); }
+    pause() { v.pause(); bg.pause(); }
   };
 })();
 
@@ -374,6 +381,7 @@ let current = 0;
 function go(i) { i = Math.max(0, Math.min(scenes.length - 1, i)); deck.scrollTo({top: scenes[i].offsetTop}); }
 const seen = new IntersectionObserver(es => es.forEach(e => {
   if (e.target.id === 'film') e.isIntersecting ? film.play() : film.pause();
+  e.target.querySelectorAll('video.autoplay').forEach(v => e.isIntersecting ? v.play().catch(() => {}) : v.pause());
   if (!e.isIntersecting) return;
   const i = scenes.indexOf(e.target); current = i;
   e.target.classList.add('on');
