@@ -172,10 +172,8 @@ img,video{display:block;max-width:100%}
 
 /* software pipelines */
 .pipes{display:grid;gap:22px;margin-top:28px}
-.prow.inf,.prow.cur{max-height:420px;transition:max-height .8s var(--ease),opacity .6s,margin .8s var(--ease)}
-.prow.cur{max-height:0;opacity:0;overflow:hidden;margin-top:-22px}
-.pipes.up .prow.inf{max-height:0;opacity:0;overflow:hidden;margin-top:-22px}
-.pipes.up .prow.cur{max-height:420px;opacity:1;margin-top:0}
+.prow.inf,.prow.trn,.prow.cur{max-height:420px;transition:max-height .8s var(--ease),opacity .6s,margin .8s var(--ease)}
+.pipes[data-step="0"] .trn,.pipes[data-step="0"] .cur,.pipes[data-step="1"] .inf,.pipes[data-step="1"] .cur,.pipes[data-step="2"] .inf{max-height:0;opacity:0;overflow:hidden;margin-top:-22px}
 .pa.sp{background:transparent}.pa.sp::after{display:none}
 .prow{display:flex;align-items:stretch;gap:10px}
 .pl{flex:0 0 170px;display:flex;flex-direction:column;justify-content:center}
@@ -478,10 +476,10 @@ img,video{display:block;max-width:100%}
     <div class="inner" style="max-width:1320px">
       <div class="eyebrow">Software</div>
       <h2 class="say mid" data-split>Software overview</h2>
-      <div class="pipes" id="pipes">
+      <div class="pipes" id="pipes" data-step="0">
         <div class="prow inf rise" style="transition-delay:.5s"><div class="pl"><b>Inference pipeline</b><small>live, on the table</small></div>
           <figure class="pc"><div class="th"><img src="assets/vision/0_original.jpg" alt="" loading="lazy"></div><figcaption><b>Camera</b><span>Overhead cam on a tripod</span></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/vision/4_top_down.jpg" alt="" loading="lazy"></div><figcaption><b>Vision</b><span>On the laptop: puck → (x, y) in inches</span></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/agents/bank_vs_goalie.gif" alt="" loading="lazy"></div><figcaption><b>Policy</b><span>Picks where the mallet goes</span></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/slides/motors_poster.jpg" alt="" loading="lazy"></div><figcaption><b>ESP32 → motors</b><span>Step / dir to the drivers</span></figcaption></figure></div>
-        <div class="prow rise" style="transition-delay:.8s"><div class="pl"><b>Training pipeline</b><small>offline, on a GPU</small></div>
+        <div class="prow trn"><div class="pl"><b>Training pipeline</b><small>offline, on a GPU</small></div>
           <figure class="pc"><div class="th"><img src="assets/fit/raw.jpg" alt="" loading="lazy"></div><figcaption><b>Record shots</b><span>Real puck videos</span></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/fit/tracks.png" alt="" loading="lazy"></div><figcaption><b>World model</b><span>Sim fitted to those shots</span></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/training/iter_150.gif" alt="" loading="lazy"></div><figcaption><b>PPO</b><span>Thousands of tables at once</span></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/training/iter_199.gif" alt="" loading="lazy"></div><figcaption><b>Policy</b><span>Exported to the laptop</span></figcaption></figure></div>
         <div class="prow cur"><div class="pl"><b>What it trains on</b><small>scenarios in the sim</small></div>
           <figure class="pc"><div class="th"><img src="assets/agents/straight_shot.gif" alt="" loading="lazy"></div><figcaption><b>Single shot</b><span>Hit straight at the goal</span></figcaption></figure><i class="pa sp" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/agents/bank_shot.gif" alt="" loading="lazy"></div><figcaption><b>Bank shot</b><span>Score off the rail</span></figcaption></figure><i class="pa sp" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/agents/goalie.gif" alt="" loading="lazy"></div><figcaption><b>Goalie</b><span>Block incoming shots</span></figcaption></figure><i class="pa sp" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/agents/bank_vs_straight.gif" alt="" loading="lazy"></div><figcaption><b>Self-play</b><span>Play past versions of itself</span></figcaption></figure></div>
@@ -695,6 +693,13 @@ const overview = (() => {
 })();
 
 // ── two-step slides: Next shows the second step (or it happens on its own after a few seconds) ──
+// steps: Next moves through them; on its own it advances after each wait (seconds)
+const nStep = (waits, onStep) => { let step = 0, timers = [];
+  const set = k => { step = k; onStep(k); };
+  const stop = () => { timers.forEach(clearTimeout); timers = []; };
+  return { start() { stop(); set(0); let t = 0; waits.forEach((w, i) => { t += w; timers.push(setTimeout(() => set(i + 1), t * 1000)); }); },
+           stop, next() { stop(); if (step >= waits.length) return false; set(step + 1); return true; },
+           prev() { stop(); if (step <= 0) return false; set(step - 1); return true; } }; };
 const twoStep = (sceneId, wait, onStep) => { let step = 0, timer = null;
   const set = k => { step = k; onStep(k); };
   return { start() { clearTimeout(timer); set(0); timer = setTimeout(() => set(1), wait * 1000); },
@@ -705,7 +710,7 @@ const STEPPERS = {
   'build-scene': overview,
   'bloop-scene': twoStep('bloop-scene', 5, k => { document.querySelector('#bloop-scene .bloop').classList.toggle('back', !!k);
     document.querySelector('#bloop-scene .borrowed').classList.toggle('show', !!k); if (k) sfx.play('boom'); }),
-  'soft-scene': twoStep('soft-scene', 9, k => { document.getElementById('pipes').classList.toggle('up', !!k); if (k) sfx.play('whoosh'); })
+  'soft-scene': nStep([7, 6], k => { document.getElementById('pipes').dataset.step = k; if (k) sfx.play('whoosh'); })
 };
 
 // ── which scene is on screen ──
