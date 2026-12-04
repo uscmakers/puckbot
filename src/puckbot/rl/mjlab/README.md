@@ -13,7 +13,7 @@ sim/model.py build_spec ──► scene.py ──► mjlab env (game.py) ──�
    paddles, springs)        touch sensors,               opponent: a scripted skill -> planner -> spring
                             camera          camera.py    120 fps frames, latency, lags (a sensor)
                                             events.py    pick the opponent's skill, place the puck to match
-                                            game.py      +-1 goals, hit / aim / block / touch rewards, stall penalty; ends on a goal / 30 s
+                                            game.py      +-1 goals, hit speed + on-target rewards; ends on a goal / 30 s
 ```
 
 ### Timing

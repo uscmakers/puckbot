@@ -44,13 +44,9 @@ class GameSettings:
     episode_seconds: float  # an episode ends after this long if nobody scored
     scored_reward: float  # puck into the opponent's goal
     conceded_reward: float  # puck into our goal
-    touch_reward: float  # our paddle touches the puck on our half (once per visit)
-    hit_speed_reward_per_mps: float  # puck speed after our hit, unless it heads back toward our end
+    hit_speed_reward_per_mps: float  # puck speed after our paddle hits it, unless it heads back toward our end
     hit_speed_cap_mps: float  # speeds above this earn no more
     on_target_reward: float  # after our hit the puck heads into their goal (at most one rail bounce)
-    block_reward: float  # their shot was heading into our goal and our hit stopped that
-    stall_penalty: float  # the puck sat on our half for stall_seconds (negative)
-    stall_seconds: float
 
 
 @dataclass
