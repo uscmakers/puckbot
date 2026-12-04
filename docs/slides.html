@@ -150,7 +150,10 @@ img,video{display:block;max-width:100%}
 .chain b{font-size:clamp(20px,1.9vw,28px);letter-spacing:-.02em}
 .chain small{font:clamp(12px,1vw,15px) var(--mono);color:var(--muted);margin-top:6px}
 .chain li.hl{border-color:var(--acc);background:var(--acc-soft)}
-.ebody{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3vw;align-items:end;margin-top:22px}
+.ebody{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3vw;align-items:stretch;margin-top:26px}
+.eleft{display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.eleft .chain{margin:0;flex:1}
+.eleft .chain li{justify-content:center}
 .ls{border:1px solid var(--line);border-radius:18px;padding:12px 16px;background:#fff}
 .ls svg{width:100%;height:auto;max-height:44vh;display:block}
 .ls text{font-family:var(--mono);font-size:12.5px;fill:var(--ink)}
@@ -166,7 +169,7 @@ img,video{display:block;max-width:100%}
 .specs div{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff}
 .specs b{display:block;font-size:clamp(24px,2.4vw,36px);letter-spacing:-.03em}
 .specs span{font:11.5px var(--mono);color:var(--muted)}
-.clip{position:relative;height:min(46vh,460px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#111;box-shadow:0 30px 60px -30px rgba(20,30,80,.5)}
+.clip{position:relative;height:min(58vh,560px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#111;box-shadow:0 30px 60px -30px rgba(20,30,80,.5)}
 .clip video{width:100%;height:100%;object-fit:cover}
 .clip span{position:absolute;left:12px;bottom:12px;font:11.5px var(--mono);color:#fff;background:rgba(0,0,0,.45);padding:4px 9px;border-radius:999px}
 
@@ -452,20 +455,22 @@ img,video{display:block;max-width:100%}
     <div class="elec3">
       <div class="eyebrow">Electrical</div>
       <h2 class="say mid" data-split>Electrical overview</h2>
-      <ol class="chain rise" style="transition-delay:.5s">
+      <div class="ebody">
+        <div class="eleft">
+          <ol class="chain rise" style="transition-delay:.5s">
         <li><b>Camera</b><small>puck position</small></li>
         <li><b>Computer</b><small>vision + policy</small></li>
         <li><b>ESP32</b><small>step / dir pulses</small></li>
         <li><b>Motor driver</b><small>closed loop</small></li>
         <li><b>Stepper motor</b><small>NEMA 23</small></li>
       </ol>
-      <div class="ebody">
-        <div class="rise" style="transition-delay:.7s;align-self:end">
+          <div class="rise" style="transition-delay:.7s">
           <div class="specs">
             <div><b>1,600</b><span>RPM now</span></div>
             <div><b>2,000</b><span>RPM possible</span></div>
             <div><b>3.0 N·m</b><span>holding torque</span></div>
             <div><b>1000</b><span>line encoder</span></div>
+          </div>
           </div>
         </div>
         <div class="clip rise" style="transition-delay:.9s"><video class="autoplay" src="assets/slides/motors.mp4" poster="assets/slides/motors_poster.jpg" muted playsinline loop preload="none" aria-label="Driver wiring on the floor, then the NEMA 23 motor spinning"></video><span>first spin</span></div>
