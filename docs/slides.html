@@ -323,7 +323,7 @@ img,video{display:block;max-width:100%}
       <div class="shade"></div>
       <div class="phone"><video id="sam" src="assets/slides/sam.mp4" poster="assets/slides/sam_poster.jpg" muted playsinline preload="auto" aria-label="Sam playing Kelly at air hockey"></video>
         <div class="sub" id="sub" aria-live="polite"></div>
-        <button class="snd" id="snd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>sound on</span></button>
+        <button class="snd" id="snd" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="wave" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg><span>tap for sound</span></button>
       </div>
       <div class="ff" id="ff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5l9 7-9 7zM12 5l9 7-9 7z"/></svg><span>2.5×</span></div>
       <div class="score" aria-label="Scoreboard">
@@ -683,7 +683,7 @@ const film = (() => {
   const sam = document.getElementById('s-sam'), sub = document.getElementById('sub'), snd = document.getElementById('snd');
   const FF_FROM = 1.8, FF_TO = 6.2, FAST = 2.5, FINAL = 7;
   let on = false, started = false, score = 0, cue = -1;
-  snd.onclick = () => { v.muted = !v.muted; sfx.set(!v.muted); snd.classList.toggle('on', !v.muted); snd.querySelector('span').textContent = v.muted ? 'sound on' : 'sound off';
+  snd.onclick = () => { v.muted = !v.muted; sfx.set(!v.muted); snd.classList.toggle('on', !v.muted); snd.querySelector('span').textContent = v.muted ? 'muted' : 'sound on';
     if (!v.muted && (v.ended || v.currentTime > FF_TO)) { v.currentTime = bg.currentTime = 0; } v.play().catch(() => {}); bg.play().catch(() => {}); };
   v.addEventListener('ended', () => { bg.pause(); });
   (function tick() {
@@ -700,7 +700,7 @@ const film = (() => {
     requestAnimationFrame(tick);
   })();
   return {
-    begin() { started = true; sfx.init(); v.muted = false; snd.classList.add('on'); snd.querySelector('span').textContent = 'sound off';
+    begin() { started = true; sfx.init(); v.muted = false; snd.classList.add('on'); snd.querySelector('span').textContent = 'sound on';
       v.currentTime = bg.currentTime = 0; document.getElementById('start').classList.add('gone'); this.play(); },
     get started() { return started; },
     play() { if (!started) return; if (!on) { on = true; v.play().catch(() => {}); bg.play().catch(() => {}); } else if (!v.ended) { v.play().catch(() => {}); bg.play().catch(() => {}); } },
