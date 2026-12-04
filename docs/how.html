@@ -106,7 +106,8 @@ td.num{font-family:var(--mono);font-size:13px}tr:last-child td{border-bottom:0}
 .node{flex:1;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;text-align:center}
 .node.hl{border-color:#cfd6ff;background:var(--acc-soft)}
 .lane.train .node.hl{border-color:#ffd8c4;background:#fff4ee}
-.node i{display:block;font-style:normal;font-size:20px;line-height:1.2}
+.node .ic{width:24px;height:24px;display:block;margin:0 auto;fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.lane.train .node .ic{stroke:var(--hot)}
 .node b{display:block;font-size:14.5px;letter-spacing:-.01em;margin-top:4px}
 .node span{display:block;font:11.5px/1.35 var(--mono);color:var(--muted);margin-top:2px}
 .nodes em{flex:0 0 26px;align-self:center;height:2px;background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 10px);position:relative;background-size:20px 2px;animation:dash 1s linear infinite}
@@ -212,22 +213,22 @@ td.num{font-family:var(--mono);font-size:13px}tr:last-child td{border-bottom:0}
         <div class="lane live">
           <div class="lane-head"><b>Live</b><span>every frame · ~10 ms</span></div>
           <div class="nodes">
-            <div class="node"><i>📷</i><b>Camera</b><span>USB · 60–120 fps</span></div><em></em>
-            <div class="node hl"><i>👁</i><b>Vision</b><span>laptop · puck + mallets</span></div><em></em>
-            <div class="node hl"><i>🧠</i><b>Policy</b><span>laptop · where to go</span></div><em></em>
-            <div class="node"><i>⚡</i><b>ESP32</b><span>target x, y · 50 Hz</span></div><em></em>
-            <div class="node"><i>⚙️</i><b>Motors</b><span>CoreXY → mallet</span></div>
+            <div class="node"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Camera</b><span>USB · 60–120 fps</span></div><em></em>
+            <div class="node hl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg><b>Vision</b><span>laptop · puck + mallets</span></div><em></em>
+            <div class="node hl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="7" r="2"/><circle cx="19" cy="17" r="2"/><path d="M7 7.8l3.2 3M7 16.2l3.2-3M13.8 11l3.4-3M13.8 13l3.4 3"/></svg><b>Policy</b><span>laptop · where to go</span></div><em></em>
+            <div class="node"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></svg><b>ESP32</b><span>target x, y · 50 Hz</span></div><em></em>
+            <div class="node"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><b>Motors</b><span>CoreXY → mallet</span></div>
           </div>
         </div>
         <div class="handoff"><span>policy file (ONNX) ↑</span></div>
         <div class="lane train">
           <div class="lane-head"><b>Training</b><span>offline · GPU</span></div>
           <div class="nodes">
-            <div class="node"><i>🎞</i><b>Table video</b><span>real shots</span></div><em></em>
-            <div class="node"><i>📐</i><b>World model</b><span>friction, bounce</span></div><em></em>
-            <div class="node"><i>🧊</i><b>Simulator</b><span>MuJoCo · 4,096 tables</span></div><em></em>
-            <div class="node"><i>🤖</i><b>Opponents</b><span>scripted agents</span></div><em></em>
-            <div class="node hl"><i>📈</i><b>RL training</b><span>PPO → policy</span></div>
+            <div class="node"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></svg><b>Table video</b><span>real shots</span></div><em></em>
+            <div class="node"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20V4M3 20h18"/><path d="M5 6c3 0 4 10 8 10s5-5 8-5"/></svg><b>World model</b><span>friction, bounce</span></div><em></em>
+            <div class="node"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><b>Simulator</b><span>MuJoCo · 4,096 tables</span></div><em></em>
+            <div class="node"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4"/><circle cx="12" cy="3.5" r="1"/><circle cx="9.5" cy="13" r="1.2"/><circle cx="14.5" cy="13" r="1.2"/></svg><b>Opponents</b><span>scripted agents</span></div><em></em>
+            <div class="node hl"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/><path d="M16 6h4v4"/></svg><b>RL training</b><span>PPO → policy</span></div>
           </div>
         </div>
         <p class="aside">Setup, once per session: the vision step finds the table corners so pixels map to table positions.</p>
