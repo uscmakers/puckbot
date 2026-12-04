@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Puckbot — How it works</title>
+<style>
+:root{
+  --bg:#fbfbf9; --paper:#fff; --ink:#0d0f0e; --ink2:#2b302d; --muted:#6b716c; --line:#e7e8e3; --soft:#f3f4f0;
+  --acc:#2f4bff; --acc-soft:#eef0ff; --hot:#ff5a1f;
+  --sans:"Inter","SF Pro Text",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace; --r:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+code{font:13px var(--mono);background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+
+/* ── top nav ── */
+.nav{position:sticky;top:0;z-index:20;background:rgba(251,251,249,.82);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.02em;text-decoration:none;color:inherit}
+.brand i{width:18px;height:18px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 4px var(--bg),0 0 0 1.5px var(--ink)}
+.tabs{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
+.tabs a{font-size:13.5px;font-weight:500;color:var(--muted);text-decoration:none;padding:5px 13px;border-radius:999px;transition:color .15s,background .15s}
+.tabs a:hover{color:var(--ink)}.tabs a[aria-current]{background:var(--ink);color:#fff}
+.gh{margin-left:auto;display:inline-flex;align-items:center;height:36px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:550;text-decoration:none;background:var(--ink);color:#fff}
+
+/* ── header + discipline switch ── */
+.head{position:relative;overflow:hidden;padding:64px 0 36px}
+.head:before{content:"";position:absolute;inset:0;background:radial-gradient(50% 70% at 80% 10%,rgba(47,75,255,.11),transparent 70%),radial-gradient(35% 50% at 10% 0%,rgba(255,90,31,.06),transparent 70%);pointer-events:none}
+.head .wrap{position:relative}
+.eyebrow{font:12.5px var(--mono);color:var(--acc)}
+h1{font-size:clamp(38px,5.4vw,68px);line-height:1.03;letter-spacing:-.045em;font-weight:680;margin:10px 0 14px}
+.lede{font-size:18px;color:var(--muted);max-width:60ch;margin:0 0 30px}
+.switch{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--soft);border:1px solid var(--line)}
+.switch button{font:550 14.5px var(--sans);border:0;background:transparent;color:var(--muted);padding:9px 18px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .15s}
+.switch button i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.switch button[aria-selected=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px -8px rgba(0,0,0,.25)}
+.switch button[aria-selected=true] i{background:var(--acc);box-shadow:0 0 0 3px var(--acc-soft)}
+
+/* ── layout: content + right toc ── */
+.panel[hidden]{display:none}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:64px;padding-bottom:120px}
+.toc{position:sticky;top:96px;align-self:start;padding-left:4px}
+.toc .t{font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin:0 0 14px 26px}
+.toc ol{list-style:none;margin:0;padding:0;position:relative}
+.toc ol:before{content:"";position:absolute;left:7px;top:10px;bottom:10px;width:2px;background:var(--line);border-radius:2px}
+.toc .fill{position:absolute;left:7px;top:10px;width:2px;height:0;background:linear-gradient(var(--acc),#7b5cff);border-radius:2px;transition:height .35s ease}
+.toc li{position:relative}
+.toc a{display:flex;align-items:center;gap:12px;padding:6px 0;text-decoration:none;color:var(--muted);font-size:14px;transition:color .15s}
+.toc a:before{content:"";flex:none;width:16px;height:16px;border-radius:50%;background:var(--paper);border:2px solid var(--line);box-sizing:border-box;position:relative;z-index:1;transition:all .2s}
+.toc a:hover{color:var(--ink)}.toc a:hover:before{border-color:var(--ink2)}
+.toc a.done:before{border-color:var(--acc);background:var(--acc)}
+.toc a.on{color:var(--ink);font-weight:600}
+.toc a.on:before{border-color:var(--acc);background:var(--paper);box-shadow:0 0 0 4px var(--acc-soft);transform:scale(1.15)}
+.toc small{display:block;font:11px var(--mono);color:var(--muted);font-weight:400}
+
+/* ── stages ── */
+.stage{padding:56px 0 8px;border-top:1px solid var(--line)}
+.stage:first-child{border-top:0;padding-top:12px}
+.stage-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.stage-head .n{font:12.5px var(--mono);color:var(--acc);flex:none}
+.stage h2{font-size:clamp(26px,2.8vw,34px);letter-spacing:-.03em;line-height:1.12;margin:0;font-weight:650}
+.stage > p{color:var(--muted);max-width:68ch;margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.chip{font:12px var(--mono);padding:4px 10px;border-radius:999px;background:var(--paper);border:1px solid var(--line);color:var(--ink2)}
+.chip.in{border-color:#cfd6ff;background:var(--acc-soft);color:var(--acc)}
+.chip.todo{border-color:#ffd8c4;background:#fff2ea;color:#b5430f}
+
+.grid{display:grid;gap:14px;margin-top:22px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+figure{margin:0;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .25s,box-shadow .25s}
+figure:hover{transform:translateY(-2px);box-shadow:0 18px 40px -26px rgba(20,30,80,.35)}
+figure .m{background:var(--soft);aspect-ratio:16/10;display:grid;place-items:center;overflow:hidden}
+figure .m img{width:100%;height:100%;object-fit:contain}
+figure.plot .m{background:#fff;aspect-ratio:auto}
+figcaption{padding:12px 15px 14px;font-size:13.5px;color:var(--muted);line-height:1.5}
+figcaption b{color:var(--ink);font-weight:600}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.card h4{margin:0 0 4px;font-size:15px}.card p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.eq{font:500 19px/1.4 "Iowan Old Style","Palatino Linotype",Georgia,serif;padding:10px 0 2px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.kpi .l{font:12px var(--mono);color:var(--muted)}.kpi .v{font-size:30px;font-weight:650;letter-spacing:-.04em;margin:4px 0 0}
+.kpi .v small{font-size:14px;color:var(--muted);font-weight:500;margin-left:3px;letter-spacing:0}.kpi .s{font-size:12.5px;color:var(--muted)}
+.kpi.warn .v{color:var(--hot)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font:500 11.5px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+td.num{font-family:var(--mono);font-size:13px}tr:last-child td{border-bottom:0}
+.flowline{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:22px;font:12.5px var(--mono)}
+.flowline span{padding:7px 12px;border-radius:10px;background:var(--paper);border:1px solid var(--line)}
+.flowline span.hl{background:var(--acc-soft);border-color:#cfd6ff;color:var(--acc)}
+.flowline em{font-style:normal;color:var(--muted)}
+
+/* ── electrical / mechanical ── */
+.soon{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-bottom:120px}
+.soon .card .k{font:12px var(--mono);color:var(--acc)}
+.soon .card b{display:block;margin:4px 0 2px;font-size:16px;letter-spacing:-.01em}
+.banner{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:16px;background:var(--acc-soft);border:1px solid #d9deff;border-radius:var(--r);padding:18px 22px;font-size:14.5px}
+.banner a{font-weight:600;color:var(--acc);text-decoration:none;white-space:nowrap}
+
+@media (max-width:1000px){.layout{grid-template-columns:1fr}.toc{display:none}.g4,.kpis{grid-template-columns:repeat(2,1fr)}.soon{grid-template-columns:1fr 1fr}}
+@media (max-width:620px){.g2,.g3,.g4,.kpis,.soon{grid-template-columns:1fr}.tabs a{padding:5px 8px}}
+</style>
+</head>
+<body>
+
+<header class="nav"><div class="wrap">
+  <a class="brand" href="index.html"><i></i>Puckbot</a>
+  <div class="tabs"><a href="index.html">Overview</a><a href="how.html" aria-current="page">How it works</a><a href="slides.html">Slides</a><a href="manual.html">Build manual</a></div>
+  <a class="gh" href="https://github.com/uscmakers/puckbot">GitHub ↗</a>
+</div></header>
+
+<div class="head"><div class="wrap">
+  <div class="eyebrow">How it works</div>
+  <h1>From pixels to a decision, every 20 ms.</h1>
+  <p class="lede">Three parts make the robot: the electronics that drive the motors, the gantry that moves the mallet, and the
+    software that decides where it goes.</p>
+  <div class="switch" role="tablist">
+    <button role="tab" data-panel="electrical" aria-selected="false"><i></i>Electrical</button>
+    <button role="tab" data-panel="mechanical" aria-selected="false"><i></i>Mechanical</button>
+    <button role="tab" data-panel="software" aria-selected="true"><i></i>Software</button>
+  </div>
+</div></div>
+
+<main class="wrap">
+
+<!-- ══ Software ══ -->
+<div class="panel" id="software">
+  <div class="layout">
+    <div class="content">
+
+      <section class="stage" id="s-overview">
+        <div class="stage-head"><span class="n">00</span><h2>The pipeline</h2></div>
+        <p>A camera frame becomes puck and mallet positions, then a prediction, then a target for the mallet. The policy that picks
+          the target is trained in a simulator whose physics we fitted to video of our own table.</p>
+        <div class="flowline">
+          <span>camera</span><em>→</em><span>calibrate</span><em>→</em><span>detect</span><em>→</em><span>track</span><em>→</em>
+          <span class="hl">policy</span><em>→</em><span>ESP32</span><em>→</em><span>gantry</span>
+        </div>
+        <div class="flowline" style="margin-top:10px">
+          <span>video</span><em>→</em><span>world model</span><em>→</em><span>MuJoCo sim</span><em>→</em><span>agents</span><em>→</em><span class="hl">PPO training</span><em>→</em><span>ONNX</span>
+        </div>
+      </section>
+
+      <section class="stage" id="s-capture">
+        <div class="stage-head"><span class="n">01</span><h2>Capture</h2></div>
+        <p>An overhead USB camera at 60–120 fps, read on the Mac with OpenCV. Every frame source (photo, video file, live camera)
+          sits behind one interface, so the detector never knows where frames come from.</p>
+        <div class="chips"><span class="chip in">in · camera frame</span><span class="chip">out · image</span><span class="chip todo">live camera: next</span></div>
+        <div class="grid g2">
+          <figure><div class="m"><img src="assets/vision/0_original.jpg" alt="Overhead photo of the blue table" loading="lazy"></div>
+            <figcaption><b>Still photo</b> of the blue table, used to build the detector.</figcaption></figure>
+          <figure><div class="m"><img src="assets/fit/raw.jpg" alt="Wide-angle video frame of the new table" loading="lazy"></div>
+            <figcaption><b>Video frame</b> of the new wooden-rail table: 1280×720, ~30 fps, wide-angle.</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="stage" id="s-calibrate">
+        <div class="stage-head"><span class="n">02</span><h2>Table calibration</h2></div>
+        <p>Find the playing surface, fit a straight line to each edge, and intersect them. The four corners give a homography: a
+          map from pixels to table coordinates. On the wide-angle camera a lens model first straightens the rails.</p>
+        <div class="chips"><span class="chip">table_calibration.py</span><span class="chip in">rms 0.4–2.4 px off the rail lines</span></div>
+        <div class="grid g4">
+          <figure><div class="m"><img src="assets/vision/1a_surface_mask.jpg" alt="Surface mask" loading="lazy"></div><figcaption><b>Surface mask.</b></figcaption></figure>
+          <figure><div class="m"><img src="assets/vision/1b_corners.jpg" alt="Corners from edge lines" loading="lazy"></div><figcaption><b>Edges → corners.</b></figcaption></figure>
+          <figure><div class="m"><img src="assets/fit/undistorted.jpg" alt="Undistorted frame" loading="lazy"></div><figcaption><b>Lens undistort.</b></figcaption></figure>
+          <figure><div class="m"><img src="assets/fit/top_down.jpg" alt="Top-down view" loading="lazy"></div><figcaption><b>Top-down.</b> Circle comes out round.</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="stage" id="s-detect">
+        <div class="stage-head"><span class="n">03</span><h2>Puck &amp; mallet detection</h2></div>
+        <p>Find every white shape once, keep the ones on the table, and sort each into puck, mallet, or rejected, with the reason
+          for every rejection. Lines, logo and rails are white too, so size, roundness and fill decide.</p>
+        <div class="chips"><span class="chip">puck_mallet_detector.py</span><span class="chip in">out · positions in inches</span></div>
+        <div class="grid g4">
+          <figure><div class="m"><img src="assets/vision/2a_white_any.jpg" alt="White pixels anywhere" loading="lazy"></div><figcaption><b>White, anywhere.</b></figcaption></figure>
+          <figure><div class="m"><img src="assets/vision/2b_white_table.jpg" alt="White pixels on the table" loading="lazy"></div><figcaption><b>On the table.</b></figcaption></figure>
+          <figure><div class="m"><img src="assets/vision/2c_classify.jpg" alt="Shapes sorted" loading="lazy"></div><figcaption><b>Sorted.</b></figcaption></figure>
+          <figure><div class="m"><img src="assets/vision/4_top_down.jpg" alt="Positions on the top-down table" loading="lazy"></div><figcaption><b>Mapped.</b> Puck at (23.5, 49.3) in.</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="stage" id="s-track">
+        <div class="stage-head"><span class="n">04</span><h2>Tracking</h2></div>
+        <p>On video, the puck is whatever moved against a median background, is round, and lies where a constant-velocity guess
+          says it should be. Clips with the puck upside down (no logo) are dropped.</p>
+        <div class="chips"><span class="chip in">5,064 / 7,726 frames tracked</span><span class="chip">62 clips kept · 61 dropped</span></div>
+        <div class="grid g2">
+          <figure><div class="m"><img src="assets/fit/bounce_strobe.jpg" alt="Stacked frames of a rail bounce" loading="lazy"></div>
+            <figcaption><b>11 frames stacked</b> around one rail hit.</figcaption></figure>
+          <figure class="plot"><div class="m"><img src="assets/fit/orientation.png" alt="Logo-up and plain-side-up puck crops" loading="lazy"></div>
+            <figcaption><b>Right way up?</b> Top: logo up, kept. Bottom: plain side, dropped.</figcaption></figure>
+        </div>
+      </section>
+
+      <section class="stage" id="s-world">
+        <div class="stage-head"><span class="n">05</span><h2>World model</h2></div>
+        <p>The tracks are cut into free glides and rail hits; anything with a hand or mallet nearby is thrown out. Three numbers
+          describe how our puck moves.</p>
+        <div class="grid g3">
+          <div class="card"><h4>Glide</h4><div class="eq"><i>dv</i>/<i>dt</i> = −(<i>a</i> + <i>b v</i>²)</div><p>Friction plus drag.</p></div>
+          <div class="card"><h4>Into the rail</h4><div class="eq"><i>e</i><sub>n</sub> = −<i>v</i>′<sub>n</sub>/<i>v</i><sub>n</sub></div><p>Bounce back.</p></div>
+          <div class="card"><h4>Along the rail</h4><div class="eq"><i>e</i><sub>t</sub> = <i>v</i>′<sub>t</sub>/<i>v</i><sub>t</sub></div><p>Speed kept sliding along.</p></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><div class="l">a</div><div class="v">0.44<small>m/s²</small></div><div class="s">19 glides</div></div>
+          <div class="kpi"><div class="l">b</div><div class="v">0.26<small>1/m</small></div><div class="s">0.3–2.6 m/s</div></div>
+          <div class="kpi"><div class="l">e<sub>n</sub></div><div class="v">0.41</div><div class="s">19 hits, rails averaged</div></div>
+          <div class="kpi warn"><div class="l">e<sub>t</sub></div><div class="v">~0.3</div><div class="s">6 hits, not trusted</div></div>
+        </div>
+        <div class="grid g2">
+          <figure class="plot"><div class="m"><img src="assets/fit/glide.png" alt="Glide fit" loading="lazy"></div><figcaption><b>Slowdown vs speed</b> with the fit.</figcaption></figure>
+          <figure class="plot"><div class="m"><img src="assets/fit/bounce.png" alt="Bounce per rail" loading="lazy"></div><figcaption><b>Bounce per wooden rail</b>, averaged.</figcaption></figure>
+        </div>
+        <figure class="plot" style="margin-top:14px"><div class="m"><img src="assets/fit/tracks.png" alt="Accepted glides on the table" loading="lazy"></div>
+          <figcaption><b>Every accepted glide</b>, coloured by speed; circles are rail hits. Scale assumes an 82.5 mm puck.</figcaption></figure>
+      </section>
+
+      <section class="stage" id="s-sim">
+        <div class="stage-head"><span class="n">06</span><h2>Simulator</h2></div>
+        <p>MuJoCo, built from our CAD. The fitted slowdown is a force on the puck every 0.5 ms; the rail contact is tuned until a
+          simulated bounce matches the video. The same model runs on one CPU core or as 4,096 copies on a GPU (MuJoCo Warp).</p>
+        <div class="chips"><span class="chip">rl/sim/</span><span class="chip">rl/mjlab/</span><span class="chip in">2 kHz physics · 50 Hz control</span></div>
+        <div class="grid g2">
+          <div class="card" style="padding:6px 4px"><table>
+            <tr><th>Check</th><th>Video</th><th>Sim</th></tr>
+            <tr><td>Slowdown, 0.5 m/s</td><td class="num">0.504</td><td class="num">0.504</td></tr>
+            <tr><td>Slowdown, 1.5 m/s</td><td class="num">0.999</td><td class="num">0.999</td></tr>
+            <tr><td>Slowdown, 2.9 m/s</td><td class="num">2.634</td><td class="num">2.635</td></tr>
+            <tr><td>e<sub>n</sub></td><td class="num">0.405</td><td class="num">0.41</td></tr>
+            <tr><td>e<sub>t</sub></td><td class="num">~0.30</td><td class="num">0.71*</td></tr>
+          </table></div>
+          <div class="card"><h4><code>configs/sim.json</code></h4>
+            <table style="margin-top:6px">
+              <tr><td><code>friction_mps2</code></td><td class="num">0.444</td></tr>
+              <tr><td><code>drag_per_m</code></td><td class="num">0.257</td></tr>
+              <tr><td><code>bounce_damping_ratio</code></td><td class="num">0.32</td></tr>
+              <tr><td><code>rail_friction</code></td><td class="num">0.30</td></tr>
+            </table>
+            <p>* MuJoCo can't go below ~2/3 here: a spinning disc keeps that much along-rail speed.</p></div>
+        </div>
+      </section>
+
+      <section class="stage" id="s-agents">
+        <div class="stage-head"><span class="n">07</span><h2>Scripted agents</h2></div>
+        <p>Hand-written skills: a goalie that predicts the crossing point with bounces, a straight shooter and a bank shooter.
+          They are the policy's first opponents and the baseline to beat.</p>
+        <div class="chips"><span class="chip">rl/sim/skills.py</span></div>
+        <div class="grid g3">
+          <figure><div class="m"><img src="assets/agents/goalie.gif" alt="Goalie" loading="lazy"></div><figcaption><b>Goalie.</b></figcaption></figure>
+          <figure><div class="m"><img src="assets/agents/straight_shot.gif" alt="Straight shot" loading="lazy"></div><figcaption><b>Straight shot.</b></figcaption></figure>
+          <figure><div class="m"><img src="assets/agents/bank_shot.gif" alt="Bank shot" loading="lazy"></div><figcaption><b>Bank shot.</b></figcaption></figure>
+        </div>
+      </section>
+
+      <section class="stage" id="s-train">
+        <div class="stage-head"><span class="n">08</span><h2>RL training</h2></div>
+        <p>PPO (RSL-RL defaults) in mjlab. The policy sees puck history from a simulated 120 fps camera with latency, its own
+          paddle and its last action, and nudges the paddle's target. Rewards: goals for and against, plus shaping.</p>
+        <div class="chips"><span class="chip">obs · puck history, paddle, last action</span><span class="chip">action · (dx, dy) nudge</span><span class="chip in">4,096 tables · ~6 min / 200 iters</span></div>
+        <div class="grid g4">
+          <figure><div class="m"><img src="assets/training/iter_000.gif" alt="Iteration 0" loading="lazy"></div><figcaption><b>Iter 0.</b> Random.</figcaption></figure>
+          <figure><div class="m"><img src="assets/training/iter_050.gif" alt="Iteration 50" loading="lazy"></div><figcaption><b>Iter 50.</b></figcaption></figure>
+          <figure><div class="m"><img src="assets/training/iter_100.gif" alt="Iteration 100" loading="lazy"></div><figcaption><b>Iter 100.</b></figcaption></figure>
+          <figure><div class="m"><img src="assets/training/iter_199.gif" alt="Iteration 199" loading="lazy"></div><figcaption><b>Iter 199.</b> Stops conceding.</figcaption></figure>
+        </div>
+        <div class="card" style="margin-top:14px"><h4>Status</h4><p>First run (guessed physics) learned to stop conceding by parking
+          forward: the shaping reward was gamed. A run on the fitted physics is queued; a shot reward is next.</p></div>
+      </section>
+
+      <section class="stage" id="s-deploy">
+        <div class="stage-head"><span class="n">09</span><h2>Deploy</h2></div>
+        <p>Export the policy to ONNX and run it on the Mac with onnxruntime, with the same observation layout and 50 Hz rate as
+          training. Targets go over USB serial to the ESP32, which does the motion profile, CoreXY math, limits and e-stop.</p>
+        <div class="chips"><span class="chip">ONNX · onnxruntime</span><span class="chip">pyserial · 50–100 Hz</span><span class="chip todo">planned</span></div>
+      </section>
+
+    </div>
+
+    <aside class="toc" aria-label="Software pipeline">
+      <div class="t">Pipeline</div>
+      <ol id="toc"><span class="fill" id="fill"></span>
+        <li><a href="#s-overview">Overview<small>00</small></a></li>
+        <li><a href="#s-capture">Capture<small>01</small></a></li>
+        <li><a href="#s-calibrate">Calibration<small>02</small></a></li>
+        <li><a href="#s-detect">Detection<small>03</small></a></li>
+        <li><a href="#s-track">Tracking<small>04</small></a></li>
+        <li><a href="#s-world">World model<small>05</small></a></li>
+        <li><a href="#s-sim">Simulator<small>06</small></a></li>
+        <li><a href="#s-agents">Agents<small>07</small></a></li>
+        <li><a href="#s-train">RL training<small>08</small></a></li>
+        <li><a href="#s-deploy">Deploy<small>09</small></a></li>
+      </ol>
+    </aside>
+  </div>
+</div>
+
+<!-- ══ Electrical ══ -->
+<div class="panel" id="electrical" hidden>
+  <div class="soon">
+    <div class="card"><span class="k">brain</span><b>ESP32</b><p>Parses targets from the Mac, runs the motion profile and CoreXY math, sends step/dir.</p></div>
+    <div class="card"><span class="k">drive</span><b>2× NEMA 23 + CL57Y</b><p>Closed-loop steppers. The ESP32 wires straight to the driver inputs (common-negative).</p></div>
+    <div class="card"><span class="k">power</span><b>48 V supply + e-stop</b><p>The e-stop cuts motor power. The ESP32 runs from the Mac's USB, with a shared signal ground.</p></div>
+    <div class="banner"><span>Wiring diagrams and the bring-up checklist are coming soon.</span></div>
+  </div>
+</div>
+
+<!-- ══ Mechanical ══ -->
+<div class="panel" id="mechanical" hidden>
+  <div class="soon">
+    <div class="card"><span class="k">motion</span><b>CoreXY gantry</b><p>Two fixed motors and two belts move one carriage in x and y: A = x + y, B = x − y.</p></div>
+    <div class="card"><span class="k">frame</span><b>2040 rails on the table</b><p>Side carriers clipped to the wooden rails, a crossbeam on linear blocks, HTD-3M belts.</p></div>
+    <div class="card"><span class="k">parts</span><b>Printed towers and carriage</b><p>PETG and PLA+ motor towers, idlers, beam joints and the paddle carriage.</p></div>
+    <div class="banner"><span>Step-by-step assembly with a 3D viewer is in the build manual.</span><a href="manual.html">Open build manual →</a></div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ── discipline switch (Electrical / Mechanical / Software) ──
+const buttons = document.querySelectorAll('.switch button');
+function show(name) {
+  buttons.forEach(b => b.setAttribute('aria-selected', b.dataset.panel === name));
+  document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== name);
+  try { history.replaceState(null, '', '?tab=' + name); } catch (e) {}
+}
+buttons.forEach(b => b.onclick = () => show(b.dataset.panel));
+show(new URLSearchParams(location.search).get('tab') || 'software');
+
+// ── right-hand toc: highlight the stage in view, fill the line up to it ──
+const links = [...document.querySelectorAll('#toc a')];
+const stages = links.map(a => document.querySelector(a.getAttribute('href')));
+const fill = document.getElementById('fill');
+function update() {
+  const y = innerHeight * 0.35;
+  let i = 0;
+  stages.forEach((s, k) => { if (s.getBoundingClientRect().top < y) i = k; });
+  if (innerHeight + scrollY >= document.body.scrollHeight - 4) i = stages.length - 1;
+  links.forEach((a, k) => { a.classList.toggle('on', k === i); a.classList.toggle('done', k < i); });
+  const ol = document.getElementById('toc').getBoundingClientRect(), dot = links[i].getBoundingClientRect();
+  fill.style.height = Math.max(0, dot.top + dot.height / 2 - ol.top - 10) + 'px';
+}
+addEventListener('scroll', update, {passive: true}); addEventListener('resize', update); update();
+</script>
+</body>
+</html>
