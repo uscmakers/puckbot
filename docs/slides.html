@@ -269,6 +269,11 @@ img,video{display:block;max-width:100%}
 .start:hover i{transform:scale(1.06)}
 @keyframes pulse{70%{box-shadow:0 0 0 30px rgba(123,92,255,0)}100%{box-shadow:0 0 0 0 rgba(123,92,255,0)}}
 
+/* hardware facts */
+.facts{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px}
+.facts li{position:relative;padding-left:22px;font-size:clamp(16px,1.35vw,19px);color:var(--ink)}
+.facts li::before{content:'';position:absolute;left:0;top:.55em;width:9px;height:9px;border-radius:2px;background:var(--acc)}
+
 /* ── side dots ── */
 .dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:10px}
 .dots a{width:9px;height:9px;border-radius:50%;background:#dcdfd9;transition:all .25s}
@@ -324,8 +329,7 @@ img,video{display:block;max-width:100%}
         <div><span>Sam</span><b>7</b></div>
         <div class="lose"><span>everyone else</span><b>0</b></div>
       </div>
-      <p class="lede rise" style="transition-delay:1.1s">No one at the club could keep up. Sam needed an opponent that:</p>
-      <div class="need rise" style="transition-delay:1.3s"><span>never gets tired</span><span>reacts in milliseconds</span><span>gets better every game</span></div>
+      <p class="say small rise" style="transition-delay:1.2s;margin-top:28px">Sam was always winning.</p>
     </div>
   </section>
 
@@ -334,7 +338,7 @@ img,video{display:block;max-width:100%}
     <div class="inner" style="text-align:center">
       <p class="say small" data-split>So we built one.</p>
       <h2 class="say" style="font-size:clamp(70px,14vw,200px);margin-top:10px"><span class="w grad" style="transition-delay:.7s">Puckbot.</span></h2>
-      <p class="lede rise" style="margin:14px auto 0;transition-delay:1.1s">A robot over our own table that sees the puck, picks a move and hits back.</p>
+      <p class="lede rise" style="margin:14px auto 0;transition-delay:1.1s">An air hockey robot for our own table.</p>
     </div>
   </section>
 
@@ -342,8 +346,8 @@ img,video{display:block;max-width:100%}
   <section class="scene">
     <div class="inner">
       <div class="eyebrow">Inspiration</div>
-      <h2 class="say mid" data-split>It started with UBC's PuckPilot.</h2>
-      <p class="lede rise" style="transition-delay:.8s">Their CoreXY gantry proved students can build an electromechanical air hockey robot. We redesigned it for our full-size table.</p>
+      <h2 class="say mid" data-split>Inspired by UBC's PuckPilot.</h2>
+      <p class="lede rise" style="transition-delay:.8s">A student-built CoreXY robot. We adapted it to our full-size table.</p>
       <div class="insp">
         <figure class="rise" style="--d:.9s"><div class="ph"><img src="assets/slides/ubc_puckpilot.jpg" alt="PuckPilot, University of British Columbia: two students beside their CoreXY air hockey robot" loading="lazy"></div><figcaption><b>PuckPilot</b>Univ. of British Columbia</figcaption></figure>
         <div class="arrow rise" style="--d:1.2s"><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M4 20H66"/><path class="hd" d="M58 10l12 10-12 10"/></svg></div>
@@ -356,9 +360,13 @@ img,video{display:block;max-width:100%}
   <section class="scene" id="build-scene">
     <div class="build">
       <div>
-        <div class="eyebrow">The hardware</div>
-        <h2 class="say mid" data-split>Twelve modules. One gantry.</h2>
-        <p class="lede rise" style="transition-delay:.8s">Towers, rails, beam, carriage, belts. Drag to spin it.</p>
+        <div class="eyebrow">Hardware</div>
+        <h2 class="say mid" data-split>The gantry.</h2>
+        <ul class="facts rise" style="transition-delay:.7s">
+          <li>CoreXY gantry on our full-size table</li>
+          <li>2 × NEMA 23 closed-loop steppers</li>
+          <li>Linear rails + timing belts</li>
+        </ul>
         <div class="meter rise" style="transition-delay:.9s"><i id="meter"></i></div>
       </div>
       <div class="stage">
@@ -373,14 +381,14 @@ img,video{display:block;max-width:100%}
   <section class="scene" id="mech-scene">
     <div class="mech">
       <div>
-        <div class="eyebrow">01 · Mechanical</div>
-        <h2 class="say mid" data-split>CoreXY: two motors, one mallet.</h2>
-        <p class="lede rise" style="transition-delay:.7s">Both motors sit still on the frame and pull two belts that both end at the mallet. Neither motor owns an axis: the mix of the two decides where it goes.</p>
+        <div class="eyebrow">Mechanical</div>
+        <h2 class="say mid" data-split>CoreXY</h2>
+        <p class="lede rise" style="transition-delay:.7s">Two fixed motors, two belts, one carriage. Motor A and B together set x and y.</p>
         <ul class="moves rise" style="transition-delay:.9s" id="moves">
-          <li><i><span class="a">A</span> only</i>moves diagonally</li>
-          <li><i><span class="b">B</span> only</i>the other diagonal</li>
-          <li><i><span class="a">A</span> = <span class="b">B</span></i>straight along the table</li>
-          <li><i><span class="a">A</span> = −<span class="b">B</span></i>straight across the table</li>
+          <li><i><span class="a">A</span> only</i>diagonal</li>
+          <li><i><span class="b">B</span> only</i>other diagonal</li>
+          <li><i><span class="a">A</span> = <span class="b">B</span></i>forward / back</li>
+          <li><i><span class="a">A</span> = −<span class="b">B</span></i>side to side</li>
         </ul>
         <div class="formula rise" style="transition-delay:1s">x = (A + B) / 2 &nbsp;·&nbsp; y = (A − B) / 2</div>
       </div>
@@ -405,10 +413,11 @@ img,video{display:block;max-width:100%}
     <div class="elec2">
       <div class="ehead">
         <div>
-          <div class="eyebrow">02 · Electrical</div>
-          <h2 class="say mid" data-split>Two things in, one thing out.</h2>
+          <div class="eyebrow">Electrical</div>
+          <h2 class="say mid" data-split>Sense, decide, drive.</h2>
+          <p class="lede rise" style="transition-delay:.6s">Camera + encoders → laptop → Arduino → drivers → motors</p>
         </div>
-        <div class="esteps rise" style="transition-delay:.6s" id="esteps"><span>1 the gist</span><span>2 first spin</span><span>3 full wiring</span><button type="button" id="ereplay">replay</button></div>
+        <div class="esteps rise" style="transition-delay:.6s" id="esteps"><button type="button" id="ereplay">replay</button></div>
       </div>
       <div class="estage" id="estage" data-phase="0">
         <div class="gist">
@@ -417,14 +426,14 @@ img,video{display:block;max-width:100%}
             <path id="g2" class="gw" d="M250 250 C310 250 310 185 370 185"/>
             <path id="g3" class="gw out" d="M550 167 H650"/>
             <g class="gn" style="--i:0"><rect x="40" y="30" width="210" height="100" rx="22"/><rect x="66" y="60" width="44" height="34" rx="8" fill="#0d0f0e"/><circle cx="88" cy="77" r="9" fill="#fff"/><circle cx="88" cy="77" r="4" fill="#2f4bff"/>
-              <text x="126" y="74">Camera</text><text class="s" x="126" y="98">where the puck is</text></g>
+              <text x="126" y="74">Camera</text><text class="s" x="126" y="98">puck position</text></g>
             <g class="gn" style="--i:1"><rect x="40" y="200" width="210" height="100" rx="22"/><circle cx="88" cy="250" r="19" fill="none" stroke="#0d0f0e" stroke-width="5" stroke-dasharray="4 4"/><circle cx="88" cy="250" r="6" fill="#0d0f0e"/>
-              <text x="126" y="244">Encoders</text><text class="s" x="126" y="268">where our mallet is</text></g>
+              <text x="126" y="244">Encoders</text><text class="s" x="126" y="268">mallet position</text></g>
             <g class="gn hub" style="--i:2"><rect x="370" y="110" width="180" height="114" rx="24"/><rect x="420" y="128" width="80" height="48" rx="6" fill="none" stroke="#0d0f0e" stroke-width="4"/><path d="M408 186h104" stroke="#0d0f0e" stroke-width="5" stroke-linecap="round"/>
               <text x="460" y="212" text-anchor="middle">Laptop</text></g>
             <g class="gn" style="--i:3"><rect x="650" y="117" width="210" height="100" rx="22"/><rect x="674" y="146" width="42" height="42" rx="8" fill="#0d0f0e"/><circle cx="695" cy="167" r="9" fill="#fff"/>
-              <text x="732" y="162">Motors</text><text class="s" x="732" y="186">move the mallet</text></g>
-            <text class="s lab" x="262" y="62">puck x, y</text><text class="s lab" x="262" y="286">mallet x, y</text><text class="s lab" x="562" y="152">target · 50×/s</text>
+              <text x="732" y="162">Motors</text><text class="s" x="732" y="186">2 × NEMA 23</text></g>
+            <text class="s lab" x="262" y="62">puck x, y</text><text class="s lab" x="262" y="286">mallet x, y</text><text class="s lab" x="562" y="152">target, 50 Hz</text>
             <circle r="8" class="dot"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#g1"/></animateMotion></circle>
             <circle r="8" class="dot"><animateMotion dur="1.4s" begin=".2s" repeatCount="indefinite"><mpath href="#g2"/></animateMotion></circle>
             <circle r="8" class="dot hot"><animateMotion dur=".9s" begin=".7s" repeatCount="indefinite"><mpath href="#g3"/></animateMotion></circle>
@@ -466,17 +475,17 @@ img,video{display:block;max-width:100%}
   <!-- 7 ── software: three stages joined by arrows; the live one lights up in turn -->
   <section class="scene" id="soft-scene">
     <div class="inner" style="max-width:1300px">
-      <div class="eyebrow">03 · Software</div>
-      <h2 class="say mid" data-split>See it. Model it. Learn to play.</h2>
+      <div class="eyebrow">Software</div>
+      <h2 class="say mid" data-split>Vision → sim → policy</h2>
       <div class="pipe" id="pipe">
         <figure class="sc rise" style="--d:0.5s"><div class="pic"><img src="assets/vision/steps.webp" alt="Camera frame: table found, puck and mallets picked out, flattened top-down." loading="lazy"></div>
-          <figcaption><b>See</b><span>The camera finds the table, the puck and both mallets.</span><div class="chips"><i>table → inches</i><i>puck + 2 mallets</i></div></figcaption></figure>
+          <figcaption><b>See</b><span>Table, puck and mallets from one camera.</span><div class="chips"><i>table → inches</i><i>puck + 2 mallets</i></div></figcaption></figure>
         <div class="link rise" style="--d:0.7s" aria-hidden="true"><svg viewBox="0 0 60 24"><path d="M2 12H50"/><path d="M42 4l10 8-10 8"/></svg></div>
         <figure class="sc rise" style="--d:0.8s"><div class="pic"><img src="assets/fit/tracks.png" alt="Puck tracks measured from real video, used to fit the simulator." loading="lazy"></div>
-          <figcaption><b>World model</b><span>Real shots on our table tune the physics sim.</span><div class="chips"><i>7,726 frames</i><i>friction 0.44 m/s²</i></div></figcaption></figure>
+          <figcaption><b>Simulator</b><span>Sim physics fitted to real shots.</span><div class="chips"><i>7,726 frames</i><i>friction 0.44 m/s²</i></div></figcaption></figure>
         <div class="link rise" style="--d:1.0s" aria-hidden="true"><svg viewBox="0 0 60 24"><path d="M2 12H50"/><path d="M42 4l10 8-10 8"/></svg></div>
         <figure class="sc rise" style="--d:1.1s"><div class="pic"><img src="assets/training/iter_150.gif" alt="Simulated match used to train the policy." loading="lazy"></div>
-          <figcaption><b>Policy</b><span>It learns to play inside that sim.</span><div class="chips"><i>MuJoCo · 4,096 tables</i><i>PPO · 50 Hz</i></div></figcaption></figure>
+          <figcaption><b>Policy</b><span>Trained with RL in that sim.</span><div class="chips"><i>MuJoCo · 4,096 tables</i><i>PPO · 50 Hz</i></div></figcaption></figure>
       </div>
     </div>
   </section>
@@ -538,8 +547,8 @@ img,video{display:block;max-width:100%}
   <!-- 8c ── team -->
   <section class="scene" id="team-scene">
     <div class="inner">
-      <div class="eyebrow">The team</div>
-      <h2 class="say mid" data-split>The people behind Puckbot.</h2>
+      <div class="eyebrow">Puckbot</div>
+      <h2 class="say mid" data-split>The team</h2>
       <div class="team" id="team"></div>
     </div>
   </section>
@@ -674,10 +683,10 @@ const film = (() => {
 // ── electrical: 1 the gist (dots flow in and out), 2 the motor video zoomed in, 3 it slides aside and the full wiring builds ──
 const elec = (() => {
   const st = document.getElementById('estage'), v = document.getElementById('evid'), steps = [...document.querySelectorAll('#esteps span')];
-  const GIST = 4.2, VIDEO = 5.3;   // seconds on each phase before moving on
+  const GIST = 2.8, VIDEO = 5.2;   // seconds on each phase before moving on
   let timers = [];
   const phase = p => { st.dataset.phase = p; steps.forEach((el, k) => el.classList.toggle('on', k === p - 1));
-    if (p === 2) { sfx.play('whoosh'); sfx.play('boom', .25); v.loop = false; v.currentTime = 0; v.play().catch(() => {}); }
+    if (p === 2) { sfx.play('whoosh'); v.loop = false; v.currentTime = 0; v.play().catch(() => {}); }
     if (p === 3) { v.loop = true; v.play().catch(() => {}); } };
   const start = () => { timers.forEach(clearTimeout); v.pause(); phase(1);
     timers = [setTimeout(() => phase(2), GIST * 1000), setTimeout(() => phase(3), (GIST + VIDEO) * 1000)]; };
@@ -798,8 +807,8 @@ function buildCoreXY() {
   const resize = () => { renderer.setSize(stage.clientWidth, stage.clientHeight, false); camera.aspect = stage.clientWidth / stage.clientHeight; camera.updateProjectionMatrix(); };
   new ResizeObserver(resize).observe(stage); resize();
   // (A, B) in mm of belt pulled in by each motor; which list row to light up
-  const D = 200, KEYS = [[D, 0, 0], [0, 0, 0], [0, D, 1], [0, 0, 1], [D, D, 2], [-D, -D, 2], [0, 0, 2], [D, -D, 3], [-D, D, 3], [0, 0, 3]];
-  const MOVE = 1.1, HOLD = 0.45, GLIDE_AT = 1.0, GLIDE = 1.8, RUN_AT = GLIDE_AT + GLIDE + 0.3;
+  const D = 240, KEYS = [[D, 0, 0], [0, 0, 0], [0, D, 1], [0, 0, 1], [D, D, 2], [-D, -D, 2], [0, 0, 2], [D, -D, 3], [-D, D, 3], [0, 0, 3]];
+  const MOVE = 0.55, HOLD = 0.2, GLIDE_AT = 0.6, GLIDE = 1.3, RUN_AT = GLIDE_AT + GLIDE + 0.3;
   const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
   const up3d = new T.Vector3(0, 0, 1), upTop = new T.Vector3(0, 1, 0), v = new T.Vector3();
   const t0 = performance.now();
