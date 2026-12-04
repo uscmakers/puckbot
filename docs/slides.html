@@ -314,6 +314,7 @@ img,video{display:block;max-width:100%}
 .shot{position:absolute;inset:0;margin:0;z-index:3;border-radius:inherit;overflow:hidden;background:#111;opacity:0;transform:scale(1.05);pointer-events:none;transition:opacity .6s,transform .9s var(--ease)}
 .shot.cur{opacity:1;transform:none}
 .shot img{width:100%;height:100%;object-fit:cover}
+.shot.whole img{object-fit:contain}
 .shot figcaption{position:absolute;left:14px;bottom:14px;font:12px var(--mono);color:#fff;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:999px}
 
 /* wordmark (reveal): the o is a puck seen slightly from above; it glides in and settles into the word */
@@ -436,7 +437,7 @@ img,video{display:block;max-width:100%}
         <button class="replay" id="replay" type="button">replay</button>
         <figure class="shot" data-k="1"><img src="assets/slides/bts_table.jpg" alt="Table tipped on its side while we fit the new wooden sides" loading="lazy"><figcaption>new wooden sides</figcaption></figure>
         <figure class="shot" data-k="2"><img src="assets/slides/bts_measure.jpg" alt="Measuring and marking boards for the mount" loading="lazy"><figcaption>fit checks</figcaption></figure>
-        <figure class="shot" data-k="3"><img src="assets/slides/bts_camera.jpg" alt="Overhead camera on a tripod, laptop showing its view of the table" loading="lazy"><figcaption>camera on a tripod</figcaption></figure>
+        <figure class="shot whole" data-k="3"><img src="assets/slides/bts_camera.jpg" alt="Overhead camera on a tripod, laptop showing its view of the table" loading="lazy"><figcaption>camera on a tripod</figcaption></figure>
       </div>
     </div>
   </section>
@@ -699,7 +700,7 @@ const overview = (() => {
   let timers = [], cur = 0;
   const show = k => { cur = k; facts.forEach((f, i) => f.classList.toggle('cur', i === k)); shots.forEach(sh => sh.classList.toggle('cur', +sh.dataset.k === k)); };
   const stop = () => { timers.forEach(clearTimeout); timers = []; };
-  const start = () => { stop(); show(0); [1, 2, 3, 0].forEach((k, i) => timers.push(setTimeout(() => { show(k); sfx.play('pop', 0, 1 + k * .1); }, (FIRST + i * EACH) * 1000))); };
+  const start = () => { stop(); show(0); };   // points only advance on Next
   facts.forEach((f, i) => f.onclick = () => { stop(); show(i); });
   // Next/Down walks the points; returns false once the last one is showing so the deck moves on
   const next = () => { stop(); if (cur >= facts.length - 1) return false; show(cur + 1); sfx.play('pop', 0, 1 + cur * .1); return true; };
