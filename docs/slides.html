@@ -271,8 +271,14 @@ img,video{display:block;max-width:100%}
 
 /* hardware facts */
 .facts{list-style:none;margin:26px 0 0;padding:0;display:grid;gap:10px}
-.facts li{position:relative;padding-left:22px;font-size:clamp(16px,1.35vw,19px);color:var(--ink)}
-.facts li::before{content:'';position:absolute;left:0;top:.55em;width:9px;height:9px;border-radius:2px;background:var(--acc)}
+.facts li{position:relative;padding-left:24px;font-size:clamp(15px,1.25vw,18px);color:var(--muted);cursor:pointer;transition:color .4s,font-size .5s var(--ease)}
+.facts li::before{content:'';position:absolute;left:0;top:.5em;width:9px;height:9px;border-radius:2px;background:#cfd3cc;transition:all .4s}
+.facts li.cur{color:var(--ink);font-weight:600;letter-spacing:-.02em;font-size:clamp(21px,2vw,29px)}
+.facts li.cur::before{background:var(--acc);transform:scale(1.35)}
+.shot{position:absolute;inset:0;margin:0;z-index:3;border-radius:inherit;overflow:hidden;background:#111;opacity:0;transform:scale(1.05);pointer-events:none;transition:opacity .6s,transform .9s var(--ease)}
+.shot.cur{opacity:1;transform:none}
+.shot img{width:100%;height:100%;object-fit:cover}
+.shot figcaption{position:absolute;left:14px;bottom:14px;font:12px var(--mono);color:#fff;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:999px}
 
 /* ── side dots ── */
 .dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:10px}
@@ -362,8 +368,8 @@ img,video{display:block;max-width:100%}
       <div>
         <div class="eyebrow">Hardware</div>
         <h2 class="say mid" data-split>Overview</h2>
-        <ul class="facts rise" style="transition-delay:.7s">
-          <li>CAD finished: 44 printed parts</li>
+        <ul class="facts rise" style="transition-delay:.7s" id="facts">
+          <li class="cur">CAD finished: 44 printed parts</li>
           <li>Table sides replaced with wood, so we screw straight in</li>
           <li>Part fits tested for the gantry and table mount</li>
           <li>Camera on a tripod overhead</li>
@@ -374,6 +380,9 @@ img,video{display:block;max-width:100%}
         <canvas id="gantry" aria-label="3D CAD of the gantry assembling itself on the table, then spinning. Drag to orbit."></canvas>
         <div class="hud" id="hud"><b>PB-A00</b>loading CAD</div>
         <button class="replay" id="replay" type="button">replay</button>
+        <figure class="shot" data-k="1"><img src="assets/slides/bts_table.jpg" alt="Table tipped on its side while we fit the new wooden sides" loading="lazy"><figcaption>new wooden sides</figcaption></figure>
+        <figure class="shot" data-k="2"><img src="assets/slides/bts_measure.jpg" alt="Measuring and marking boards for the mount" loading="lazy"><figcaption>fit checks</figcaption></figure>
+        <figure class="shot" data-k="3"><img src="assets/slides/bts_camera.jpg" alt="Overhead camera on a tripod, laptop showing its view of the table" loading="lazy"><figcaption>camera on a tripod</figcaption></figure>
       </div>
     </div>
   </section>
@@ -700,6 +709,18 @@ const elec = (() => {
   setInterval(() => { if (!document.getElementById('soft-scene').classList.contains('on')) return;
     cards.forEach((c, i) => c.classList.toggle('cur', i === k)); k = (k + 1) % cards.length; }, 1800); }
 
+// ── hardware overview: four points on one slide; the live one grows and its picture shows (point 1 = the 3D CAD) ──
+const overview = (() => {
+  const facts = [...document.querySelectorAll('#facts li')], shots = [...document.querySelectorAll('.shot')];
+  const FIRST = 7.5, EACH = 3.6;   // seconds: the CAD gets time to assemble + spin, then each photo
+  let timers = [];
+  const show = k => { facts.forEach((f, i) => f.classList.toggle('cur', i === k)); shots.forEach(sh => sh.classList.toggle('cur', +sh.dataset.k === k)); };
+  const stop = () => { timers.forEach(clearTimeout); timers = []; };
+  const start = () => { stop(); show(0); [1, 2, 3, 0].forEach((k, i) => timers.push(setTimeout(() => { show(k); sfx.play('pop', 0, 1 + k * .1); }, (FIRST + i * EACH) * 1000))); };
+  facts.forEach((f, i) => f.onclick = () => { stop(); show(i); });
+  return {start, stop};
+})();
+
 // ── which scene is on screen ──
 const deck = document.getElementById('deck'), scenes = [...document.querySelectorAll('.scene')];
 const dots = document.getElementById('dots'), count = document.getElementById('count'), hint = document.getElementById('hint');
@@ -709,6 +730,7 @@ function go(i) { i = Math.max(0, Math.min(scenes.length - 1, i)); deck.scrollTo(
 const seen = new IntersectionObserver(es => es.forEach(e => {
   if (e.target.id === 'film') e.isIntersecting ? film.play() : film.pause();
   if (e.target.id === 'elec-scene') e.isIntersecting ? elec.start() : elec.stop();
+  if (e.target.id === 'build-scene') e.isIntersecting ? overview.start() : overview.stop();
   e.target.querySelectorAll('video.autoplay').forEach(v => e.isIntersecting ? v.play().catch(() => {}) : v.pause());
   if (!e.isIntersecting) return;
   const i = scenes.indexOf(e.target); if (i !== current) { sfx.play('whoosh'); sfx.scene(e.target); } current = i;
