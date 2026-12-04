@@ -278,11 +278,12 @@ img,video{display:block;max-width:100%}
 .on .photos div{opacity:1;transform:none}
 .photos img{width:100%;height:100%;object-fit:cover;border-radius:18px}
 
-/* start button (browsers only allow sound after a click) */
-.start{position:absolute;left:50%;bottom:9vh;z-index:20;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:12px 22px 12px 18px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:var(--ink);font:600 15px var(--sans);letter-spacing:-.01em;cursor:pointer;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);transition:opacity .4s,transform .2s}
-.start:hover{transform:translateX(-50%) translateY(-1px)}
-.start svg{width:16px;height:16px;fill:currentColor}
+/* start overlay: one click starts everything (browsers only allow sound after a click) */
+.start{position:fixed;inset:0;z-index:100;display:grid;place-items:center;border:0;padding:0;background:rgba(10,12,14,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);cursor:pointer;transition:opacity .5s}
+.start span{padding:14px 34px;border-radius:999px;background:#fff;color:var(--ink);font:600 18px var(--sans);letter-spacing:-.01em;box-shadow:0 12px 30px -12px rgba(0,0,0,.5);transition:transform .2s}
+.start:hover span{transform:translateY(-1px)}
 .start.gone{opacity:0;pointer-events:none}
+.snd{display:none!important}
 
 /* CoreXY printers */
 .printers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}
@@ -321,6 +322,7 @@ img,video{display:block;max-width:100%}
 </style>
 </head>
 <body class="dark-on">
+<button class="start" id="start" type="button"><span>Start</span></button>
 <header class="nav">
   <a class="brand" href="index.html"><i></i>Puckbot</a>
   <div class="tabs"><a href="index.html">Overview</a><a href="how.html">How it works</a><a href="slides.html" aria-current="page">Slides</a><a href="manual.html">Build manual</a></div>
@@ -333,7 +335,6 @@ img,video{display:block;max-width:100%}
 
   <!-- 1 ── film -->
   <section class="scene film" id="film" data-dark>
-    <button class="start" id="start" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Click to start · sound on</button>
     <div class="filmbox">
       <video class="blur" id="sam-bg" src="assets/slides/sam.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
       <div class="shade"></div>
