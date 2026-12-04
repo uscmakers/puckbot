@@ -142,56 +142,62 @@ img,video{display:block;max-width:100%}
 @keyframes blink{50%{opacity:.15}}
 .legend{display:flex;gap:18px;margin-top:14px;font:12px var(--mono);color:var(--muted)}
 .legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
-.elec3{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,.48fr);gap:3.2vw;align-items:center;width:100%;max-width:1360px}
-.chain{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:22px;counter-reset:c}
-.chain li{position:relative;display:flex;align-items:baseline;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
-.chain li:not(:last-child)::after{content:'';position:absolute;left:24px;top:100%;width:2px;height:22px;background:linear-gradient(var(--acc) 50%,transparent 0) 0 0/2px 8px;animation:down .8s linear infinite}
-@keyframes down{to{background-position:0 8px}}
-.chain b{font-size:16px;letter-spacing:-.02em}
-.chain small{font:12px var(--mono);color:var(--muted)}
+.elec3{width:100%;max-width:1400px}
+.chain{list-style:none;margin:22px 0 0;padding:0;display:flex;gap:30px}
+.chain li{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:#fff}
+.chain li:not(:last-child)::after{content:'';position:absolute;left:100%;top:50%;width:30px;height:2px;background:linear-gradient(90deg,var(--acc) 50%,transparent 0) 0 0/8px 2px;animation:right .8s linear infinite}
+@keyframes right{to{background-position:8px 0}}
+.chain b{font-size:17px;letter-spacing:-.02em}
+.chain small{font:12px var(--mono);color:var(--muted);margin-top:2px}
 .chain li.hl{border-color:var(--acc);background:var(--acc-soft)}
-.ls{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:#fff}
-.ls svg{width:100%;height:auto;display:block}
-.ls text{font-family:var(--sans);fill:var(--ink)}
-.ls .h{font-size:15px;font-weight:600}
-.ls .s{font:12px var(--mono);fill:var(--muted)}
-.ls .cn{font-size:16px;font-weight:650}
-.ls .chip{fill:#0d0f0e10;stroke:#0d0f0e;stroke-width:2}
-.ls .pin{stroke:#0d0f0e;stroke-width:3}
-.ls .tick{stroke:#9aa39c;stroke-width:1.5}
-.ls .wv{fill:none;stroke-width:3;stroke-linejoin:round;stroke-dasharray:14 6;animation:flow 1s linear infinite}
-.ls .wv.in{stroke:var(--acc)}.ls .wv.out{stroke:var(--hot)}
-.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
-.specs div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.ebody{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3vw;align-items:end;margin-top:22px}
+.ls{border:1px solid var(--line);border-radius:18px;padding:12px 16px;background:#fff}
+.ls svg{width:100%;height:auto;max-height:44vh;display:block}
+.ls text{font-family:var(--mono);font-size:12.5px;fill:var(--ink)}
+.ls .cn{font-family:var(--sans);font-size:20px;font-weight:650}
+.ls .s{font-size:11.5px;fill:var(--muted)}
+.ls .pn{font-size:12px;fill:#2b302d}
+.ls .chip{fill:#f6f7f3;stroke:#0d0f0e;stroke-width:2}
+.ls .notch{fill:#fff;stroke:#0d0f0e;stroke-width:2}
+.ls .w{stroke-width:3;stroke:#0d0f0e}
+.ls .w.in{stroke:var(--acc)}.ls .w.out{stroke:var(--hot)}.ls .w.u{stroke:#c9ccc5}.ls .w.v{stroke:#e0453a}
+.ls .l.in{fill:var(--acc)}.ls .l.out{fill:var(--hot)}.ls .l.u{fill:#9aa39c}.ls .l.v{fill:#e0453a}
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:12px}
+.specs div{border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:#fff}
 .specs b{display:block;font-size:clamp(20px,1.9vw,28px);letter-spacing:-.03em}
 .specs span{font:11.5px var(--mono);color:var(--muted)}
-.clip{position:relative;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#111;box-shadow:0 30px 60px -30px rgba(20,30,80,.5)}
+.clip{position:relative;height:min(58vh,560px);aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#111;box-shadow:0 30px 60px -30px rgba(20,30,80,.5)}
 .clip video{width:100%;height:100%;object-fit:cover}
 .clip span{position:absolute;left:12px;bottom:12px;font:11.5px var(--mono);color:#fff;background:rgba(0,0,0,.45);padding:4px 9px;border-radius:999px}
 
 /* software pipelines */
 .pipes{display:grid;gap:22px;margin-top:28px}
+.prow.inf,.prow.cur{max-height:420px;transition:max-height .8s var(--ease),opacity .6s,margin .8s var(--ease)}
+.prow.cur{max-height:0;opacity:0;overflow:hidden;margin-top:-22px}
+.pipes.up .prow.inf{max-height:0;opacity:0;overflow:hidden;margin-top:-22px}
+.pipes.up .prow.cur{max-height:420px;opacity:1;margin-top:0}
+.pa.sp{background:transparent}.pa.sp::after{display:none}
 .prow{display:flex;align-items:stretch;gap:10px}
-.pl{flex:0 0 150px;display:flex;flex-direction:column;justify-content:center}
+.pl{flex:0 0 170px;display:flex;flex-direction:column;justify-content:center}
 .pl b{font-size:18px;letter-spacing:-.025em}
 .pl small{font:12px var(--mono);color:var(--muted);margin-top:3px}
 .pc{flex:1;min-width:0;margin:0;border:1px solid var(--line);border-radius:16px;background:#fff;padding:8px 8px 12px}
-.pc .th{height:min(15vh,150px);border-radius:10px;overflow:hidden;background:var(--soft)}
+.pc .th{height:min(19vh,190px);border-radius:10px;overflow:hidden;background:var(--soft)}
 .pc .th img{width:100%;height:100%;object-fit:contain}
 .pc figcaption{padding:10px 4px 0}
-.pc b{display:block;font-size:16px;letter-spacing:-.02em}
-.pc span{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.35}
+.pc b{display:block;font-size:18px;letter-spacing:-.02em}
+.pc span{display:block;font-size:14.5px;color:var(--muted);margin-top:2px;line-height:1.35}
 .st{display:inline-block;margin-top:8px;font:11px var(--mono);font-style:normal;padding:3px 8px;border-radius:999px}
 .st.ok{background:#e6f6ee;color:#127a4a}.st.go{background:var(--acc-soft);color:var(--acc)}.st.nx{background:var(--soft);color:var(--muted)}
 .pa{flex:0 0 18px;align-self:center;height:2px;background:#c9ccc5;position:relative}
 .pa::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:6px solid #c9ccc5;border-right:0}
 
 /* timeline */
-.tl{width:100%;border-collapse:separate;border-spacing:6px;margin-top:26px;table-layout:fixed}
-.tl th{font:12px var(--mono);font-weight:400;color:var(--muted);text-align:left;padding:0 6px}
-.tl td{vertical-align:top;font-size:14px}
-.tl td:first-child{font-weight:600;font-size:15px;padding-top:9px}
-.tl td span{display:block;padding:9px 11px;border-radius:10px;background:var(--acc-soft);color:var(--ink);line-height:1.3}
+.tl{width:100%;border-collapse:separate;border-spacing:8px;margin-top:34px;table-layout:fixed}
+.tl th{font:clamp(13px,1.1vw,16px) var(--mono);font-weight:400;color:var(--muted);text-align:left;padding:0 6px}
+.tl td{vertical-align:top;font-size:clamp(15px,1.4vw,20px)}
+.tl td:first-child{font-weight:600;font-size:clamp(16px,1.5vw,21px);padding-top:14px}
+.tl td span{display:block;padding:16px 16px;min-height:6.5em;border-radius:10px;background:var(--acc-soft);color:var(--ink);line-height:1.3}
 .tl tr:nth-child(2) td span{background:#fff1ea}
 .tl tr:nth-child(3) td span{background:#e6f6ee}
 
@@ -202,8 +208,8 @@ img,video{display:block;max-width:100%}
 .on .polaroid:hover{transform:rotate(0) scale(1.04);transition-delay:0s}
 .polaroid .ph{aspect-ratio:1;border-radius:10px;display:grid;place-items:center;text-align:center;font:12px var(--mono);color:var(--muted);background:repeating-linear-gradient(135deg,#f6f7f3 0 10px,#eff1ec 10px 20px)}
 .polaroid .ph img,.polaroid .ph video{width:100%;height:100%;object-fit:cover;border-radius:10px}
-.polaroid p{margin:12px 2px 0;font-weight:600;letter-spacing:-.02em;font-size:16px}
-.polaroid small{display:block;font:11.5px var(--mono);color:var(--muted);margin-top:3px;font-weight:400}
+.polaroid p{margin:12px 2px 0;font-weight:600;letter-spacing:-.02em;font-size:clamp(18px,1.6vw,23px)}
+.polaroid small{display:block;font:clamp(13px,1.1vw,16px) var(--mono);color:var(--muted);margin-top:3px;font-weight:400}
 
 /* end */
 .bts{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:0 auto 46px;max-width:1100px}
@@ -227,6 +233,16 @@ img,video{display:block;max-width:100%}
 .insp .arrow path{stroke:var(--acc);stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .insp .arrow path:first-child{stroke-dasharray:8 7;animation:flow 1s linear infinite}
 
+/* borrowed tools: on the bloopers slide, the cards fade back and Sam comes front and centre */
+.polaroid{transition:transform .8s var(--ease),opacity .8s var(--ease),filter .8s}
+.bloop.back .polaroid{opacity:.18!important;filter:blur(2px)}
+.borrowed{position:absolute;inset:60px 0 0;display:flex;justify-content:center;align-items:center;pointer-events:none;opacity:0;transition:opacity .6s}
+.borrowed.show{opacity:1;pointer-events:auto}
+.borrowed .exhibit{opacity:1;margin:0}
+.borrowed .main{width:min(400px,48vh);z-index:2;transform:scale(.6) rotate(-1deg);transition:transform .7s cubic-bezier(.2,1.4,.4,1)}
+.borrowed .side{width:min(290px,34vh);margin-right:-40px;transform:translateX(60px) scale(.6) rotate(-6deg);transition:transform .7s cubic-bezier(.2,1.4,.4,1) .15s}
+.borrowed.show .main{transform:rotate(-1deg)}
+.borrowed.show .side{transform:rotate(-6deg)}
 /* evidence */
 .evidence{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px;margin-top:40px;max-width:820px}
 .exhibit{position:relative;margin:0;background:#fff;border-radius:18px;padding:14px 14px 18px;box-shadow:0 24px 50px -28px rgba(20,30,80,.45),0 0 0 1px var(--line);transform:rotate(var(--r)) translateY(30px);opacity:0;transition:all .8s var(--ease);transition-delay:var(--d)}
@@ -298,7 +314,7 @@ img,video{display:block;max-width:100%}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.w,.rise,.eyebrow,.polaroid,.stage,.score{opacity:1;transform:none;filter:none}.filmbox{transform:none;border-radius:0}}
 @media (max-width:900px){.insp{grid-template-columns:1fr}.insp .arrow{display:none}.team{grid-template-columns:1fr 1fr}.evidence{gap:20px}.photos{height:44vh}.filmbox .phone{right:50%;transform:translate(50%,-50%)!important;height:62vh}.filmbox .cap{right:7vw;bottom:6vh}.ff{right:8vw}
-  .build,.split{grid-template-columns:1fr}.stage{height:46vh}.prow{flex-wrap:wrap}.pl{flex-basis:100%}.pa{display:none}.pc{flex:1 1 40%}.elec3{grid-template-columns:1fr}.clip{display:none}.team .mate{flex-basis:calc(50% - 10px)}.tl{font-size:12px}
+  .build,.split{grid-template-columns:1fr}.stage{height:46vh}.prow{flex-wrap:wrap}.pl{flex-basis:100%}.pa{display:none}.pc{flex:1 1 40%}.chain{flex-wrap:wrap;gap:10px}.chain li{flex:1 1 30%}.chain li::after{display:none}.ebody{grid-template-columns:1fr}.clip{display:none}.team .mate{flex-basis:calc(50% - 10px)}.tl{font-size:12px}
   .bloop{grid-template-columns:1fr 1fr}.bts{grid-template-columns:repeat(3,1fr)}.bts figure:nth-child(n+4){display:none}.tabs a{padding:5px 8px}.count{display:none}.score{top:76px}.score b{font-size:32px}}
 </style>
 </head>
@@ -424,57 +440,65 @@ img,video{display:block;max-width:100%}
     </div>
   </section>
 
-  <!-- 6 ── electrical: signal chain, level shifter, motor -->
+  <!-- 6 ── electrical: signal chain across the top, level shifter + motor video below -->
   <section class="scene" id="elec-scene">
     <div class="elec3">
-      <div>
-        <div class="eyebrow">Electrical</div>
-        <h2 class="say mid" data-split>Electrical overview</h2>
-        <ol class="chain rise" style="transition-delay:.5s">
-          <li><b>Camera</b><small>puck position</small></li>
-          <li><b>Computer</b><small>vision + policy</small></li>
-          <li><b>ESP32</b><small>step / dir, 3.3 V logic</small></li>
-          <li class="hl"><b>Level shifter</b><small>3.3 V → 5 V</small></li>
-          <li><b>Motor driver</b><small>closed loop</small></li>
-          <li><b>Stepper motor</b><small>NEMA 23</small></li>
-        </ol>
-      </div>
-      <div class="rise" style="transition-delay:.7s">
-        <div class="ls">
-          <svg viewBox="0 0 520 250" role="img" aria-label="SN74AHCT125 level shifter: 3.3 volt logic in from the ESP32, 5 volt logic out to the motor driver">
-            <text class="h" x="0" y="18">Level shifter for the motor controller</text>
-            <path class="wv in" d="M20 150h30v-40h40v40h40v-40h40v40h10"/>
-            <text class="s" x="20" y="186">3.3 V in · ESP32</text>
-            <path class="tick" d="M14 110h-6M14 150h-6"/><text class="s" x="0" y="104">3.3</text>
-            <rect class="chip" x="200" y="60" width="120" height="140" rx="10"/>
-            <text x="260" y="122" text-anchor="middle" class="cn">SN74AHCT125</text><text x="260" y="142" text-anchor="middle" class="s">quad buffer</text>
-            <path class="pin" d="M180 90h20M180 120h20M180 150h20M180 180h20M320 90h20M320 120h20M320 150h20M320 180h20"/>
-            <path class="wv out" d="M340 150h30v-60h40v60h40v-60h40v60h10"/>
-            <text class="s" x="340" y="186">5 V out · driver PUL / DIR / ENA</text>
-            <text class="s" x="260" y="48" text-anchor="middle">VCC 5 V</text><text class="s" x="260" y="222" text-anchor="middle">GND (shared)</text>
-          </svg>
+      <div class="eyebrow">Electrical</div>
+      <h2 class="say mid" data-split>Electrical overview</h2>
+      <ol class="chain rise" style="transition-delay:.5s">
+        <li><b>Camera</b><small>puck position</small></li>
+        <li><b>Computer</b><small>vision + policy</small></li>
+        <li><b>ESP32</b><small>step / dir, 3.3 V</small></li>
+        <li class="hl"><b>Level shifter</b><small>3.3 V → 5 V</small></li>
+        <li><b>Motor driver</b><small>closed loop</small></li>
+        <li><b>Stepper motor</b><small>NEMA 23</small></li>
+      </ol>
+      <div class="ebody">
+        <div class="rise" style="transition-delay:.7s">
+          <div class="ls">
+            <svg viewBox="0 0 660 320" role="img" aria-label="SN74HCT125 pinout as wired: channel 1 buffers STEP and channel 2 buffers DIR from 3.3 volt ESP32 logic to 5 volt driver inputs; output enables 1 and 2 tied to ground; channels 3 and 4 unused; VCC 5 volts.">
+            <rect class="chip" x="250" y="30" width="160" height="270" rx="8"/><path class="notch" d="M315 30a15 15 0 0 0 30 0"/>
+            <text class="cn" x="330" y="160" text-anchor="middle">SN74HCT125</text><text class="s" x="330" y="180" text-anchor="middle">quad buffer · VCC 5 V</text>
+            <path class="w k" d="M228 56H250"/><text class="pn" x="258" y="60">1 1OE</text><text class="l k" x="222" y="60" text-anchor="end">GND · enabled</text>
+            <path class="w in" d="M228 94H250"/><text class="pn" x="258" y="98">2 1A</text><text class="l in" x="222" y="98" text-anchor="end">STEP 3.3 V ← ESP32</text>
+            <path class="w out" d="M228 132H250"/><text class="pn" x="258" y="136">3 1Y</text><text class="l out" x="222" y="136" text-anchor="end">STEP 5 V → driver PUL</text>
+            <path class="w k" d="M228 170H250"/><text class="pn" x="258" y="174">4 2OE</text><text class="l k" x="222" y="174" text-anchor="end">GND · enabled</text>
+            <path class="w in" d="M228 208H250"/><text class="pn" x="258" y="212">5 2A</text><text class="l in" x="222" y="212" text-anchor="end">DIR 3.3 V ← ESP32</text>
+            <path class="w out" d="M228 246H250"/><text class="pn" x="258" y="250">6 2Y</text><text class="l out" x="222" y="250" text-anchor="end">DIR 5 V → driver DIR</text>
+            <path class="w k" d="M228 284H250"/><text class="pn" x="258" y="288">7 GND</text><text class="l k" x="222" y="288" text-anchor="end">GND (shared)</text>
+            <path class="w v" d="M410 56H432"/><text class="pn" x="402" y="60" text-anchor="end">VCC 14</text><text class="l v" x="438" y="60">+5 V</text>
+            <path class="w u" d="M410 94H432"/><text class="pn" x="402" y="98" text-anchor="end">4OE 13</text><text class="l u" x="438" y="98">+5 V · unused</text>
+            <path class="w u" d="M410 132H432"/><text class="pn" x="402" y="136" text-anchor="end">4A 12</text><text class="l u" x="438" y="136">GND · unused</text>
+            <path class="w u" d="M410 170H432"/><text class="pn" x="402" y="174" text-anchor="end">4Y 11</text><text class="l u" x="438" y="174">n/c</text>
+            <path class="w u" d="M410 208H432"/><text class="pn" x="402" y="212" text-anchor="end">3OE 10</text><text class="l u" x="438" y="212">+5 V · unused</text>
+            <path class="w u" d="M410 246H432"/><text class="pn" x="402" y="250" text-anchor="end">3A 9</text><text class="l u" x="438" y="250">GND · unused</text>
+            <path class="w u" d="M410 284H432"/><text class="pn" x="402" y="288" text-anchor="end">3Y 8</text><text class="l u" x="438" y="288">n/c</text>
+            </svg>
+          </div>
+          <div class="specs">
+            <div><b>1,600</b><span>RPM now</span></div>
+            <div><b>2,000</b><span>RPM possible</span></div>
+            <div><b>3.0 N·m</b><span>holding torque</span></div>
+            <div><b>1000</b><span>line encoder</span></div>
+          </div>
         </div>
-        <div class="specs">
-          <div><b>1,600</b><span>RPM now</span></div>
-          <div><b>2,000</b><span>RPM possible</span></div>
-          <div><b>3.0 N·m</b><span>holding torque</span></div>
-          <div><b>1000</b><span>line encoder</span></div>
-        </div>
+        <div class="clip rise" style="transition-delay:.9s"><video class="autoplay" src="assets/slides/motors.mp4" poster="assets/slides/motors_poster.jpg" muted playsinline loop preload="none" aria-label="Driver wiring on the floor, then the NEMA 23 motor spinning"></video><span>first spin</span></div>
       </div>
-      <div class="clip rise" style="transition-delay:.9s"><video class="autoplay" src="assets/slides/motors.mp4" poster="assets/slides/motors_poster.jpg" muted playsinline loop preload="none" aria-label="Driver wiring on the floor, then the NEMA 23 motor spinning"></video><span>first spin</span></div>
     </div>
   </section>
 
-  <!-- 7 ── software: training pipeline (offline) and inference pipeline (live) -->
+  <!-- 7 ── software: inference pipeline, training pipeline; Next (or a timer) slides training up and shows what it trains on -->
   <section class="scene" id="soft-scene">
-    <div class="inner" style="max-width:1280px">
+    <div class="inner" style="max-width:1320px">
       <div class="eyebrow">Software</div>
       <h2 class="say mid" data-split>Software overview</h2>
-      <div class="pipes">
-        <div class="prow rise" style="transition-delay:.5s"><div class="pl"><b>Training pipeline</b><small>offline · GPU</small></div>
-          <figure class="pc "><div class="th"><img src="assets/fit/raw.jpg" alt="" loading="lazy"></div><figcaption><b>Record shots</b><span>Videos of real puck motion · 7,726 frames</span><em class="st ok">done</em></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc "><div class="th"><img src="assets/fit/tracks.png" alt="" loading="lazy"></div><figcaption><b>World model</b><span>Sim physics fitted to the tracked shots</span><em class="st ok">done</em></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc "><div class="th"><img src="assets/training/iter_150.gif" alt="" loading="lazy"></div><figcaption><b>PPO training</b><span>4,096 simulated tables on a GPU</span><em class="st go">started</em></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc "><div class="th"><img src="assets/training/iter_199.gif" alt="" loading="lazy"></div><figcaption><b>Policy</b><span>Small network exported to ONNX</span><em class="st nx">next</em></figcaption></figure></div>
-        <div class="prow rise" style="transition-delay:.8s"><div class="pl"><b>Inference pipeline</b><small>live · on the table</small></div>
-          <figure class="pc "><div class="th"><img src="assets/vision/0_original.jpg" alt="" loading="lazy"></div><figcaption><b>Camera</b><span>Overhead frames to the computer</span><em class="st ok">working</em></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc "><div class="th"><img src="assets/vision/3_result_px.jpg" alt="" loading="lazy"></div><figcaption><b>Vision</b><span>Table → inches; finds puck + mallets</span><em class="st ok">working</em></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc "><div class="th"><img src="assets/training/iter_199.gif" alt="" loading="lazy"></div><figcaption><b>Policy</b><span>Picks the mallet target, 50 Hz</span><em class="st nx">next</em></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc "><div class="th"><img src="assets/slides/motors_poster.jpg" alt="" loading="lazy"></div><figcaption><b>ESP32 → motors</b><span>Target → step / dir → drivers</span><em class="st go">testing</em></figcaption></figure></div>
+      <div class="pipes" id="pipes">
+        <div class="prow inf rise" style="transition-delay:.5s"><div class="pl"><b>Inference pipeline</b><small>live, on the table</small></div>
+          <figure class="pc"><div class="th"><img src="assets/vision/0_original.jpg" alt="" loading="lazy"></div><figcaption><b>Camera</b><span>Overhead cam on a tripod</span></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/vision/4_top_down.jpg" alt="" loading="lazy"></div><figcaption><b>Vision</b><span>On the laptop: puck → (x, y) in inches</span></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/agents/bank_vs_goalie.gif" alt="" loading="lazy"></div><figcaption><b>Policy</b><span>Picks where the mallet goes</span></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/slides/motors_poster.jpg" alt="" loading="lazy"></div><figcaption><b>ESP32 → motors</b><span>Step / dir to the drivers</span></figcaption></figure></div>
+        <div class="prow rise" style="transition-delay:.8s"><div class="pl"><b>Training pipeline</b><small>offline, on a GPU</small></div>
+          <figure class="pc"><div class="th"><img src="assets/fit/raw.jpg" alt="" loading="lazy"></div><figcaption><b>Record shots</b><span>Real puck videos</span></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/fit/tracks.png" alt="" loading="lazy"></div><figcaption><b>World model</b><span>Sim fitted to those shots</span></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/training/iter_150.gif" alt="" loading="lazy"></div><figcaption><b>PPO</b><span>Thousands of tables at once</span></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/training/iter_199.gif" alt="" loading="lazy"></div><figcaption><b>Policy</b><span>Exported to the laptop</span></figcaption></figure></div>
+        <div class="prow cur"><div class="pl"><b>What it trains on</b><small>scenarios in the sim</small></div>
+          <figure class="pc"><div class="th"><img src="assets/agents/straight_shot.gif" alt="" loading="lazy"></div><figcaption><b>Single shot</b><span>Hit straight at the goal</span></figcaption></figure><i class="pa sp" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/agents/bank_shot.gif" alt="" loading="lazy"></div><figcaption><b>Bank shot</b><span>Score off the rail</span></figcaption></figure><i class="pa sp" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/agents/goalie.gif" alt="" loading="lazy"></div><figcaption><b>Goalie</b><span>Block incoming shots</span></figcaption></figure><i class="pa sp" aria-hidden="true"></i><figure class="pc"><div class="th"><img src="assets/agents/bank_vs_straight.gif" alt="" loading="lazy"></div><figcaption><b>Self-play</b><span>Play past versions of itself</span></figcaption></figure></div>
       </div>
     </div>
   </section>
@@ -492,8 +516,8 @@ img,video{display:block;max-width:100%}
   </section>
 
   <!-- 8 ── bloopers -->
-  <section class="scene" data-sfx="scratch@.15">
-    <div class="inner">
+  <section class="scene" id="bloop-scene" data-sfx="scratch@.15">
+    <div class="inner" style="position:relative">
       <div class="eyebrow">Build log</div>
       <h2 class="say mid" data-split>Bloopers</h2>
       <div class="bloop">
@@ -502,16 +526,8 @@ img,video{display:block;max-width:100%}
         <div class="polaroid" style="--r:-1.5deg;--d:.74s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_holes.mp4" muted playsinline loop preload="none"></video></div><p>Holes: added by force.</p><small>tolerances are a suggestion</small></div>
         <div class="polaroid" style="--r:3deg;--d:.86s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_table.mp4" muted playsinline loop preload="none"></video></div><p>Drilling into the table.</p><small>the table did not consent</small></div>
       </div>
-    </div>
-  </section>
-
-  <!-- 8b ── evidence -->
-  <section class="scene" data-sfx="boom@.5 boom@.75">
-    <div class="inner">
-      <div class="eyebrow">Bloopers, part 2</div>
-      <h2 class="say mid" data-split>Tools we "borrowed"</h2>
-      <div class="evidence">
-        <figure class="exhibit" style="--r:-2.5deg;--d:.5s"><span class="tag">Exhibit A</span>
+      <div class="borrowed" aria-label="Tools we borrowed">
+        <figure class="exhibit side" style="--r:-6deg;--d:0s"><span class="tag">Exhibit A</span>
           <svg viewBox="0 0 300 300" role="img" aria-label="Sam holding the drill we borrowed">
             <defs><linearGradient id="evA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef0ff"/><stop offset="1" stop-color="#dfe4ff"/></linearGradient>
               <clipPath id="faceA"><circle cx="150" cy="112" r="64"/></clipPath></defs>
@@ -526,7 +542,7 @@ img,video{display:block;max-width:100%}
             <g class="spark" stroke="#ff5a1f" stroke-width="3" stroke-linecap="round"><path d="M286 196l8-10"/><path d="M292 232l9 6"/><path d="M276 190l-2-12"/></g>
           </svg>
           <p>One drill, "borrowed".</p><small>still in our toolbox</small></figure>
-        <figure class="exhibit" style="--r:2deg;--d:.7s"><span class="tag">Exhibit B</span>
+        <figure class="exhibit main" style="--r:-1deg;--d:0s"><span class="tag">Exhibit B</span>
           <svg viewBox="0 0 300 300" role="img" aria-label="Sam hiding in a handbag, wearing the headphones he took">
             <defs><linearGradient id="evB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff1ea"/><stop offset="1" stop-color="#ffe2d4"/></linearGradient>
               <linearGradient id="bag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7aa8"/><stop offset="1" stop-color="#e2457c"/></linearGradient>
@@ -688,6 +704,20 @@ const overview = (() => {
   return {start, stop, next, prev};
 })();
 
+// ── two-step slides: Next shows the second step (or it happens on its own after a few seconds) ──
+const twoStep = (sceneId, wait, onStep) => { let step = 0, timer = null;
+  const set = k => { step = k; onStep(k); };
+  return { start() { clearTimeout(timer); set(0); timer = setTimeout(() => set(1), wait * 1000); },
+           stop() { clearTimeout(timer); },
+           next() { clearTimeout(timer); if (step) return false; set(1); return true; },
+           prev() { clearTimeout(timer); if (!step) return false; set(0); return true; } }; };
+const STEPPERS = {
+  'build-scene': overview,
+  'bloop-scene': twoStep('bloop-scene', 5, k => { document.querySelector('#bloop-scene .bloop').classList.toggle('back', !!k);
+    document.querySelector('#bloop-scene .borrowed').classList.toggle('show', !!k); if (k) sfx.play('boom'); }),
+  'soft-scene': twoStep('soft-scene', 9, k => { document.getElementById('pipes').classList.toggle('up', !!k); if (k) sfx.play('whoosh'); })
+};
+
 // ── which scene is on screen ──
 const deck = document.getElementById('deck'), scenes = [...document.querySelectorAll('.scene')];
 const dots = document.getElementById('dots'), count = document.getElementById('count'), hint = document.getElementById('hint');
@@ -696,7 +726,7 @@ let current = 0;
 function go(i) { i = Math.max(0, Math.min(scenes.length - 1, i)); deck.scrollTo({top: scenes[i].offsetTop}); }
 const seen = new IntersectionObserver(es => es.forEach(e => {
   if (e.target.id === 'film') e.isIntersecting ? film.play() : film.pause();
-  if (e.target.id === 'build-scene') e.isIntersecting ? overview.start() : overview.stop();
+  if (STEPPERS[e.target.id]) e.isIntersecting ? STEPPERS[e.target.id].start() : STEPPERS[e.target.id].stop();
   e.target.querySelectorAll('video.autoplay').forEach(v => e.isIntersecting ? v.play().catch(() => {}) : v.pause());
   if (!e.isIntersecting) return;
   const i = scenes.indexOf(e.target); if (i !== current) { sfx.play('whoosh'); sfx.scene(e.target); } current = i;
@@ -714,8 +744,8 @@ document.getElementById('start').onclick = () => film.begin();
 addEventListener('keydown', e => {
   if (!film.started && ['Enter', ' ', 'ArrowRight', 'ArrowDown'].includes(e.key)) { e.preventDefault(); film.begin(); return; }
   const here = scenes[current] && scenes[current].id;
-  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); if (here === 'build-scene' && overview.next()) return; go(current + 1); }
-  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); if (here === 'build-scene' && overview.prev()) return; go(current - 1); }
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); if (STEPPERS[here] && STEPPERS[here].next()) return; go(current + 1); }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); if (STEPPERS[here] && STEPPERS[here].prev()) return; go(current - 1); }
 });
 
 // ── the CAD: modules fly in fast, then one quick 360 spin, then a slow turn ──
