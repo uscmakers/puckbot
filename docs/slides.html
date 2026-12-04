@@ -259,6 +259,16 @@ img,video{display:block;max-width:100%}
 .on .photos div{opacity:1;transform:none}
 .photos img{width:100%;height:100%;object-fit:cover;border-radius:18px}
 
+/* start screen (browsers only allow sound after a click) */
+.start{position:absolute;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:12px;background:rgba(8,10,14,.5);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:0;color:#fff;cursor:pointer;font:inherit;transition:opacity .7s}
+.start.gone{opacity:0;pointer-events:none}
+.start i{width:104px;height:104px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(92deg,#2f4bff,#7b5cff 55%,#ff5a1f);box-shadow:0 0 0 0 rgba(123,92,255,.6);animation:pulse 1.8s infinite}
+.start svg{width:40px;height:40px;fill:#fff;margin-left:5px}
+.start b{font-size:clamp(28px,3.4vw,44px);letter-spacing:-.04em;margin-top:8px}
+.start small{font:13px var(--mono);opacity:.75}
+.start:hover i{transform:scale(1.06)}
+@keyframes pulse{70%{box-shadow:0 0 0 30px rgba(123,92,255,0)}100%{box-shadow:0 0 0 0 rgba(123,92,255,0)}}
+
 /* ── side dots ── */
 .dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:10px}
 .dots a{width:9px;height:9px;border-radius:50%;background:#dcdfd9;transition:all .25s}
@@ -285,6 +295,7 @@ img,video{display:block;max-width:100%}
 
   <!-- 1 ── film -->
   <section class="scene film" id="film" data-dark>
+    <button class="start" id="start" type="button" aria-label="Start the slides with sound"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></i><b>Tap to start</b><small>sound on · use headphones or speakers</small></button>
     <div class="filmbox">
       <video class="blur" id="sam-bg" src="assets/slides/sam.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
       <div class="shade"></div>
@@ -305,7 +316,7 @@ img,video{display:block;max-width:100%}
   </section>
 
   <!-- 2 ── problem -->
-  <section class="scene">
+  <section class="scene" data-sfx="boom@.8">
     <div class="inner">
       <div class="eyebrow">The problem</div>
       <p class="say mid" data-split>Every game ended the same way.</p>
@@ -319,7 +330,7 @@ img,video{display:block;max-width:100%}
   </section>
 
   <!-- 3 ── reveal -->
-  <section class="scene">
+  <section class="scene" data-sfx="boom@.7">
     <div class="inner" style="text-align:center">
       <p class="say small" data-split>So we built one.</p>
       <h2 class="say" style="font-size:clamp(70px,14vw,200px);margin-top:10px"><span class="w grad" style="transition-delay:.7s">Puckbot.</span></h2>
@@ -471,7 +482,7 @@ img,video{display:block;max-width:100%}
   </section>
 
   <!-- 8 ── bloopers -->
-  <section class="scene">
+  <section class="scene" data-sfx="scratch@.15">
     <div class="inner">
       <div class="eyebrow">Bloopers</div>
       <h2 class="say mid" data-split>It wasn't always pretty.</h2>
@@ -485,7 +496,7 @@ img,video{display:block;max-width:100%}
   </section>
 
   <!-- 8b ── evidence -->
-  <section class="scene">
+  <section class="scene" data-sfx="boom@.5 boom@.75">
     <div class="inner">
       <div class="eyebrow">Bloopers, part 2</div>
       <h2 class="say mid" data-split>Some tools were "borrowed".</h2>
@@ -534,7 +545,7 @@ img,video{display:block;max-width:100%}
   </section>
 
   <!-- 8d ── group photos -->
-  <section class="scene">
+  <section class="scene" data-sfx="pop@.4 pop@.5 pop@.6 pop@.7 pop@.8">
     <div class="inner">
       <div class="eyebrow">Group photos</div>
       <h2 class="say mid" data-split>Us, mid-build.</h2>
@@ -545,7 +556,7 @@ img,video{display:block;max-width:100%}
   </section>
 
   <!-- 9 ── end -->
-  <section class="scene end">
+  <section class="scene end" data-sfx="ding@.4">
     <div class="inner" style="text-align:center">
       <div class="bts" aria-label="Making of Puckbot">
         <figure style="--r:-2deg;--d:.1s"><img src="assets/slides/bts_measure.jpg" alt="Measuring and marking boards on the floor" loading="lazy"></figure>
@@ -596,6 +607,36 @@ const TEAM = [
   let a = 0; (function spin() { a = (a + .6) % 360; box.style.setProperty('--a', a + 'deg'); requestAnimationFrame(spin); })();
 }
 
+// ── sound effects, made in the browser (no audio files): whoosh, boom, pop, scratch, ding ──
+const sfx = (() => {
+  let ac = null, on = false;
+  const now = d => ac.currentTime + (d || 0);
+  const env = (g, t, peak, a, d) => { g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(.0001, t + d); };
+  const noise = d => { const b = ac.createBuffer(1, Math.ceil(ac.sampleRate * d), ac.sampleRate), x = b.getChannelData(0);
+    for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; const n = ac.createBufferSource(); n.buffer = b; return n; };
+  const out = () => { const g = ac.createGain(); g.connect(ac.destination); return g; };
+  const S = {
+    whoosh(t) { const n = noise(.6), f = ac.createBiquadFilter(), g = out(); f.type = 'bandpass'; f.Q.value = 1.4;
+      f.frequency.setValueAtTime(350, t); f.frequency.exponentialRampToValueAtTime(3200, t + .35); env(g, t, .3, .14, .55); n.connect(f).connect(g); n.start(t); n.stop(t + .6); },
+    boom(t) { const o = ac.createOscillator(), sh = ac.createWaveShaper(), g = out(), c = new Float32Array(256);
+      for (let i = 0; i < 256; i++) c[i] = Math.tanh(4 * (i / 128 - 1)); sh.curve = c;
+      o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(38, t + .9); env(g, t, .8, .01, 1.5); o.connect(sh).connect(g); o.start(t); o.stop(t + 1.6); },
+    pop(t, k = 1) { const o = ac.createOscillator(), g = out(); o.frequency.setValueAtTime(520 * k, t); o.frequency.exponentialRampToValueAtTime(1150 * k, t + .06);
+      env(g, t, .22, .005, .13); o.connect(g); o.start(t); o.stop(t + .16); },
+    scratch(t) { const n = noise(.5), f = ac.createBiquadFilter(), g = out(); f.type = 'bandpass'; f.Q.value = 7;
+      [[2600, 0], [380, .12], [2300, .25], [300, .44]].forEach(([hz, dt]) => dt ? f.frequency.exponentialRampToValueAtTime(hz, t + dt) : f.frequency.setValueAtTime(hz, t));
+      env(g, t, .9, .01, .48); n.connect(f).connect(g); n.start(t); n.stop(t + .5); },
+    ding(t) { [[880, .18], [1764, .07], [2640, .03]].forEach(([hz, v]) => { const o = ac.createOscillator(), g = out(); o.frequency.value = hz; env(g, t, v, .005, 1.6); o.connect(g); o.start(t); o.stop(t + 1.7); }); }
+  };
+  return {
+    init() { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); on = true; },
+    set(v) { on = v && !!ac; },
+    play(name, delay, k) { if (on && ac && S[name]) S[name](now(delay), k); },
+    // data-sfx="boom@.8 pop@.5": play each named sound that many seconds after the scene shows
+    scene(el) { (el.dataset.sfx || '').split(/\s+/).filter(Boolean).forEach((spec, i) => { const [name, d] = spec.split('@'); this.play(name, +d || 0, 1 + i * .08); }); }
+  };
+})();
+
 // ── film: real speed while they talk, fast-forward through the rally (score climbs), real speed for Sam's line ──
 // subtitles from Whisper word timestamps (seconds into sam.mp4; the second clip starts at 8.4 s)
 const CUES = [[0, .75, 'All right, ready?'], [.75, 1.75, 'Yeah, yeah.'], [6.3, 7, 'You know what?'],
@@ -604,8 +645,8 @@ const film = (() => {
   const v = document.getElementById('sam'), bg = document.getElementById('sam-bg'), ff = document.getElementById('ff');
   const sam = document.getElementById('s-sam'), sub = document.getElementById('sub'), snd = document.getElementById('snd');
   const FF_FROM = 1.8, FF_TO = 6.2, FAST = 2.5, FINAL = 7;
-  let on = false, score = 0, cue = -1;
-  snd.onclick = () => { v.muted = !v.muted; snd.classList.toggle('on', !v.muted); snd.querySelector('span').textContent = v.muted ? 'sound on' : 'sound off';
+  let on = false, started = false, score = 0, cue = -1;
+  snd.onclick = () => { v.muted = !v.muted; sfx.set(!v.muted); snd.classList.toggle('on', !v.muted); snd.querySelector('span').textContent = v.muted ? 'sound on' : 'sound off';
     if (!v.muted && (v.ended || v.currentTime > FF_TO)) { v.currentTime = bg.currentTime = 0; } v.play().catch(() => {}); bg.play().catch(() => {}); };
   v.addEventListener('ended', () => { bg.pause(); });
   (function tick() {
@@ -614,7 +655,7 @@ const film = (() => {
     ff.classList.toggle('go', fast);
     if (Math.abs(bg.currentTime - t) > .25) bg.currentTime = t;
     const k = Math.round(FINAL * Math.min(1, Math.max(0, (t - FF_FROM) / (FF_TO - FF_FROM))));
-    if (k !== score) { score = k; sam.textContent = k; sam.classList.remove('pop'); void sam.offsetWidth; sam.classList.add('pop'); }
+    if (k !== score) { score = k; sam.textContent = k; sam.classList.remove('pop'); void sam.offsetWidth; sam.classList.add('pop'); if (k) sfx.play('pop', 0, 1 + k * .12); }
     const c = CUES.findIndex(([a, b]) => t >= a && t < b);
     if (c !== cue) { cue = c; sub.classList.toggle('show', c >= 0);
       if (c >= 0) sub.innerHTML = (CUES[c][3] ? `<b>${CUES[c][3]}</b>` : '') + `<span>${CUES[c][2]}</span>`; }
@@ -622,7 +663,10 @@ const film = (() => {
     requestAnimationFrame(tick);
   })();
   return {
-    play() { if (!on) { on = true; v.play().catch(() => {}); bg.play().catch(() => {}); } else if (!v.ended) { v.play().catch(() => {}); bg.play().catch(() => {}); } },
+    begin() { started = true; sfx.init(); v.muted = false; snd.classList.add('on'); snd.querySelector('span').textContent = 'sound off';
+      v.currentTime = bg.currentTime = 0; document.getElementById('start').classList.add('gone'); this.play(); },
+    get started() { return started; },
+    play() { if (!started) return; if (!on) { on = true; v.play().catch(() => {}); bg.play().catch(() => {}); } else if (!v.ended) { v.play().catch(() => {}); bg.play().catch(() => {}); } },
     pause() { v.pause(); bg.pause(); }
   };
 })();
@@ -633,7 +677,7 @@ const elec = (() => {
   const GIST = 4.2, VIDEO = 5.3;   // seconds on each phase before moving on
   let timers = [];
   const phase = p => { st.dataset.phase = p; steps.forEach((el, k) => el.classList.toggle('on', k === p - 1));
-    if (p === 2) { v.loop = false; v.currentTime = 0; v.play().catch(() => {}); }
+    if (p === 2) { sfx.play('whoosh'); sfx.play('boom', .25); v.loop = false; v.currentTime = 0; v.play().catch(() => {}); }
     if (p === 3) { v.loop = true; v.play().catch(() => {}); } };
   const start = () => { timers.forEach(clearTimeout); v.pause(); phase(1);
     timers = [setTimeout(() => phase(2), GIST * 1000), setTimeout(() => phase(3), (GIST + VIDEO) * 1000)]; };
@@ -657,17 +701,20 @@ const seen = new IntersectionObserver(es => es.forEach(e => {
   if (e.target.id === 'elec-scene') e.isIntersecting ? elec.start() : elec.stop();
   e.target.querySelectorAll('video.autoplay').forEach(v => e.isIntersecting ? v.play().catch(() => {}) : v.pause());
   if (!e.isIntersecting) return;
-  const i = scenes.indexOf(e.target); current = i;
+  const i = scenes.indexOf(e.target); if (i !== current) { sfx.play('whoosh'); sfx.scene(e.target); } current = i;
   e.target.classList.add('on');
   document.body.classList.toggle('dark-on', 'dark' in e.target.dataset);
   [...dots.children].forEach((d, k) => d.classList.toggle('cur', k === i));
   count.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(scenes.length).padStart(2, '0');
   hint.style.opacity = i === 0 ? 1 : 0;
+  if (e.target.id === 'team-scene') TEAM.forEach((m, k) => sfx.play('pop', .45 + k * .08, 1 + k * .07));
   if (e.target.id === 'build-scene') loadCad(buildGantry);
   if (e.target.id === 'mech-scene') loadCad(buildCoreXY);
 }), {root: deck, threshold: .55});
 scenes.forEach(s => seen.observe(s));
+document.getElementById('start').onclick = () => film.begin();
 addEventListener('keydown', e => {
+  if (!film.started && ['Enter', ' ', 'ArrowRight', 'ArrowDown'].includes(e.key)) { e.preventDefault(); film.begin(); return; }
   if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(current + 1); }
   if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(current - 1); }
 });
