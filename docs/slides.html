@@ -103,16 +103,25 @@ img,video{display:block;max-width:100%}
 .chips span{color:var(--muted);font-size:15px}
 .chips div:nth-child(1){transition-delay:.7s}.chips div:nth-child(2){transition-delay:.85s}.chips div:nth-child(3){transition-delay:1s}
 
-/* corexy drawing */
-.xy svg{width:100%;height:auto;display:block}
-.xy .beam{animation:ymove 3.4s ease-in-out infinite alternate}
-.xy .car{animation:xmove 2.3s ease-in-out infinite alternate}
-@keyframes ymove{to{transform:translateY(150px)}}
-@keyframes xmove{to{transform:translateX(300px)}}
-.xy .belt{stroke-dasharray:6 7;animation:flow 1s linear infinite}
+/* mechanical: the real CAD, seen from above, moved by the two motors */
+.mech{display:grid;grid-template-columns:minmax(0,.5fr) minmax(0,1fr);gap:4vw;align-items:center;width:100%;max-width:1400px}
+.xystage{position:relative;height:min(54vh,540px);border-radius:26px;background:radial-gradient(70% 70% at 50% 45%,#f3f5ff,#fff 75%);overflow:hidden}
+#xy3d{position:absolute;inset:0;width:100%;height:100%}
+.mlab{position:absolute;transform:translate(-50%,-50%);font:600 12px var(--mono);color:#fff;padding:4px 9px;border-radius:999px;pointer-events:none;white-space:nowrap;opacity:0;transition:opacity .4s}
+.mlab.a{background:var(--acc)}.mlab.b{background:var(--hot)}
+.readout{position:absolute;left:18px;bottom:14px;font:12px var(--mono);color:var(--muted)}
+.readout b{font-weight:600}.readout .a{color:var(--acc)}.readout .b{color:var(--hot)}
+.moves{list-style:none;margin:26px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.moves li{display:flex;align-items:center;gap:12px;padding:9px 14px;border-radius:12px;color:var(--muted);font-size:15px;transition:background .3s,color .3s}
+.moves li.on{background:var(--acc-soft);color:var(--ink)}
+.moves li i{font:600 12px var(--mono);font-style:normal;min-width:92px}
+.moves .a{color:var(--acc)}.moves .b{color:var(--hot)}
+.formula{margin-top:18px;font:13px var(--mono);color:var(--muted)}
+.cadstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.cadstrip figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 6px 8px;transition-delay:var(--d)}
+.cadstrip img{width:100%;aspect-ratio:3/2;object-fit:contain}
+.cadstrip figcaption{font:11px var(--mono);color:var(--muted);text-align:center}
 @keyframes flow{to{stroke-dashoffset:-26}}
-.xy .rotor{transform-box:fill-box;transform-origin:center;animation:spin 1.4s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
 
 /* electrical diagram */
 .wiring svg{width:100%;height:auto;display:block}
@@ -135,7 +144,7 @@ img,video{display:block;max-width:100%}
 .soft3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:38px}
 .soft3 figure{margin:0;border-radius:22px;background:var(--soft);padding:12px 12px 16px;transition-delay:var(--d)}
 .soft3 .pic{aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:#fff;display:grid;place-items:center}
-.soft3 .pic img{width:100%;height:100%;object-fit:cover}
+.soft3 .pic img{width:100%;height:100%;object-fit:contain;padding:6px}
 .soft3 figcaption{display:flex;gap:10px;align-items:baseline;margin-top:12px;padding:0 4px}
 .soft3 figcaption b{font-size:20px;letter-spacing:-.03em}
 .soft3 figcaption span{font-size:13.5px;color:var(--muted)}
@@ -242,33 +251,32 @@ img,video{display:block;max-width:100%}
   </section>
 
   <!-- 5 ── mechanical -->
-  <section class="scene">
-    <div class="split">
+  <section class="scene" id="mech-scene">
+    <div class="mech">
       <div>
         <div class="eyebrow">01 · Mechanical</div>
-        <h2 class="say mid" data-split>Two motors. Any spot on our half.</h2>
-        <div class="chips">
-          <div class="rise"><b>2</b><span>NEMA 23 motors, bolted to the frame</span></div>
-          <div class="rise"><b>1</b><span>belt loop (CoreXY): both motors move every axis</span></div>
-          <div class="rise"><b>0</b><span>motors riding on the beam, so it stays light and fast</span></div>
-        </div>
+        <h2 class="say mid" data-split>CoreXY: two motors, one mallet.</h2>
+        <p class="lede rise" style="transition-delay:.7s">Both motors sit still on the frame and pull two belts that both end at the mallet. Neither motor owns an axis: the mix of the two decides where it goes.</p>
+        <ul class="moves rise" style="transition-delay:.9s" id="moves">
+          <li><i><span class="a">A</span> only</i>moves diagonally</li>
+          <li><i><span class="b">B</span> only</i>the other diagonal</li>
+          <li><i><span class="a">A</span> = <span class="b">B</span></i>straight along the table</li>
+          <li><i><span class="a">A</span> = −<span class="b">B</span></i>straight across the table</li>
+        </ul>
+        <div class="formula rise" style="transition-delay:1s">x = (A + B) / 2 &nbsp;·&nbsp; y = (A − B) / 2</div>
       </div>
-      <div class="art xy rise" style="transition-delay:.4s">
-        <svg viewBox="0 0 520 330" role="img" aria-label="CoreXY drawing: two fixed motors drive one belt; the beam slides up and down, the mallet carriage slides along it.">
-          <rect x="10" y="10" width="500" height="310" rx="22" fill="#fff" stroke="#e3e5df"/>
-          <rect x="34" y="62" width="452" height="236" rx="12" fill="#eef0ff"/>
-          <line x1="260" y1="62" x2="260" y2="298" stroke="#c9d0ff" stroke-dasharray="4 6"/>
-          <rect class="belt" x="30" y="34" width="460" height="270" rx="14" fill="none" stroke="#2f4bff" stroke-width="2.2"/>
-          <g><circle cx="40" cy="38" r="20" fill="#0d0f0e"/><rect class="rotor" x="38" y="24" width="4" height="28" rx="2" fill="#fff"/></g>
-          <g><circle cx="480" cy="38" r="20" fill="#0d0f0e"/><rect class="rotor" x="478" y="24" width="4" height="28" rx="2" fill="#fff"/></g>
-          <text x="72" y="30" font-family="JetBrains Mono,monospace" font-size="11" fill="#7a807b">motor A</text>
-          <text x="448" y="30" text-anchor="end" font-family="JetBrains Mono,monospace" font-size="11" fill="#7a807b">motor B</text>
-          <g class="beam">
-            <rect x="34" y="92" width="452" height="14" rx="7" fill="#b2b8c2"/>
-            <g class="car"><rect x="70" y="84" width="44" height="30" rx="8" fill="#e0453a"/><circle cx="92" cy="99" r="13" fill="#fff"/><circle cx="92" cy="99" r="6" fill="#0d0f0e"/></g>
-          </g>
-          <text x="260" y="316" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11" fill="#7a807b">x = (A + B) / 2   ·   y = (A − B) / 2</text>
-        </svg>
+      <div class="rise" style="transition-delay:.3s">
+        <div class="xystage">
+          <canvas id="xy3d" aria-label="Our CAD seen from above: as motors A and B turn, the beam and mallet carriage move."></canvas>
+          <span class="mlab a" id="lab-a">motor A</span><span class="mlab b" id="lab-b">motor B</span>
+          <div class="readout" id="readout">loading CAD</div>
+        </div>
+        <div class="cadstrip">
+          <figure class="rise" style="--d:.9s"><img src="assets/slides/cad_motor_tower.jpg" alt="Front motor tower with NEMA 23 motor" loading="lazy"><figcaption>motor tower</figcaption></figure>
+          <figure class="rise" style="--d:1s"><img src="assets/slides/cad_side_rail.jpg" alt="Side rail with linear guide" loading="lazy"><figcaption>side rail</figcaption></figure>
+          <figure class="rise" style="--d:1.1s"><img src="assets/slides/cad_beam_joint.jpg" alt="Beam-end joint with idler pulley" loading="lazy"><figcaption>beam-end joint</figcaption></figure>
+          <figure class="rise" style="--d:1.2s"><img src="assets/slides/cad_carriage.jpg" alt="Mallet carriage" loading="lazy"><figcaption>mallet carriage</figcaption></figure>
+        </div>
       </div>
     </div>
   </section>
@@ -278,27 +286,33 @@ img,video{display:block;max-width:100%}
     <div class="elec">
       <div>
         <div class="eyebrow">02 · Electrical</div>
-        <h2 class="say mid" data-split>A laptop thinks. A tiny chip keeps time.</h2>
-        <p class="lede rise" style="transition-delay:.8s">The Mac sends a target 50 times a second. The ESP32 turns it into thousands of exact motor steps.</p>
+        <h2 class="say mid" data-split>Two things in, one thing out.</h2>
+        <p class="lede rise" style="transition-delay:.8s">The laptop hears from the camera (where the puck is) and from the motor encoders through an ESP32 (where our mallet is). It sends a target 50 times a second to the Arduino, which pulses the motor drivers.</p>
       </div>
       <div class="rise" style="transition-delay:.4s">
         <div class="art wiring">
-          <svg viewBox="0 0 860 310" role="img" aria-label="Mac to ESP32 over USB; ESP32 sends step and direction to two drivers; drivers run two NEMA 23 motors; a 48 volt supply goes through an e-stop to the drivers; position comes back to the ESP32.">
-            <path class="sig" d="M150 92 H270"/>
-            <path class="sig" d="M390 92 H450 V62 H520"/><path class="sig" d="M450 92 V152 H520"/>
-            <path class="sig" d="M640 62 H702"/><path class="sig" d="M640 152 H702"/>
-            <path class="pwr" d="M150 262 H270"/><path class="pwr" d="M390 262 H600 V180"/>
-            <path class="fb" d="M730 180 V214 H330 V132"/>
-            <g><rect class="box" x="30" y="52" width="120" height="80" rx="16"/><rect x="62" y="68" width="56" height="34" rx="4" fill="none" stroke="#0d0f0e" stroke-width="2"/><path d="M54 110h72" stroke="#0d0f0e" stroke-width="2.4" stroke-linecap="round"/><text x="90" y="156" text-anchor="middle">Mac</text><text class="s" x="90" y="172" text-anchor="middle">vision + policy</text></g>
-            <g><rect class="box" x="270" y="52" width="120" height="80" rx="16"/><rect x="300" y="70" width="60" height="40" rx="5" fill="#0d0f0e"/><circle class="led" cx="350" cy="80" r="3.2" fill="#18b26b"/><text x="330" y="156" text-anchor="middle">ESP32</text><text class="s" x="330" y="172" text-anchor="middle">motion + safety</text></g>
-            <g><rect class="box" x="520" y="34" width="120" height="56" rx="14"/><text x="580" y="60" text-anchor="middle">Driver A</text><text class="s" x="580" y="76" text-anchor="middle">step / dir</text></g>
-            <g><rect class="box" x="520" y="124" width="120" height="56" rx="14"/><text x="580" y="150" text-anchor="middle">Driver B</text><text class="s" x="580" y="166" text-anchor="middle">step / dir</text></g>
-            <g><circle cx="730" cy="62" r="28" fill="#0d0f0e"/><circle cx="730" cy="62" r="9" fill="#fff"/><text class="s" x="768" y="66">NEMA 23</text></g>
-            <g><circle cx="730" cy="152" r="28" fill="#0d0f0e"/><circle cx="730" cy="152" r="9" fill="#fff"/><text class="s" x="768" y="156">NEMA 23</text></g>
-            <g><rect class="box" x="30" y="232" width="120" height="60" rx="14"/><text x="90" y="260" text-anchor="middle">48 V</text><text class="s" x="90" y="277" text-anchor="middle">power supply</text></g>
-            <g><rect class="box" x="270" y="232" width="120" height="60" rx="14" style="stroke:#ff5a1f"/><circle cx="298" cy="262" r="12" fill="#e0453a"/><text x="350" y="260" text-anchor="middle">E-stop</text><text class="s" x="350" y="277" text-anchor="middle">cuts motors</text></g>
-            <text class="s" x="210" y="84" text-anchor="middle">USB</text>
-            <text class="s" x="440" y="207" text-anchor="middle">position back</text>
+          <svg viewBox="0 0 860 330" role="img" aria-label="Camera and the ESP32 reading the motor encoders both feed the laptop over USB. The laptop sends targets to the Arduino, which sends step and direction to two drivers that run two NEMA 23 motors. A 48 volt supply goes through an e-stop to the drivers.">
+            <path class="sig" d="M90 84 V124"/>
+            <path class="sig" d="M150 168 H210 V78 H270"/>
+            <path class="sig" d="M390 78 H450 V54 H520"/><path class="sig" d="M450 78 V134 H520"/>
+            <path class="sig" d="M640 54 H702"/><path class="sig" d="M640 134 H702"/>
+            <path class="fb" d="M760 54 H800 V226 H390"/><path class="fb" d="M760 134 H800"/>
+            <path class="fb" d="M270 226 H210 V188 H150"/>
+            <path class="pwr" d="M150 290 H270"/><path class="pwr" d="M390 290 H580 V162"/>
+            <g><rect class="box" x="30" y="24" width="120" height="60" rx="14"/><rect x="48" y="44" width="26" height="20" rx="4" fill="#0d0f0e"/><circle cx="61" cy="54" r="5" fill="#fff"/><text x="112" y="52" text-anchor="middle">Camera</text><text class="s" x="112" y="68" text-anchor="middle">120 fps</text></g>
+            <g><rect class="box" x="30" y="124" width="120" height="84" rx="16" style="stroke:#2f4bff;stroke-width:1.5"/><rect x="58" y="138" width="64" height="36" rx="4" fill="none" stroke="#0d0f0e" stroke-width="2"/><path d="M50 180h80" stroke="#0d0f0e" stroke-width="2.4" stroke-linecap="round"/><text x="90" y="200" text-anchor="middle">Laptop</text></g>
+            <g><rect class="box" x="270" y="44" width="120" height="68" rx="16"/><rect x="290" y="58" width="44" height="28" rx="4" fill="#00878f"/><circle class="led" cx="326" cy="64" r="3" fill="#ffd24a"/><text x="356" y="78" text-anchor="middle">Arduino</text><text class="s" x="330" y="102" text-anchor="middle">step + dir</text></g>
+            <g><rect class="box" x="270" y="194" width="120" height="64" rx="16"/><rect x="290" y="208" width="40" height="26" rx="4" fill="#0d0f0e"/><circle class="led" cx="322" cy="214" r="3" fill="#18b26b"/><text x="360" y="226" text-anchor="middle">ESP32</text><text class="s" x="330" y="248" text-anchor="middle">reads encoders</text></g>
+            <g><rect class="box" x="520" y="26" width="120" height="56" rx="14"/><text x="580" y="52" text-anchor="middle">Driver A</text><text class="s" x="580" y="68" text-anchor="middle">closed loop</text></g>
+            <g><rect class="box" x="520" y="106" width="120" height="56" rx="14"/><text x="580" y="132" text-anchor="middle">Driver B</text><text class="s" x="580" y="148" text-anchor="middle">closed loop</text></g>
+            <g><circle cx="730" cy="54" r="28" fill="#0d0f0e"/><circle cx="730" cy="54" r="9" fill="#fff"/><circle cx="730" cy="54" r="33" fill="none" stroke="#9aa39c" stroke-width="2" stroke-dasharray="3 4"/><text class="s" x="730" y="102" text-anchor="middle">motor A + encoder</text></g>
+            <g><circle cx="730" cy="134" r="28" fill="#0d0f0e"/><circle cx="730" cy="134" r="9" fill="#fff"/><circle cx="730" cy="134" r="33" fill="none" stroke="#9aa39c" stroke-width="2" stroke-dasharray="3 4"/><text class="s" x="730" y="182" text-anchor="middle">motor B + encoder</text></g>
+            <g><rect class="box" x="30" y="260" width="120" height="60" rx="14"/><text x="90" y="288" text-anchor="middle">48 V</text><text class="s" x="90" y="305" text-anchor="middle">power supply</text></g>
+            <g><rect class="box" x="270" y="260" width="120" height="60" rx="14" style="stroke:#ff5a1f"/><circle cx="298" cy="290" r="12" fill="#e0453a"/><text x="350" y="288" text-anchor="middle">E-stop</text><text class="s" x="350" y="305" text-anchor="middle">cuts motors</text></g>
+            <text class="s" x="104" y="108">USB video</text>
+            <text class="s" x="218" y="70">USB</text>
+            <text class="s" x="600" y="218">encoder counts</text>
+            <text class="s" x="160" y="182">USB</text>
           </svg>
         </div>
         <div class="legend"><span><i style="background:var(--acc)"></i>signal</span><span><i style="background:var(--hot)"></i>power</span><span><i style="background:#9aa39c"></i>feedback</span></div>
@@ -311,14 +325,14 @@ img,video{display:block;max-width:100%}
   <section class="scene">
     <div class="inner">
       <div class="eyebrow">03 · Software</div>
-      <h2 class="say mid" data-split>See. Decide. Move. 50 times a second.</h2>
+      <h2 class="say mid" data-split>See it. Model it. Learn to play.</h2>
       <div class="soft3">
         <figure class="rise" style="--d:.6s"><div class="pic"><img src="assets/vision/steps.webp" alt="Camera frame: table found, puck and mallets picked out, flattened top-down." loading="lazy"></div>
           <figcaption><span class="n">01</span><b>See</b><span>camera finds puck + mallets</span></figcaption></figure>
-        <figure class="rise" style="--d:.75s"><div class="pic"><img src="assets/training/iter_150.gif" alt="Simulated match used to train the policy." loading="lazy"></div>
-          <figcaption><span class="n">02</span><b>Decide</b><span>policy trained in simulation</span></figcaption></figure>
-        <figure class="rise" style="--d:.9s"><div class="pic"><img src="assets/fit/tracks.png" alt="Puck tracks measured from real video, used to fit the simulator." loading="lazy"></div>
-          <figcaption><span class="n">03</span><b>Learn</b><span>sim fitted to our real table</span></figcaption></figure>
+        <figure class="rise" style="--d:.75s"><div class="pic"><img src="assets/fit/tracks.png" alt="Puck tracks measured from real video, used to fit the simulator." loading="lazy"></div>
+          <figcaption><span class="n">02</span><b>World model</b><span>physics fitted to our table</span></figcaption></figure>
+        <figure class="rise" style="--d:.9s"><div class="pic"><img src="assets/training/iter_150.gif" alt="Simulated match used to train the policy." loading="lazy"></div>
+          <figcaption><span class="n">03</span><b>Policy</b><span>trained in that simulator</span></figcaption></figure>
       </div>
     </div>
   </section>
@@ -399,7 +413,8 @@ const seen = new IntersectionObserver(es => es.forEach(e => {
   [...dots.children].forEach((d, k) => d.classList.toggle('cur', k === i));
   count.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(scenes.length).padStart(2, '0');
   hint.style.opacity = i === 0 ? 1 : 0;
-  if (e.target.id === 'build-scene') startGantry();
+  if (e.target.id === 'build-scene') loadCad(buildGantry);
+  if (e.target.id === 'mech-scene') loadCad(buildCoreXY);
 }), {root: deck, threshold: .55});
 scenes.forEach(s => seen.observe(s));
 addEventListener('keydown', e => {
@@ -408,11 +423,103 @@ addEventListener('keydown', e => {
 });
 
 // ── the CAD: modules fly in fast, then one quick 360 spin, then a slow turn ──
-let gantryStarted = false;
-function startGantry() {
-  if (gantryStarted) return; gantryStarted = true;
-  const s = document.createElement('script'); s.src = 'assets/gantry/models.js'; s.onload = buildGantry; document.body.appendChild(s);
+// models.js is 6 MB: fetch it once, the first time a CAD scene shows up
+const cadWaiting = []; let cadState = 0, gantryBuilt = false, xyBuilt = false;
+function loadCad(fn) {
+  if ((fn === buildGantry && gantryBuilt) || (fn === buildCoreXY && xyBuilt)) return;
+  if (fn === buildGantry) gantryBuilt = true; else xyBuilt = true;
+  if (cadState === 2) return fn();
+  cadWaiting.push(fn); if (cadState === 1) return; cadState = 1;
+  const s = document.createElement('script'); s.src = 'assets/gantry/models.js';
+  s.onload = () => { cadState = 2; cadWaiting.splice(0).forEach(f => f()); }; document.body.appendChild(s);
 }
+// shared: renderer + lights, and turning the packed meshes into three.js meshes
+function cadKit(canvas) {
+  const T = THREE, M = window.PB_MODELS;
+  const renderer = new T.WebGLRenderer({canvas, antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.outputEncoding = T.sRGBEncoding;
+  const scene = new T.Scene();
+  scene.add(new T.HemisphereLight(0xffffff, 0xb9c0d6, .62));
+  const sun = new T.DirectionalLight(0xfff6ea, .72); sun.position.set(-3, -4, 7); scene.add(sun);
+  const fill = new T.DirectionalLight(0xdfe5ff, .28); fill.position.set(4, 3, 2); scene.add(fill);
+  const geoms = new Map(), mats = new Map();
+  const decode = (str, Type) => { const s = atob(str), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return new Type(b.buffer); };
+  const geometry = k => { if (!geoms.has(k)) { const src = M.meshes[k], g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(decode(src.v, Float32Array), 3));
+    g.setIndex(new T.BufferAttribute(decode(src.i, Uint32Array), 1)); g.computeVertexNormals(); geoms.set(k, g); } return geoms.get(k); };
+  const material = c => { if (!mats.has(c)) { const col = new T.Color(c || '#9da8a1'); col.convertSRGBToLinear();
+    mats.set(c, new T.MeshPhongMaterial({color: col, specular: 0x151515, shininess: 30, side: T.DoubleSide, flatShading: true})); } return mats.get(c); };
+  const place = (u, group) => { for (const p of u.parts) {
+    const m = new T.Mesh(geometry(p.mesh), material(p.color)), v = p.matrix; m.matrixAutoUpdate = false;
+    const base = [v[3] + u.origin[0], v[7] + u.origin[1], v[11] + u.origin[2]];
+    m.matrix.set(v[0], v[1], v[2], base[0], v[4], v[5], v[6], base[1], v[8], v[9], v[10], base[2], 0, 0, 0, 1);
+    m.userData = {base, e: p.explode || [0, 0, 0]}; group.add(m); } return group; };
+  return {T, M, renderer, scene, place};
+}
+
+// ── mechanical: our CAD from above; motor A / B turn and the beam + mallet follow ──
+function buildCoreXY() {
+  const canvas = document.getElementById('xy3d'), stage = canvas.parentElement;
+  const {T, M, renderer, scene, place} = cadKit(canvas);
+  const readout = document.getElementById('readout'), moves = [...document.querySelectorAll('#moves li')];
+  const labA = document.getElementById('lab-a'), labB = document.getElementById('lab-b');
+  // fixed frame, and the two moving groups
+  if (M.table) scene.add(place(M.table, new T.Group()));
+  ['side_rail_py', 'side_rail_ny', 'rear_tower_py', 'rear_tower_ny', 'rear_portal', 'front_tower_py', 'front_tower_ny']
+    .forEach(k => M.units[k] && scene.add(place(M.units[k], new T.Group())));
+  const beam = new T.Group(), car = new T.Group();
+  ['x_beam', 'beam_joint_py', 'beam_joint_ny'].forEach(k => M.units[k] && place(M.units[k], beam));
+  if (M.units.y_carriage) place(M.units.y_carriage, car);
+  scene.add(beam, car);
+  // belts drawn as flat strips so they can stretch as things move (mm, from the CAD pulley positions)
+  const REAR = -1104, MOTOR = -42, SIDE = 560, BEAM0 = -601, ANCHOR = -45, Z = 620, PULLEY_R = 11.5;
+  const strip = color => { const m = new T.Mesh(new T.PlaneGeometry(1, 16), new T.MeshBasicMaterial({color, transparent: true, opacity: 0, depthTest: false}));
+    m.renderOrder = 10; scene.add(m); return m; };
+  const beltA = Array.from({length: 6}, () => strip(0x2f4bff)), beltB = Array.from({length: 6}, () => strip(0xff5a1f));
+  const lay = (segs, pts, off) => segs.forEach((m, i) => { const [x1, y1] = pts[i], [x2, y2] = pts[i + 1];
+    m.position.set((x1 + x2) / 2 + off, (y1 + y2) / 2 + off, Z); m.rotation.z = Math.atan2(y2 - y1, x2 - x1); m.scale.x = Math.hypot(x2 - x1, y2 - y1) + 16; });
+  const dial = (y, color) => { const g = new T.Group();
+    g.add(new T.Mesh(new T.RingGeometry(46, 58, 48), new T.MeshBasicMaterial({color, depthTest: false})));
+    const tick = new T.Mesh(new T.PlaneGeometry(10, 46), new T.MeshBasicMaterial({color, depthTest: false})); tick.position.y = 23; g.add(tick);
+    g.children.forEach(c => c.renderOrder = 11); g.position.set(MOTOR, y, Z + 20); scene.add(g); return g; };
+  const dialA = dial(608, 0x2f4bff), dialB = dial(-608, 0xff5a1f);
+  // camera: start in 3D, glide to a top view, then run the moves
+  const target = new T.Vector3(-560, 0, 200);
+  const view3d = new T.Vector3(target.x + 1500, target.y - 1700, 1700), viewTop = new T.Vector3(target.x, target.y - 1, 3300);
+  const camera = new T.PerspectiveCamera(30, 1, 10, 40000);
+  const resize = () => { renderer.setSize(stage.clientWidth, stage.clientHeight, false); camera.aspect = stage.clientWidth / stage.clientHeight; camera.updateProjectionMatrix(); };
+  new ResizeObserver(resize).observe(stage); resize();
+  // (A, B) in mm of belt pulled in by each motor; which list row to light up
+  const D = 200, KEYS = [[D, 0, 0], [0, 0, 0], [0, D, 1], [0, 0, 1], [D, D, 2], [-D, -D, 2], [0, 0, 2], [D, -D, 3], [-D, D, 3], [0, 0, 3]];
+  const MOVE = 1.1, HOLD = 0.45, GLIDE_AT = 1.0, GLIDE = 1.8, RUN_AT = GLIDE_AT + GLIDE + 0.3;
+  const ease = t => t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const up3d = new T.Vector3(0, 0, 1), upTop = new T.Vector3(0, 1, 0), v = new T.Vector3();
+  const t0 = performance.now();
+  (function frame(now) {
+    const t = (now - t0) / 1000, g = ease((t - GLIDE_AT) / GLIDE);
+    camera.position.lerpVectors(view3d, viewTop, g); camera.up.lerpVectors(up3d, upTop, g).normalize(); camera.lookAt(target);
+    // where are we in the move list?
+    let A = 0, B = 0, row = -1;
+    if (t > RUN_AT) { const per = MOVE + HOLD, n = KEYS.length, k = (t - RUN_AT) / per, i = Math.floor(k) % n, f = ease(Math.min(1, (k % 1) * per / MOVE));
+      const [a0, b0] = KEYS[(i + n - 1) % n], [a1, b1, r] = KEYS[i]; A = a0 + (a1 - a0) * f; B = b0 + (b1 - b0) * f; row = r; }
+    const dx = (A + B) / 2, dy = (A - B) / 2, bx = BEAM0 + dx;
+    beam.position.x = dx; car.position.set(dx, dy, 0);
+    dialA.rotation.z = A / PULLEY_R; dialB.rotation.z = -B / PULLEY_R;
+    const cx = bx + ANCHOR, op = Math.max(0, (g - .5) * 2) * .9;
+    // belt A: motor A (+y) -> rear +y -> rear -y -> beam end -y -> carriage -> beam end +y -> motor A
+    lay(beltA, [[MOTOR, SIDE], [REAR, SIDE], [REAR, -SIDE], [bx, -SIDE], [cx, dy], [bx, SIDE], [MOTOR, SIDE]], 9);
+    lay(beltB, [[MOTOR, -SIDE], [REAR, -SIDE], [REAR, SIDE], [bx, SIDE], [cx, dy], [bx, -SIDE], [MOTOR, -SIDE]], -9);
+    [...beltA, ...beltB].forEach(m => m.material.opacity = op);
+    dialA.visible = dialB.visible = g > .6;
+    moves.forEach((li, k) => li.classList.toggle('on', k === row));
+    readout.innerHTML = t > RUN_AT ? `<b class="a">A ${A >= 0 ? '+' : '−'}${Math.abs(A).toFixed(0)} mm</b> &nbsp; <b class="b">B ${B >= 0 ? '+' : '−'}${Math.abs(B).toFixed(0)} mm</b> &nbsp; → mallet x ${dx >= 0 ? '+' : '−'}${Math.abs(dx).toFixed(0)}, y ${dy >= 0 ? '+' : '−'}${Math.abs(dy).toFixed(0)}`
+                                  : (g > 0 ? 'top view' : 'our CAD');
+    [[labA, 608], [labB, -608]].forEach(([el, y]) => { v.set(MOTOR + 120, y, Z).project(camera);
+      el.style.left = (v.x + 1) / 2 * stage.clientWidth + 'px'; el.style.top = (1 - v.y) / 2 * stage.clientHeight + 'px'; el.style.opacity = g > .8 ? 1 : 0; });
+    renderer.render(scene, camera); requestAnimationFrame(frame);
+  })(t0);
+}
+
 function buildGantry() {
   // groups that land together: all towers at once, then the rails, then the beam, carriage, belts
   const WAVES = [
