@@ -248,6 +248,8 @@ img,video{display:block;max-width:100%}
 .mate .av img{width:100%;height:100%;object-fit:cover}
 .mate b{display:block;margin-top:14px;font-size:19px;letter-spacing:-.025em}
 .mate span{display:block;font:12px var(--mono);color:var(--acc);margin-top:3px}
+.mate .ig{position:relative;z-index:1;display:inline-block;margin-top:10px;font:12px var(--mono);color:var(--ink);text-decoration:none;padding:4px 10px;border-radius:999px;background:var(--soft)}
+.mate .ig:hover{background:var(--acc-soft);color:var(--acc)}
 .mate small{display:block;color:var(--muted);font-size:13.5px;margin-top:8px;line-height:1.4}
 
 /* group photos */
@@ -572,7 +574,8 @@ document.querySelectorAll('.scene').forEach(scene => {
 
 // ── team: edit this list (photo = path under assets/, or leave '' for initials) ──
 const TEAM = [
-  {name: 'Name', role: 'Role', note: 'One fun line', photo: ''}, {name: 'Name', role: 'Role', note: 'One fun line', photo: ''},
+  {name: 'Urvi Bhuwania', role: 'Role', note: 'One fun line', photo: '', ig: 'urvi.bhu5_____'},
+  {name: 'Sam Doane', role: 'Role', note: 'Too good at air hockey', photo: 'assets/slides/sam_face.jpg', ig: 'sam__doane'},
   {name: 'Name', role: 'Role', note: 'One fun line', photo: ''}, {name: 'Name', role: 'Role', note: 'One fun line', photo: ''},
   {name: 'Name', role: 'Role', note: 'One fun line', photo: ''}, {name: 'Name', role: 'Role', note: 'One fun line', photo: ''},
   {name: 'Name', role: 'Role', note: 'One fun line', photo: ''}, {name: 'Name', role: 'Role', note: 'One fun line', photo: ''}];
@@ -585,6 +588,8 @@ const TEAM = [
     else inner.textContent = m.name.split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
     av.appendChild(inner); card.appendChild(av);
     for (const [tag, text] of [['b', m.name], ['span', m.role], ['small', m.note]]) { const el = document.createElement(tag); el.textContent = text; card.appendChild(el); }
+    if (m.ig) { const a = document.createElement('a'); a.className = 'ig'; a.href = 'https://instagram.com/' + encodeURIComponent(m.ig);
+      a.target = '_blank'; a.rel = 'noopener'; a.textContent = '@' + m.ig; card.appendChild(a); }
     box.appendChild(card);
   });
   // the gradient ring slowly turns
