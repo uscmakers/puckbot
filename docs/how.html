@@ -132,6 +132,35 @@ td.num{font-family:var(--mono);font-size:13px}tr:last-child td{border-bottom:0}
 .toc li.g{font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:12px 0 2px 28px}
 @media (max-width:1000px){.toc li.g{display:none}.vision{grid-template-columns:1fr}.vision .gif{max-width:300px}.strip{grid-template-columns:repeat(8,1fr)}.strip span{font-size:9.5px;padding:1px 5px}}
 @media (max-width:760px){.nodes{flex-direction:column;gap:0}.nodes em{flex:0 0 18px;width:2px;height:18px;align-self:center;background:var(--acc)}.nodes em:after{display:none}.handoff{justify-content:center;padding:6px 0 0}.strip{grid-template-columns:repeat(4,1fr)}}
+/* ── policy io diagram + rewards ── */
+.io{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 18px 16px}
+.io-head{display:grid;grid-template-columns:31% 38% 31%;font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--acc);text-align:center;margin-bottom:4px}
+.net{width:100%;height:auto;display:block}
+.net .w{stroke:#dfe3ff;stroke-width:.8}
+.net .mbox{fill:#f5f6ff;stroke:#cfd6ff;stroke-width:1.5}
+.net .mlabel{font:600 13px var(--sans);fill:var(--acc)}
+.net .neuron{fill:#fff;stroke:var(--acc);stroke-width:2;animation:fire 2.4s infinite}
+.net .neuron.l0{animation-delay:.9s}.net .neuron.l1{animation-delay:1.25s}.net .neuron.l2{animation-delay:1.6s}
+@keyframes fire{0%,100%{fill:#fff}8%{fill:var(--acc)}22%{fill:#fff}}
+.net .pill-in rect,.net .pill-out rect{fill:#fff;stroke:var(--acc);stroke-width:1.6}
+.net .pill-out rect{fill:var(--acc);animation:out 2.4s infinite}
+.net .pill-out text{fill:#fff}
+@keyframes out{0%,70%,100%{fill:var(--acc)}78%{fill:#5b72ff}}
+.net .pt{font:650 15px var(--sans);fill:var(--ink)}
+.net .ps{font:12px var(--mono);fill:var(--muted)}
+.net .pill-out .ps{fill:#dfe4ff}
+.net .pulse{fill:var(--acc)}
+.io-note{font-size:13.5px;color:var(--muted);margin:10px 4px 0}
+.rewards{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:8px 8px}
+.rw-head{font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:10px 14px 6px}
+.rw{display:flex;align-items:baseline;gap:16px;padding:11px 14px;border-radius:12px;font-size:15px}
+.rw b{flex:0 0 92px;font:700 18px var(--mono)}
+.rw em{font-style:normal;color:var(--muted);font-size:13px}
+.rw.good b{color:#14a05a}.rw.good{background:#effaf4}
+.rw.bad b{color:#e0392b}.rw.bad{background:#fdf0ef}
+.rw.hint b{color:var(--acc)}
+.rw.zero b{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.net .neuron,.net .pill-out rect{animation:none}.net .pulse{display:none}}
 /* ── electrical / mechanical ── */
 .soon{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-bottom:120px}
 .soon .card .k{font:12px var(--mono);color:var(--acc)}
@@ -314,8 +343,155 @@ td.num{font-family:var(--mono);font-size:13px}tr:last-child td{border-bottom:0}
 
       <section class="stage" id="s-train">
         <div class="stage-head"><span class="n">07</span><h2>RL training</h2></div>
-        <p>PPO on 4,096 simulated tables at once. The policy gets a reward for goals and a penalty for conceding; ~6 minutes
-          per 200 iterations on one GPU. The result is the policy file the live loop runs.</p>
+        <p>PPO on 4,096 simulated tables at once, against the scripted opponents. Every 20 ms the policy reads the table and
+          picks a mallet move; rewards tell it which moves were good. The result is the policy file the live loop runs.</p>
+        <div class="io">
+          <div class="io-head"><span>inputs</span><span>model</span><span>output</span></div>
+          <svg class="net" viewBox="0 0 980 400" role="img" aria-label="Inputs flow into the policy network, which outputs the mallet move">
+<defs><filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+<line class="w" x1="300" y1="70" x2="470" y2="95"/>
+<line class="w" x1="300" y1="70" x2="470" y2="140"/>
+<line class="w" x1="300" y1="70" x2="470" y2="185"/>
+<line class="w" x1="300" y1="70" x2="470" y2="230"/>
+<line class="w" x1="300" y1="70" x2="470" y2="275"/>
+<line class="w" x1="300" y1="70" x2="470" y2="320"/>
+<line class="w" x1="300" y1="155" x2="470" y2="95"/>
+<line class="w" x1="300" y1="155" x2="470" y2="140"/>
+<line class="w" x1="300" y1="155" x2="470" y2="185"/>
+<line class="w" x1="300" y1="155" x2="470" y2="230"/>
+<line class="w" x1="300" y1="155" x2="470" y2="275"/>
+<line class="w" x1="300" y1="155" x2="470" y2="320"/>
+<line class="w" x1="300" y1="240" x2="470" y2="95"/>
+<line class="w" x1="300" y1="240" x2="470" y2="140"/>
+<line class="w" x1="300" y1="240" x2="470" y2="185"/>
+<line class="w" x1="300" y1="240" x2="470" y2="230"/>
+<line class="w" x1="300" y1="240" x2="470" y2="275"/>
+<line class="w" x1="300" y1="240" x2="470" y2="320"/>
+<line class="w" x1="300" y1="325" x2="470" y2="95"/>
+<line class="w" x1="300" y1="325" x2="470" y2="140"/>
+<line class="w" x1="300" y1="325" x2="470" y2="185"/>
+<line class="w" x1="300" y1="325" x2="470" y2="230"/>
+<line class="w" x1="300" y1="325" x2="470" y2="275"/>
+<line class="w" x1="300" y1="325" x2="470" y2="320"/>
+<line class="w" x1="470" y1="95" x2="550" y2="95"/>
+<line class="w" x1="470" y1="95" x2="550" y2="140"/>
+<line class="w" x1="470" y1="95" x2="550" y2="185"/>
+<line class="w" x1="470" y1="95" x2="550" y2="230"/>
+<line class="w" x1="470" y1="95" x2="550" y2="275"/>
+<line class="w" x1="470" y1="95" x2="550" y2="320"/>
+<line class="w" x1="470" y1="140" x2="550" y2="95"/>
+<line class="w" x1="470" y1="140" x2="550" y2="140"/>
+<line class="w" x1="470" y1="140" x2="550" y2="185"/>
+<line class="w" x1="470" y1="140" x2="550" y2="230"/>
+<line class="w" x1="470" y1="140" x2="550" y2="275"/>
+<line class="w" x1="470" y1="140" x2="550" y2="320"/>
+<line class="w" x1="470" y1="185" x2="550" y2="95"/>
+<line class="w" x1="470" y1="185" x2="550" y2="140"/>
+<line class="w" x1="470" y1="185" x2="550" y2="185"/>
+<line class="w" x1="470" y1="185" x2="550" y2="230"/>
+<line class="w" x1="470" y1="185" x2="550" y2="275"/>
+<line class="w" x1="470" y1="185" x2="550" y2="320"/>
+<line class="w" x1="470" y1="230" x2="550" y2="95"/>
+<line class="w" x1="470" y1="230" x2="550" y2="140"/>
+<line class="w" x1="470" y1="230" x2="550" y2="185"/>
+<line class="w" x1="470" y1="230" x2="550" y2="230"/>
+<line class="w" x1="470" y1="230" x2="550" y2="275"/>
+<line class="w" x1="470" y1="230" x2="550" y2="320"/>
+<line class="w" x1="470" y1="275" x2="550" y2="95"/>
+<line class="w" x1="470" y1="275" x2="550" y2="140"/>
+<line class="w" x1="470" y1="275" x2="550" y2="185"/>
+<line class="w" x1="470" y1="275" x2="550" y2="230"/>
+<line class="w" x1="470" y1="275" x2="550" y2="275"/>
+<line class="w" x1="470" y1="275" x2="550" y2="320"/>
+<line class="w" x1="470" y1="320" x2="550" y2="95"/>
+<line class="w" x1="470" y1="320" x2="550" y2="140"/>
+<line class="w" x1="470" y1="320" x2="550" y2="185"/>
+<line class="w" x1="470" y1="320" x2="550" y2="230"/>
+<line class="w" x1="470" y1="320" x2="550" y2="275"/>
+<line class="w" x1="470" y1="320" x2="550" y2="320"/>
+<line class="w" x1="550" y1="95" x2="630" y2="95"/>
+<line class="w" x1="550" y1="95" x2="630" y2="140"/>
+<line class="w" x1="550" y1="95" x2="630" y2="185"/>
+<line class="w" x1="550" y1="95" x2="630" y2="230"/>
+<line class="w" x1="550" y1="95" x2="630" y2="275"/>
+<line class="w" x1="550" y1="95" x2="630" y2="320"/>
+<line class="w" x1="550" y1="140" x2="630" y2="95"/>
+<line class="w" x1="550" y1="140" x2="630" y2="140"/>
+<line class="w" x1="550" y1="140" x2="630" y2="185"/>
+<line class="w" x1="550" y1="140" x2="630" y2="230"/>
+<line class="w" x1="550" y1="140" x2="630" y2="275"/>
+<line class="w" x1="550" y1="140" x2="630" y2="320"/>
+<line class="w" x1="550" y1="185" x2="630" y2="95"/>
+<line class="w" x1="550" y1="185" x2="630" y2="140"/>
+<line class="w" x1="550" y1="185" x2="630" y2="185"/>
+<line class="w" x1="550" y1="185" x2="630" y2="230"/>
+<line class="w" x1="550" y1="185" x2="630" y2="275"/>
+<line class="w" x1="550" y1="185" x2="630" y2="320"/>
+<line class="w" x1="550" y1="230" x2="630" y2="95"/>
+<line class="w" x1="550" y1="230" x2="630" y2="140"/>
+<line class="w" x1="550" y1="230" x2="630" y2="185"/>
+<line class="w" x1="550" y1="230" x2="630" y2="230"/>
+<line class="w" x1="550" y1="230" x2="630" y2="275"/>
+<line class="w" x1="550" y1="230" x2="630" y2="320"/>
+<line class="w" x1="550" y1="275" x2="630" y2="95"/>
+<line class="w" x1="550" y1="275" x2="630" y2="140"/>
+<line class="w" x1="550" y1="275" x2="630" y2="185"/>
+<line class="w" x1="550" y1="275" x2="630" y2="230"/>
+<line class="w" x1="550" y1="275" x2="630" y2="275"/>
+<line class="w" x1="550" y1="275" x2="630" y2="320"/>
+<line class="w" x1="550" y1="320" x2="630" y2="95"/>
+<line class="w" x1="550" y1="320" x2="630" y2="140"/>
+<line class="w" x1="550" y1="320" x2="630" y2="185"/>
+<line class="w" x1="550" y1="320" x2="630" y2="230"/>
+<line class="w" x1="550" y1="320" x2="630" y2="275"/>
+<line class="w" x1="550" y1="320" x2="630" y2="320"/>
+<line class="w" x1="630" y1="95" x2="760" y2="200"/>
+<line class="w" x1="630" y1="140" x2="760" y2="200"/>
+<line class="w" x1="630" y1="185" x2="760" y2="200"/>
+<line class="w" x1="630" y1="230" x2="760" y2="200"/>
+<line class="w" x1="630" y1="275" x2="760" y2="200"/>
+<line class="w" x1="630" y1="320" x2="760" y2="200"/>
+<rect class="mbox" x="438" y="58" width="224" height="300" rx="22"/>
+<text class="mlabel" x="550" y="384" text-anchor="middle">Policy · 3 × 128 neurons</text>
+<circle class="neuron l0" cx="470" cy="95" r="9"/>
+<circle class="neuron l0" cx="470" cy="140" r="9"/>
+<circle class="neuron l0" cx="470" cy="185" r="9"/>
+<circle class="neuron l0" cx="470" cy="230" r="9"/>
+<circle class="neuron l0" cx="470" cy="275" r="9"/>
+<circle class="neuron l0" cx="470" cy="320" r="9"/>
+<circle class="neuron l1" cx="550" cy="95" r="9"/>
+<circle class="neuron l1" cx="550" cy="140" r="9"/>
+<circle class="neuron l1" cx="550" cy="185" r="9"/>
+<circle class="neuron l1" cx="550" cy="230" r="9"/>
+<circle class="neuron l1" cx="550" cy="275" r="9"/>
+<circle class="neuron l1" cx="550" cy="320" r="9"/>
+<circle class="neuron l2" cx="630" cy="95" r="9"/>
+<circle class="neuron l2" cx="630" cy="140" r="9"/>
+<circle class="neuron l2" cx="630" cy="185" r="9"/>
+<circle class="neuron l2" cx="630" cy="230" r="9"/>
+<circle class="neuron l2" cx="630" cy="275" r="9"/>
+<circle class="neuron l2" cx="630" cy="320" r="9"/>
+<g class="pill-in"><rect x="20" y="40" width="280" height="60" rx="14"/><text class="pt" x="40" y="66">Puck</text><text class="ps" x="40" y="86">x, y · last 5 camera frames</text></g>
+<g class="pill-in"><rect x="20" y="125" width="280" height="60" rx="14"/><text class="pt" x="40" y="151">Opponent mallet</text><text class="ps" x="40" y="171">x, y · last 5 camera frames</text></g>
+<g class="pill-in"><rect x="20" y="210" width="280" height="60" rx="14"/><text class="pt" x="40" y="236">Our mallet</text><text class="ps" x="40" y="256">x, y, vx, vy · motor encoders</text></g>
+<g class="pill-in"><rect x="20" y="295" width="280" height="60" rx="14"/><text class="pt" x="40" y="321">Last move</text><text class="ps" x="40" y="341">dx, dy · what it did last tick</text></g>
+<g class="pill-out"><rect x="760" y="152" width="200" height="96" rx="16"/><text class="pt" x="780" y="186">Mallet move</text><text class="ps" x="780" y="208">dx, dy in [−1, 1]</text><text class="ps" x="780" y="228">= up to 6 cm per 20 ms</text></g>
+<circle class="pulse" r="5"><animateMotion dur="2.4s" begin="0.00s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.8;1" calcMode="linear" path="M300,70 C380,70 400,140 470,140 L550,185 L630,230 L760,200"/></circle>
+<circle class="pulse" r="5"><animateMotion dur="2.4s" begin="0.15s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.8;1" calcMode="linear" path="M300,155 C380,155 400,185 470,185 L550,230 L630,275 L760,200"/></circle>
+<circle class="pulse" r="5"><animateMotion dur="2.4s" begin="0.30s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.8;1" calcMode="linear" path="M300,240 C380,240 400,230 470,230 L550,275 L630,320 L760,200"/></circle>
+<circle class="pulse" r="5"><animateMotion dur="2.4s" begin="0.45s" repeatCount="indefinite" keyPoints="0;1;1" keyTimes="0;0.8;1" calcMode="linear" path="M300,325 C380,325 400,275 470,275 L550,320 L630,95 L760,200"/></circle>
+</svg>
+          <p class="io-note">26 numbers in, 2 numbers out, 50 times a second. Velocity is not given directly: the model reads it from the
+            last 5 frames (0, 1, 2, 5 and 11 frames back at 120 fps). On the real robot the puck and opponent come from the
+            camera, our mallet from the motors.</p>
+        </div>
+        <div class="rewards">
+          <div class="rw-head">Rewards</div>
+          <div class="rw good"><b>+1</b><span>We score a goal</span></div>
+          <div class="rw bad"><b>−1</b><span>We concede a goal</span></div>
+          <div class="rw hint"><b>+0.5 / m</b><span>Mallet gets closer to the puck <em>(shaping: it got gamed, being replaced by a shot reward)</em></span></div>
+          <div class="rw zero"><b>0</b><span>5 s pass with no goal: the game restarts</span></div>
+        </div>
         <div class="grid g4">
           <figure><div class="m"><img src="assets/training/iter_000.gif" alt="Iteration 0" loading="lazy"></div><figcaption><b>Iter 0.</b> Random.</figcaption></figure>
           <figure><div class="m"><img src="assets/training/iter_050.gif" alt="Iteration 50" loading="lazy"></div><figcaption><b>Iter 50.</b></figcaption></figure>
