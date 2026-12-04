@@ -95,6 +95,43 @@ td.num{font-family:var(--mono);font-size:13px}tr:last-child td{border-bottom:0}
 .flowline span.hl{background:var(--acc-soft);border-color:#cfd6ff;color:var(--acc)}
 .flowline em{font-style:normal;color:var(--muted)}
 
+/* ── two-pipeline diagram ── */
+.lane{margin-top:22px;border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:16px 18px 18px}
+.lane.live{background:linear-gradient(180deg,#fff,#f7f8ff);border-color:#dfe3ff}
+.lane-head{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+.lane-head b{font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--acc)}
+.lane.train .lane-head b{color:var(--hot)}
+.lane-head span{font:12px var(--mono);color:var(--muted)}
+.nodes{display:flex;align-items:stretch;gap:0}
+.node{flex:1;min-width:0;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;text-align:center}
+.node.hl{border-color:#cfd6ff;background:var(--acc-soft)}
+.lane.train .node.hl{border-color:#ffd8c4;background:#fff4ee}
+.node i{display:block;font-style:normal;font-size:20px;line-height:1.2}
+.node b{display:block;font-size:14.5px;letter-spacing:-.01em;margin-top:4px}
+.node span{display:block;font:11.5px/1.35 var(--mono);color:var(--muted);margin-top:2px}
+.nodes em{flex:0 0 26px;align-self:center;height:2px;background:repeating-linear-gradient(90deg,var(--acc) 0 6px,transparent 6px 10px);position:relative;background-size:20px 2px;animation:dash 1s linear infinite}
+.lane.train .nodes em{background-image:repeating-linear-gradient(90deg,var(--hot) 0 6px,transparent 6px 10px)}
+.nodes em:after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left-color:var(--acc);border-right:0}
+.lane.train .nodes em:after{border-left-color:var(--hot)}
+@keyframes dash{to{background-position:20px 0}}
+.handoff{display:flex;justify-content:flex-end;padding:6px 14% 0 0}
+.handoff span{font:12px var(--mono);color:var(--muted);border-left:2px dashed #ffc2a6;padding:6px 0 6px 10px}
+.aside{font-size:14px;color:var(--muted);margin-top:14px}
+.group-label{font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:64px 0 -32px;display:flex;align-items:center;gap:12px}
+.group-label:after{content:"";flex:1;height:1px;background:var(--line)}
+/* ── vision: gif + strip ── */
+.vision{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;margin-top:22px;align-items:start}
+.vision .gif .m{aspect-ratio:300/476;background:#0d0f0e}
+.vision .gif .m img{object-fit:cover}
+.strip-wrap{display:flex;flex-direction:column;gap:14px}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.strip div{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--soft);aspect-ratio:403/640;transition:transform .2s}
+.strip div:hover{transform:translateY(-2px) scale(1.02)}
+.strip img{width:100%;height:100%;object-fit:cover}
+.strip span{position:absolute;left:6px;bottom:6px;font:600 11px var(--sans);color:#fff;background:rgba(13,15,14,.78);padding:2px 8px;border-radius:999px}
+.toc li.g{font:500 10.5px var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--muted);padding:12px 0 2px 28px}
+@media (max-width:1000px){.toc li.g{display:none}.vision{grid-template-columns:1fr}.vision .gif{max-width:300px}.strip{grid-template-columns:repeat(8,1fr)}.strip span{font-size:9.5px;padding:1px 5px}}
+@media (max-width:760px){.nodes{flex-direction:column;gap:0}.nodes em{flex:0 0 18px;width:2px;height:18px;align-self:center;background:var(--acc)}.nodes em:after{display:none}.handoff{justify-content:center;padding:6px 0 0}.strip{grid-template-columns:repeat(4,1fr)}}
 /* ── electrical / mechanical ── */
 .soon{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding-bottom:120px}
 .soon .card .k{font:12px var(--mono);color:var(--acc)}
@@ -121,7 +158,7 @@ td.num{font-family:var(--mono);font-size:13px}tr:last-child td{border-bottom:0}
 
 <div class="head"><div class="wrap">
   <div class="eyebrow">How it works</div>
-  <h1>From pixels to a decision, every 20 ms.</h1>
+  <h1>See the puck, pick a move, drive the motors.</h1>
   <p class="lede">Three parts make the robot: the electronics that drive the motors, the gantry that moves the mallet, and the
     software that decides where it goes.</p>
   <div class="switch" role="tablist">
@@ -138,98 +175,111 @@ td.num{font-family:var(--mono);font-size:13px}tr:last-child td{border-bottom:0}
   <div class="layout">
     <div class="content">
 
-      <section class="stage" id="s-overview">
-        <div class="stage-head"><span class="n">00</span><h2>The pipeline</h2></div>
-        <p>A camera frame becomes puck and mallet positions, then a prediction, then a target for the mallet. The policy that picks
-          the target is trained in a simulator whose physics we fitted to video of our own table.</p>
-        <div class="flowline">
-          <span>camera</span><em>→</em><span>calibrate</span><em>→</em><span>detect</span><em>→</em><span>track</span><em>→</em>
-          <span class="hl">policy</span><em>→</em><span>ESP32</span><em>→</em><span>gantry</span>
+      <section class="stage" id="s-pipeline">
+        <div class="stage-head"><span class="n">00</span><h2>Two pipelines</h2></div>
+        <p>The robot runs one loop live, on the laptop, every frame. The policy inside that loop is made offline, in a simulator
+          that copies how our puck really moves.</p>
+
+        <div class="lane live">
+          <div class="lane-head"><b>Live</b><span>every frame · ~10 ms</span></div>
+          <div class="nodes">
+            <div class="node"><i>📷</i><b>Camera</b><span>USB · 60–120 fps</span></div><em></em>
+            <div class="node hl"><i>👁</i><b>Vision</b><span>laptop · puck + mallets</span></div><em></em>
+            <div class="node hl"><i>🧠</i><b>Policy</b><span>laptop · where to go</span></div><em></em>
+            <div class="node"><i>⚡</i><b>ESP32</b><span>target x, y · 50 Hz</span></div><em></em>
+            <div class="node"><i>⚙️</i><b>Motors</b><span>CoreXY → mallet</span></div>
+          </div>
         </div>
-        <div class="flowline" style="margin-top:10px">
-          <span>video</span><em>→</em><span>world model</span><em>→</em><span>MuJoCo sim</span><em>→</em><span>agents</span><em>→</em><span class="hl">PPO training</span><em>→</em><span>ONNX</span>
+        <div class="handoff"><span>policy file (ONNX) ↑</span></div>
+        <div class="lane train">
+          <div class="lane-head"><b>Training</b><span>offline · GPU</span></div>
+          <div class="nodes">
+            <div class="node"><i>🎞</i><b>Table video</b><span>real shots</span></div><em></em>
+            <div class="node"><i>📐</i><b>World model</b><span>friction, bounce</span></div><em></em>
+            <div class="node"><i>🧊</i><b>Simulator</b><span>MuJoCo · 4,096 tables</span></div><em></em>
+            <div class="node"><i>🤖</i><b>Opponents</b><span>scripted agents</span></div><em></em>
+            <div class="node hl"><i>📈</i><b>RL training</b><span>PPO → policy</span></div>
+          </div>
+        </div>
+        <p class="aside">Setup, once per session: the vision step finds the table corners so pixels map to table positions.</p>
+      </section>
+
+      <div class="group-label">Live loop</div>
+
+      <section class="stage" id="s-vision">
+        <div class="stage-head"><span class="n">01</span><h2>Vision</h2></div>
+        <p>One frame in, puck and mallet positions on the table out. Find the blue surface and its corners, find every white shape,
+          keep the ones on the table, sort them into puck / mallet / reject, then map to top-down table coordinates.</p>
+        <div class="chips"><span class="chip">src/puckbot/vision/</span><span class="chip in">in · frame</span><span class="chip in">out · puck, mallets (x, y)</span></div>
+        <div class="vision">
+          <figure class="gif"><div class="m"><img src="assets/vision/steps.webp" alt="Animation stepping through the vision steps on one photo" loading="lazy"></div></figure>
+          <div class="strip-wrap">
+            <div class="strip">
+              <div><img src="assets/vision/0_original.jpg" alt="" loading="lazy"><span>01 Photo</span></div>
+              <div><img src="assets/vision/1a_surface_mask.jpg" alt="" loading="lazy"><span>02 Surface</span></div>
+              <div><img src="assets/vision/1b_corners.jpg" alt="" loading="lazy"><span>03 Corners</span></div>
+              <div><img src="assets/vision/2a_white_any.jpg" alt="" loading="lazy"><span>04 White</span></div>
+              <div><img src="assets/vision/2b_white_table.jpg" alt="" loading="lazy"><span>05 On table</span></div>
+              <div><img src="assets/vision/2c_classify.jpg" alt="" loading="lazy"><span>06 Sort</span></div>
+              <div><img src="assets/vision/3_result_px.jpg" alt="" loading="lazy"><span>07 Result</span></div>
+              <div><img src="assets/vision/4_top_down.jpg" alt="" loading="lazy"><span>08 Top-down</span></div>
+            </div>
+            <div class="card"><h4>Result</h4><p>Puck at (23.5, 49.3) in, 3.6 in across. Lines, logo and rails are white too: size,
+              roundness and fill reject them, each with a reason.</p></div>
+          </div>
         </div>
       </section>
 
-      <section class="stage" id="s-capture">
-        <div class="stage-head"><span class="n">01</span><h2>Capture</h2></div>
-        <p>An overhead USB camera at 60–120 fps, read on the Mac with OpenCV. Every frame source (photo, video file, live camera)
-          sits behind one interface, so the detector never knows where frames come from.</p>
-        <div class="chips"><span class="chip in">in · camera frame</span><span class="chip">out · image</span><span class="chip todo">live camera: next</span></div>
-        <div class="grid g2">
-          <figure><div class="m"><img src="assets/vision/0_original.jpg" alt="Overhead photo of the blue table" loading="lazy"></div>
-            <figcaption><b>Still photo</b> of the blue table, used to build the detector.</figcaption></figure>
-          <figure><div class="m"><img src="assets/fit/raw.jpg" alt="Wide-angle video frame of the new table" loading="lazy"></div>
-            <figcaption><b>Video frame</b> of the new wooden-rail table: 1280×720, ~30 fps, wide-angle.</figcaption></figure>
-        </div>
+      <section class="stage" id="s-policy">
+        <div class="stage-head"><span class="n">02</span><h2>Policy</h2></div>
+        <p>A small neural network on the laptop (ONNX, onnxruntime). It sees the last few puck positions, its own paddle and its
+          last move, and says where the mallet should go next. Same inputs and 50 Hz rate as in training.</p>
+        <div class="chips"><span class="chip in">in · puck history, paddle</span><span class="chip in">out · target (x, y)</span><span class="chip todo">on the table: next</span></div>
       </section>
 
-      <section class="stage" id="s-calibrate">
-        <div class="stage-head"><span class="n">02</span><h2>Table calibration</h2></div>
-        <p>Find the playing surface, fit a straight line to each edge, and intersect them. The four corners give a homography: a
-          map from pixels to table coordinates. On the wide-angle camera a lens model first straightens the rails.</p>
-        <div class="chips"><span class="chip">table_calibration.py</span><span class="chip in">rms 0.4–2.4 px off the rail lines</span></div>
-        <div class="grid g4">
-          <figure><div class="m"><img src="assets/vision/1a_surface_mask.jpg" alt="Surface mask" loading="lazy"></div><figcaption><b>Surface mask.</b></figcaption></figure>
-          <figure><div class="m"><img src="assets/vision/1b_corners.jpg" alt="Corners from edge lines" loading="lazy"></div><figcaption><b>Edges → corners.</b></figcaption></figure>
-          <figure><div class="m"><img src="assets/fit/undistorted.jpg" alt="Undistorted frame" loading="lazy"></div><figcaption><b>Lens undistort.</b></figcaption></figure>
-          <figure><div class="m"><img src="assets/fit/top_down.jpg" alt="Top-down view" loading="lazy"></div><figcaption><b>Top-down.</b> Circle comes out round.</figcaption></figure>
-        </div>
+      <section class="stage" id="s-esp">
+        <div class="stage-head"><span class="n">03</span><h2>ESP32 &amp; motors</h2></div>
+        <p>The laptop sends targets over USB serial. The ESP32 does everything that needs exact timing: a speed- and
+          acceleration-limited move, the CoreXY math (A = x + y, B = x − y), soft limits, e-stop, and the step pulses to the two
+          NEMA 23 drivers.</p>
+        <div class="chips"><span class="chip">pyserial · 50–100 Hz</span><span class="chip">step / dir</span><span class="chip todo">firmware: in progress</span></div>
       </section>
 
-      <section class="stage" id="s-detect">
-        <div class="stage-head"><span class="n">03</span><h2>Puck &amp; mallet detection</h2></div>
-        <p>Find every white shape once, keep the ones on the table, and sort each into puck, mallet, or rejected, with the reason
-          for every rejection. Lines, logo and rails are white too, so size, roundness and fill decide.</p>
-        <div class="chips"><span class="chip">puck_mallet_detector.py</span><span class="chip in">out · positions in inches</span></div>
-        <div class="grid g4">
-          <figure><div class="m"><img src="assets/vision/2a_white_any.jpg" alt="White pixels anywhere" loading="lazy"></div><figcaption><b>White, anywhere.</b></figcaption></figure>
-          <figure><div class="m"><img src="assets/vision/2b_white_table.jpg" alt="White pixels on the table" loading="lazy"></div><figcaption><b>On the table.</b></figcaption></figure>
-          <figure><div class="m"><img src="assets/vision/2c_classify.jpg" alt="Shapes sorted" loading="lazy"></div><figcaption><b>Sorted.</b></figcaption></figure>
-          <figure><div class="m"><img src="assets/vision/4_top_down.jpg" alt="Positions on the top-down table" loading="lazy"></div><figcaption><b>Mapped.</b> Puck at (23.5, 49.3) in.</figcaption></figure>
-        </div>
-      </section>
-
-      <section class="stage" id="s-track">
-        <div class="stage-head"><span class="n">04</span><h2>Tracking</h2></div>
-        <p>On video, the puck is whatever moved against a median background, is round, and lies where a constant-velocity guess
-          says it should be. Clips with the puck upside down (no logo) are dropped.</p>
-        <div class="chips"><span class="chip in">5,064 / 7,726 frames tracked</span><span class="chip">62 clips kept · 61 dropped</span></div>
-        <div class="grid g2">
-          <figure><div class="m"><img src="assets/fit/bounce_strobe.jpg" alt="Stacked frames of a rail bounce" loading="lazy"></div>
-            <figcaption><b>11 frames stacked</b> around one rail hit.</figcaption></figure>
-          <figure class="plot"><div class="m"><img src="assets/fit/orientation.png" alt="Logo-up and plain-side-up puck crops" loading="lazy"></div>
-            <figcaption><b>Right way up?</b> Top: logo up, kept. Bottom: plain side, dropped.</figcaption></figure>
-        </div>
-      </section>
+      <div class="group-label">Training</div>
 
       <section class="stage" id="s-world">
-        <div class="stage-head"><span class="n">05</span><h2>World model</h2></div>
-        <p>The tracks are cut into free glides and rail hits; anything with a hand or mallet nearby is thrown out. Three numbers
-          describe how our puck moves.</p>
+        <div class="stage-head"><span class="n">04</span><h2>World model</h2></div>
+        <p>We filmed the puck on our table and tracked it frame by frame. Clips with the puck upside down, or a hand or mallet
+          near it, were dropped. The rest were cut into free glides and rail hits, and fitted.</p>
+        <div class="kpis">
+          <div class="kpi"><div class="l">frames</div><div class="v">7,726</div><div class="s">255 s at ~30 fps</div></div>
+          <div class="kpi"><div class="l">puck found</div><div class="v">5,064</div><div class="s">66% of frames</div></div>
+          <div class="kpi"><div class="l">clips kept</div><div class="v">62</div><div class="s">61 dropped</div></div>
+          <div class="kpi"><div class="l">used in the fit</div><div class="v">19 + 19</div><div class="s">glides + rail hits</div></div>
+        </div>
         <div class="grid g3">
           <div class="card"><h4>Glide</h4><div class="eq"><i>dv</i>/<i>dt</i> = −(<i>a</i> + <i>b v</i>²)</div><p>Friction plus drag.</p></div>
           <div class="card"><h4>Into the rail</h4><div class="eq"><i>e</i><sub>n</sub> = −<i>v</i>′<sub>n</sub>/<i>v</i><sub>n</sub></div><p>Bounce back.</p></div>
           <div class="card"><h4>Along the rail</h4><div class="eq"><i>e</i><sub>t</sub> = <i>v</i>′<sub>t</sub>/<i>v</i><sub>t</sub></div><p>Speed kept sliding along.</p></div>
         </div>
         <div class="kpis">
-          <div class="kpi"><div class="l">a</div><div class="v">0.44<small>m/s²</small></div><div class="s">19 glides</div></div>
-          <div class="kpi"><div class="l">b</div><div class="v">0.26<small>1/m</small></div><div class="s">0.3–2.6 m/s</div></div>
-          <div class="kpi"><div class="l">e<sub>n</sub></div><div class="v">0.41</div><div class="s">19 hits, rails averaged</div></div>
+          <div class="kpi"><div class="l">a · friction</div><div class="v">0.44<small>m/s²</small></div></div>
+          <div class="kpi"><div class="l">b · drag</div><div class="v">0.26<small>1/m</small></div></div>
+          <div class="kpi"><div class="l">e<sub>n</sub> · bounce</div><div class="v">0.41</div><div class="s">rails averaged</div></div>
           <div class="kpi warn"><div class="l">e<sub>t</sub></div><div class="v">~0.3</div><div class="s">6 hits, not trusted</div></div>
         </div>
-        <div class="grid g2">
-          <figure class="plot"><div class="m"><img src="assets/fit/glide.png" alt="Glide fit" loading="lazy"></div><figcaption><b>Slowdown vs speed</b> with the fit.</figcaption></figure>
-          <figure class="plot"><div class="m"><img src="assets/fit/bounce.png" alt="Bounce per rail" loading="lazy"></div><figcaption><b>Bounce per wooden rail</b>, averaged.</figcaption></figure>
+        <div class="grid g3">
+          <figure><div class="m"><img src="assets/fit/bounce_strobe.jpg" alt="Stacked frames of a rail bounce" loading="lazy"></div><figcaption><b>Tracking.</b> 11 frames around one rail hit.</figcaption></figure>
+          <figure class="plot"><div class="m"><img src="assets/fit/glide.png" alt="Glide fit" loading="lazy"></div><figcaption><b>Slowdown vs speed.</b></figcaption></figure>
+          <figure class="plot"><div class="m"><img src="assets/fit/bounce.png" alt="Bounce per rail" loading="lazy"></div><figcaption><b>Bounce per rail.</b></figcaption></figure>
         </div>
         <figure class="plot" style="margin-top:14px"><div class="m"><img src="assets/fit/tracks.png" alt="Accepted glides on the table" loading="lazy"></div>
-          <figcaption><b>Every accepted glide</b>, coloured by speed; circles are rail hits. Scale assumes an 82.5 mm puck.</figcaption></figure>
+          <figcaption><b>Every glide used</b>, coloured by speed; circles are rail hits. Scale assumes an 82.5 mm puck.</figcaption></figure>
       </section>
 
       <section class="stage" id="s-sim">
-        <div class="stage-head"><span class="n">06</span><h2>Simulator</h2></div>
-        <p>MuJoCo, built from our CAD. The fitted slowdown is a force on the puck every 0.5 ms; the rail contact is tuned until a
-          simulated bounce matches the video. The same model runs on one CPU core or as 4,096 copies on a GPU (MuJoCo Warp).</p>
+        <div class="stage-head"><span class="n">05</span><h2>Simulator</h2></div>
+        <p>MuJoCo, built from our CAD, with the fitted physics. It runs on one CPU core or as 4,096 copies on a GPU.</p>
         <div class="chips"><span class="chip">rl/sim/</span><span class="chip">rl/mjlab/</span><span class="chip in">2 kHz physics · 50 Hz control</span></div>
         <div class="grid g2">
           <div class="card" style="padding:6px 4px"><table>
@@ -252,10 +302,9 @@ td.num{font-family:var(--mono);font-size:13px}tr:last-child td{border-bottom:0}
       </section>
 
       <section class="stage" id="s-agents">
-        <div class="stage-head"><span class="n">07</span><h2>Scripted agents</h2></div>
-        <p>Hand-written skills: a goalie that predicts the crossing point with bounces, a straight shooter and a bank shooter.
-          They are the policy's first opponents and the baseline to beat.</p>
-        <div class="chips"><span class="chip">rl/sim/skills.py</span></div>
+        <div class="stage-head"><span class="n">06</span><h2>Scripted opponents</h2></div>
+        <p>Hand-written skills the policy trains against: a goalie that predicts where the puck crosses, a straight shooter and a
+          bank shooter.</p>
         <div class="grid g3">
           <figure><div class="m"><img src="assets/agents/goalie.gif" alt="Goalie" loading="lazy"></div><figcaption><b>Goalie.</b></figcaption></figure>
           <figure><div class="m"><img src="assets/agents/straight_shot.gif" alt="Straight shot" loading="lazy"></div><figcaption><b>Straight shot.</b></figcaption></figure>
@@ -264,10 +313,9 @@ td.num{font-family:var(--mono);font-size:13px}tr:last-child td{border-bottom:0}
       </section>
 
       <section class="stage" id="s-train">
-        <div class="stage-head"><span class="n">08</span><h2>RL training</h2></div>
-        <p>PPO (RSL-RL defaults) in mjlab. The policy sees puck history from a simulated 120 fps camera with latency, its own
-          paddle and its last action, and nudges the paddle's target. Rewards: goals for and against, plus shaping.</p>
-        <div class="chips"><span class="chip">obs · puck history, paddle, last action</span><span class="chip">action · (dx, dy) nudge</span><span class="chip in">4,096 tables · ~6 min / 200 iters</span></div>
+        <div class="stage-head"><span class="n">07</span><h2>RL training</h2></div>
+        <p>PPO on 4,096 simulated tables at once. The policy gets a reward for goals and a penalty for conceding; ~6 minutes
+          per 200 iterations on one GPU. The result is the policy file the live loop runs.</p>
         <div class="grid g4">
           <figure><div class="m"><img src="assets/training/iter_000.gif" alt="Iteration 0" loading="lazy"></div><figcaption><b>Iter 0.</b> Random.</figcaption></figure>
           <figure><div class="m"><img src="assets/training/iter_050.gif" alt="Iteration 50" loading="lazy"></div><figcaption><b>Iter 50.</b></figcaption></figure>
@@ -278,28 +326,21 @@ td.num{font-family:var(--mono);font-size:13px}tr:last-child td{border-bottom:0}
           forward: the shaping reward was gamed. A run on the fitted physics is queued; a shot reward is next.</p></div>
       </section>
 
-      <section class="stage" id="s-deploy">
-        <div class="stage-head"><span class="n">09</span><h2>Deploy</h2></div>
-        <p>Export the policy to ONNX and run it on the Mac with onnxruntime, with the same observation layout and 50 Hz rate as
-          training. Targets go over USB serial to the ESP32, which does the motion profile, CoreXY math, limits and e-stop.</p>
-        <div class="chips"><span class="chip">ONNX · onnxruntime</span><span class="chip">pyserial · 50–100 Hz</span><span class="chip todo">planned</span></div>
-      </section>
-
     </div>
 
     <aside class="toc" aria-label="Software pipeline">
       <div class="t">Pipeline</div>
       <ol id="toc"><span class="fill" id="fill"></span>
-        <li><a href="#s-overview"><span>Overview</span><small>00</small></a></li>
-        <li><a href="#s-capture"><span>Capture</span><small>01</small></a></li>
-        <li><a href="#s-calibrate"><span>Calibration</span><small>02</small></a></li>
-        <li><a href="#s-detect"><span>Detection</span><small>03</small></a></li>
-        <li><a href="#s-track"><span>Tracking</span><small>04</small></a></li>
-        <li><a href="#s-world"><span>World model</span><small>05</small></a></li>
-        <li><a href="#s-sim"><span>Simulator</span><small>06</small></a></li>
-        <li><a href="#s-agents"><span>Agents</span><small>07</small></a></li>
-        <li><a href="#s-train"><span>RL training</span><small>08</small></a></li>
-        <li><a href="#s-deploy"><span>Deploy</span><small>09</small></a></li>
+        <li><a href="#s-pipeline"><span>Two pipelines</span><small>00</small></a></li>
+        <li class="g">Live</li>
+        <li><a href="#s-vision"><span>Vision</span><small>01</small></a></li>
+        <li><a href="#s-policy"><span>Policy</span><small>02</small></a></li>
+        <li><a href="#s-esp"><span>ESP32 &amp; motors</span><small>03</small></a></li>
+        <li class="g">Training</li>
+        <li><a href="#s-world"><span>World model</span><small>04</small></a></li>
+        <li><a href="#s-sim"><span>Simulator</span><small>05</small></a></li>
+        <li><a href="#s-agents"><span>Opponents</span><small>06</small></a></li>
+        <li><a href="#s-train"><span>RL training</span><small>07</small></a></li>
       </ol>
     </aside>
   </div>
