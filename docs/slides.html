@@ -158,8 +158,11 @@ img,video{display:block;max-width:100%}
 .chain li.hl{border-color:var(--acc);background:var(--acc-soft)}
 .ebody{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3vw;align-items:stretch;margin-top:26px}
 .eleft{display:flex;flex-direction:column;justify-content:space-between;gap:24px}
-.eleft .chain{margin:0;flex:1}
+.eleft .chain{margin:0;flex:0 0 auto}
+.eleft{justify-content:center}
 .eleft .chain li{justify-content:center}
+.chain .cr{font:normal 10px var(--mono);color:var(--muted);opacity:.7;margin-top:8px}
+.cpic{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;margin-bottom:14px}
 .ls{border:1px solid var(--line);border-radius:18px;padding:12px 16px;background:#fff}
 .ls svg{width:100%;height:auto;max-height:44vh;display:block}
 .ls text{font-family:var(--mono);font-size:12.5px;fill:var(--ink)}
@@ -469,18 +472,10 @@ img,video{display:block;max-width:100%}
           <ol class="chain rise" style="transition-delay:.5s">
         <li><b>Camera</b><small>puck position</small></li>
         <li><b>Computer</b><small>vision + policy</small></li>
-        <li><b>ESP32</b><small>step / dir pulses</small></li>
+        <li><img class="cpic" src="assets/slides/elec_esp32.jpg" alt="ESP32 development board"><b>ESP32</b><small>step / dir pulses</small><em class="cr">photo: Edwiyanto, CC BY-SA 4.0</em></li>
         <li><b>Motor driver</b><small>closed loop</small></li>
         <li><b>Stepper motor</b><small>NEMA 23</small></li>
       </ol>
-          <div class="rise" style="transition-delay:.7s">
-          <div class="specs">
-            <div><b>1,600</b><span>RPM now</span></div>
-            <div><b>2,000</b><span>RPM possible</span></div>
-            <div><b>3.0 N·m</b><span>holding torque</span></div>
-            <div><b>1000</b><span>line encoder</span></div>
-          </div>
-          </div>
         </div>
         <div class="clip rise" style="transition-delay:.9s"><video class="autoplay" src="assets/slides/motors.mp4" poster="assets/slides/motors_poster.jpg" muted playsinline loop preload="none" aria-label="Driver wiring on the floor, then the NEMA 23 motor spinning"></video><span>first spin</span></div>
       </div>
