@@ -227,7 +227,7 @@ img,video{display:block;max-width:100%}
 .insp figcaption{margin-top:12px;font:12.5px var(--mono);color:var(--muted)}
 .insp figcaption b{color:var(--ink);font:600 17px var(--sans);letter-spacing:-.02em;margin-right:8px}
 .insp .arrow{transition-delay:var(--d)}
-.insp .pop{transform:scale(.86) translateY(24px);transition:opacity .6s var(--ease) var(--d),transform .8s cubic-bezier(.2,1.4,.4,1) var(--d)}
+.insp .pop{transform:scale(.86) translateY(24px);transition:opacity .9s var(--ease) var(--d),transform .8s cubic-bezier(.2,1.4,.4,1) var(--d)}
 .on .insp .pop{transform:none}
 .insp .arrow svg{width:80px;height:40px;display:block}
 .insp .arrow path{stroke:var(--acc);stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
@@ -396,15 +396,15 @@ img,video{display:block;max-width:100%}
   </section>
 
   <!-- 3b ── inspiration -->
-  <section class="scene" data-sfx="pop@.6 whoosh@1.4 pop@2.2">
+  <section class="scene" id="insp-scene" data-sfx="pop@.6 whoosh@1.6 pop@2.6">
     <div class="inner">
       <div class="eyebrow">Inspiration</div>
       <h2 class="say mid" data-split>Inspiration: PuckPilot (UBC)</h2>
       <p class="lede rise" style="transition-delay:.8s">Their CoreXY gantry was our starting point. We redesigned it for our table.</p>
       <div class="insp">
-        <figure class="rise pop" style="--d:.6s"><div class="ph"><img src="assets/slides/ubc_puckpilot.jpg" alt="PuckPilot, University of British Columbia: two students beside their CoreXY air hockey robot" loading="lazy"></div><figcaption><b>PuckPilot</b>Univ. of British Columbia</figcaption></figure>
-        <div class="arrow rise pop" style="--d:1.5s"><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M4 20H66"/><path class="hd" d="M58 10l12 10-12 10"/></svg></div>
-        <figure class="rise pop" style="--d:2.2s"><div class="ph"><img src="assets/slides/ours_cad.jpg" alt="Our CAD: CoreXY gantry mounted on our full-size air hockey table" loading="lazy"></div><figcaption><b>Puckbot</b>our CAD · USC Makers</figcaption></figure>
+        <figure class="rise pop" style="--d:.6s"><div class="ph"><img src="assets/slides/ubc_puckpilot.jpg" loading="eager" alt="PuckPilot, University of British Columbia: two students beside their CoreXY air hockey robot"></div><figcaption><b>PuckPilot</b>Univ. of British Columbia</figcaption></figure>
+        <div class="arrow rise pop" style="--d:1.6s"><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M4 20H66"/><path class="hd" d="M58 10l12 10-12 10"/></svg></div>
+        <figure class="rise pop" style="--d:2.6s"><div class="ph"><img src="assets/slides/ours_cad.jpg" loading="eager" alt="Our CAD: CoreXY gantry mounted on our full-size air hockey table"></div><figcaption><b>Puckbot</b>our CAD · USC Makers</figcaption></figure>
       </div>
     </div>
   </section>
@@ -760,7 +760,7 @@ const seen = new IntersectionObserver(es => es.forEach(e => {
   if (e.target.id === 'film') e.isIntersecting ? film.play() : film.pause();
   if (STEPPERS[e.target.id]) e.isIntersecting ? STEPPERS[e.target.id].start() : STEPPERS[e.target.id].stop();
   e.target.querySelectorAll('video.autoplay').forEach(v => e.isIntersecting ? v.play().catch(() => {}) : v.pause());
-  if (!e.isIntersecting) return;
+  if (!e.isIntersecting) { if (e.target.id === 'insp-scene') e.target.classList.remove('on'); return; }
   const i = scenes.indexOf(e.target); if (i !== current) { sfx.play('whoosh'); sfx.scene(e.target); } current = i;
   e.target.classList.add('on');
   document.body.classList.toggle('dark-on', 'dark' in e.target.dataset);
