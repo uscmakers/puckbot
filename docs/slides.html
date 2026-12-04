@@ -599,7 +599,7 @@ document.querySelectorAll('.scene').forEach(scene => {
 const TEAM = [
   {name: 'Sam Doane', photo: 'assets/team/sam.jpg', ig: 'sam__doane'}, {name: 'Kelly Cai', photo: 'assets/team/kelly.jpg'},
   {name: 'Rao Deng', photo: 'assets/team/rao.jpg'}, {name: 'Cynthia Liu', photo: 'assets/team/cynthia.jpg'},
-  {name: 'Urvi Bhuwania', photo: 'assets/team/urvi.jpg', ig: 'urvi.bhu5_____'}, {name: 'Vardhan Jain', photo: 'assets/team/vardhan.jpg'},
+  {name: 'Urvi Bhuwania', photo: '', ig: 'urvi.bhu5_____'}, {name: 'Vardhan Jain', photo: 'assets/team/vardhan.jpg'},
   {name: 'Akshay', photo: 'assets/team/akshay.jpg'}];
 {
   const box = document.getElementById('team');
@@ -687,12 +687,15 @@ const film = (() => {
 const overview = (() => {
   const facts = [...document.querySelectorAll('#facts li')], shots = [...document.querySelectorAll('.shot')];
   const FIRST = 7.5, EACH = 3.6;   // seconds: the CAD gets time to assemble + spin, then each photo
-  let timers = [];
-  const show = k => { facts.forEach((f, i) => f.classList.toggle('cur', i === k)); shots.forEach(sh => sh.classList.toggle('cur', +sh.dataset.k === k)); };
+  let timers = [], cur = 0;
+  const show = k => { cur = k; facts.forEach((f, i) => f.classList.toggle('cur', i === k)); shots.forEach(sh => sh.classList.toggle('cur', +sh.dataset.k === k)); };
   const stop = () => { timers.forEach(clearTimeout); timers = []; };
   const start = () => { stop(); show(0); [1, 2, 3, 0].forEach((k, i) => timers.push(setTimeout(() => { show(k); sfx.play('pop', 0, 1 + k * .1); }, (FIRST + i * EACH) * 1000))); };
   facts.forEach((f, i) => f.onclick = () => { stop(); show(i); });
-  return {start, stop};
+  // Next/Down walks the points; returns false once the last one is showing so the deck moves on
+  const next = () => { stop(); if (cur >= facts.length - 1) return false; show(cur + 1); sfx.play('pop', 0, 1 + cur * .1); return true; };
+  const prev = () => { stop(); if (cur <= 0) return false; show(cur - 1); return true; };
+  return {start, stop, next, prev};
 })();
 
 // ── which scene is on screen ──
@@ -720,8 +723,9 @@ scenes.forEach(s => seen.observe(s));
 document.getElementById('start').onclick = () => film.begin();
 addEventListener('keydown', e => {
   if (!film.started && ['Enter', ' ', 'ArrowRight', 'ArrowDown'].includes(e.key)) { e.preventDefault(); film.begin(); return; }
-  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(current + 1); }
-  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(current - 1); }
+  const here = scenes[current] && scenes[current].id;
+  if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); if (here === 'build-scene' && overview.next()) return; go(current + 1); }
+  if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); if (here === 'build-scene' && overview.prev()) return; go(current - 1); }
 });
 
 // ── the CAD: modules fly in fast, then one quick 360 spin, then a slow turn ──
