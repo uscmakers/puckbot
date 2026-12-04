@@ -312,10 +312,14 @@ img,video{display:block;max-width:100%}
 .shot img{width:100%;height:100%;object-fit:cover}
 .shot figcaption{position:absolute;left:14px;bottom:14px;font:12px var(--mono);color:#fff;background:rgba(0,0,0,.45);padding:5px 10px;border-radius:999px}
 
-/* puck (reveal) */
-.po{display:inline-block;width:.54em;height:.54em;margin:0 .015em;border-radius:50%;vertical-align:-.01em;background:radial-gradient(circle,#2b302d 0 42%,#0d0f0e 44% 100%);box-shadow:inset 0 0 0 .045em #3a403c,0 .04em .08em rgba(0,0,0,.25)}
-.puck{display:block;width:70px;height:70px;margin:8px auto 0;border-radius:50%;background:radial-gradient(circle,#2b302d 0 44%,#0d0f0e 46% 100%);box-shadow:inset 0 0 0 3px #3a403c,0 14px 24px -10px rgba(0,0,0,.45);opacity:0;transform:translateX(-45vw) rotate(-540deg);transition:transform 1.2s cubic-bezier(.15,.85,.25,1) 1s,opacity .2s 1s}
-.on .puck{opacity:1;transform:none}
+/* wordmark (reveal): the o is a puck seen slightly from above; it glides in and settles into the word */
+.mark{text-shadow:0 .035em .06em rgba(13,15,14,.12)}
+.po{position:relative;display:inline-block;width:.58em;height:.5em;margin:0 .025em 0 .03em;vertical-align:0;filter:drop-shadow(0 .035em .03em rgba(0,0,0,.22));transform:translateX(-70vw);opacity:0;transition:transform 1.1s cubic-bezier(.16,1,.3,1) 1.2s,opacity .25s 1.2s}
+.on .po{transform:none;opacity:1}
+.po::before{content:'';position:absolute;left:0;right:0;top:.18em;bottom:0;border-radius:0 0 50% 50%/0 0 .18em .18em;background:linear-gradient(90deg,#050606,#2c312e 30%,#151817 58%,#040505)}
+.po::after{content:'';position:absolute;left:0;right:0;top:0;height:.36em;border-radius:50%;background:radial-gradient(120% 140% at 38% 22%,#3b403d,#161918 55%,#0b0d0c);box-shadow:inset 0 .006em 0 rgba(255,255,255,.18)}
+.po b{position:absolute;z-index:1;left:.11em;right:.11em;top:.068em;height:.224em;border-radius:50%;box-shadow:inset 0 .01em .014em rgba(0,0,0,.7),0 .006em 0 rgba(255,255,255,.08)}
+@media (prefers-reduced-motion:reduce){.po{transition:none;transform:none;opacity:1}}
 
 /* ── side dots ── */
 .dots{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:30;display:flex;flex-direction:column;gap:10px}
@@ -380,8 +384,7 @@ img,video{display:block;max-width:100%}
   <section class="scene" data-sfx="boom@.7 pop@2.1">
     <div class="inner" style="text-align:center">
       <p class="say small" data-split>So we built one.</p>
-      <h2 class="say" style="font-size:clamp(70px,14vw,200px);margin-top:10px" aria-label="Puckbot."><span class="w" style="transition-delay:.7s" aria-hidden="true">Puckb<i class="po"></i>t.</span></h2>
-      <i class="puck" aria-hidden="true"></i>
+      <h2 class="say mark" style="font-size:clamp(70px,14vw,200px);margin-top:10px" aria-label="Puckbot."><span class="w" style="transition-delay:.7s" aria-hidden="true">Puckb<i class="po"><b></b></i>t.</span></h2>
       <p class="lede rise" style="margin:14px auto 0;transition-delay:1.1s">An air hockey robot · by PuckGang</p>
     </div>
   </section>
