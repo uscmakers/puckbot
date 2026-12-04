@@ -245,7 +245,8 @@ img,video{display:block;max-width:100%}
 
 /* borrowed tools: on the bloopers slide, the cards fade back and Sam comes front and centre */
 .polaroid{transition:transform .8s var(--ease),opacity .8s var(--ease),filter .8s}
-.bloop.back .polaroid{opacity:.18!important;filter:blur(2px)}
+.bloop.back .polaroid,.bloop.focus .polaroid:not(.zoom){opacity:.18!important;filter:blur(2px)}
+.polaroid.zoom{position:relative;z-index:30;filter:none!important;opacity:1!important;box-shadow:0 40px 90px -30px rgba(20,30,80,.55),0 0 0 1px var(--line)}
 .borrowed{position:absolute;inset:60px 0 0;display:flex;justify-content:center;align-items:center;pointer-events:none;opacity:0;transition:opacity .6s}
 .borrowed.show{opacity:1;pointer-events:auto}
 .borrowed .exhibit{opacity:1;margin:0}
@@ -722,8 +723,20 @@ const twoStep = (sceneId, wait, onStep) => { let step = 0, timer = null;
            prev() { clearTimeout(timer); if (!step) return false; set(0); return true; } }; };
 const STEPPERS = {
   'build-scene': overview,
-  'bloop-scene': twoStep('bloop-scene', 5, k => { document.querySelector('#bloop-scene .bloop').classList.toggle('back', !!k);
-    document.querySelector('#bloop-scene .borrowed').classList.toggle('show', !!k); if (k) sfx.play('boom'); }),
+  // bloopers: all cards, then each card zooms to the middle in turn, then the borrowed-tools reveal
+  'bloop-scene': (() => { const cards = [...document.querySelectorAll('#bloop-scene .polaroid')], n = cards.length;
+    const grid = document.querySelector('#bloop-scene .bloop'), borrowed = document.querySelector('#bloop-scene .borrowed');
+    return nStep([2.5, ...cards.map(() => 4.5)], k => {
+      cards.forEach(c => { c.classList.remove('zoom'); c.style.transform = ''; c.style.transitionDelay = '0s'; });
+      grid.classList.toggle('focus', k >= 1 && k <= n);
+      grid.classList.toggle('back', k > n); borrowed.classList.toggle('show', k > n);
+      if (k > n) { sfx.play('boom'); return; }
+      if (k < 1) return;
+      const c = cards[k - 1], box = c.offsetParent.getBoundingClientRect();
+      const cx = box.left + c.offsetLeft + c.offsetWidth / 2, cy = box.top + c.offsetTop + c.offsetHeight / 2;
+      const sc = Math.min(innerHeight * 0.86 / c.offsetHeight, innerWidth * 0.6 / c.offsetWidth);
+      c.classList.add('zoom'); c.style.transform = `translate(${innerWidth / 2 - cx}px, ${(innerHeight + 50) / 2 - cy}px) scale(${sc})`;
+    }); })(),
   'soft-scene': nStep([7, 6], k => { document.getElementById('pipes').dataset.step = k; if (k) sfx.play('whoosh'); })
 };
 
