@@ -141,64 +141,58 @@ img,video{display:block;max-width:100%}
 @keyframes blink{50%{opacity:.15}}
 .legend{display:flex;gap:18px;margin-top:14px;font:12px var(--mono);color:var(--muted)}
 .legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
-.elec2{width:100%;max-width:1320px}
-.ehead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
-.esteps{display:flex;gap:6px;align-items:center;font:12px var(--mono);color:var(--muted)}
-.esteps span{padding:6px 11px;border-radius:999px;transition:all .3s}
-.esteps span.on{background:var(--acc-soft);color:var(--acc)}
-.esteps button{font:12px var(--mono);border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;cursor:pointer;color:var(--ink);margin-left:6px}
-.esteps button:hover{border-color:var(--acc);color:var(--acc)}
-.estage{position:relative;height:min(60vh,580px);margin-top:20px;container-type:size}
-.gist,.arch{position:absolute;inset:0;transition:opacity .7s var(--ease),transform .9s var(--ease)}
-.gist{display:grid;place-items:center}
-.gist svg{width:100%;height:100%;display:block}
-.gist .gw{fill:none;stroke:#cfd3ff;stroke-width:5;stroke-linecap:round}
-.gist .gw.out{stroke:#ffd0bd}
-.gist .gn rect:first-child{fill:#fff;stroke:#e3e5df;stroke-width:1.5}
-.gist .hub rect:first-child{stroke:var(--acc);stroke-width:2.5}
-.gist text{font:600 24px var(--sans);fill:var(--ink);letter-spacing:-.02em}
-.gist text.s{font:14px var(--mono);fill:var(--muted);letter-spacing:0}
-.gist text.lab{fill:var(--acc)}
-.gist .dot{fill:var(--acc)}.gist .dot.hot{fill:var(--hot)}
-.gist .gn{opacity:0;transform:scale(.85);transform-box:fill-box;transform-origin:center;transition:opacity .5s,transform .7s var(--ease);transition-delay:calc(var(--i)*.18s)}
-.estage[data-phase="1"] .gist .gn{opacity:1;transform:none}
-.estage:not([data-phase="1"]) .gist{opacity:0;transform:scale(.9);pointer-events:none}
-.arch{right:calc(56.25cqh + 36px);opacity:0;display:flex;flex-direction:column;justify-content:center;pointer-events:none}
-.estage[data-phase="3"] .arch{opacity:1;pointer-events:auto}
-.arch .n{opacity:0;transform:translateY(12px);transition:opacity .5s,transform .6s var(--ease);transition-delay:calc(var(--i)*.1s + .3s)}
-.estage[data-phase="3"] .arch .n{opacity:1;transform:none}
-.arch .w8{opacity:0;transition:opacity .6s 1.3s}
-.estage[data-phase="3"] .arch .w8{opacity:1}
-.evid{position:absolute;top:0;left:50%;height:100%;aspect-ratio:9/16;border-radius:26px;overflow:hidden;background:#111;box-shadow:0 40px 80px -36px rgba(20,30,80,.6);opacity:0;transform:translateX(-50%) scale(.25);transition:left 1.1s var(--ease),transform 1.1s var(--ease),opacity .6s}
-.estage[data-phase="2"] .evid{opacity:1;transform:translateX(-50%) scale(1)}
-.estage[data-phase="3"] .evid{opacity:1;left:calc(100cqw - 28.125cqh);transform:translateX(-50%) scale(1)}
-.evid video{width:100%;height:100%;object-fit:cover}
-.evid span{position:absolute;left:12px;bottom:12px;font:11.5px var(--mono);color:#fff;background:rgba(0,0,0,.45);padding:4px 9px;border-radius:999px;backdrop-filter:blur(6px)}
+.elec3{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.25fr) minmax(0,.48fr);gap:3.2vw;align-items:center;width:100%;max-width:1360px}
+.chain{list-style:none;margin:24px 0 0;padding:0;display:grid;gap:22px;counter-reset:c}
+.chain li{position:relative;display:flex;align-items:baseline;gap:12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.chain li:not(:last-child)::after{content:'';position:absolute;left:24px;top:100%;width:2px;height:22px;background:linear-gradient(var(--acc) 50%,transparent 0) 0 0/2px 8px;animation:down .8s linear infinite}
+@keyframes down{to{background-position:0 8px}}
+.chain b{font-size:16px;letter-spacing:-.02em}
+.chain small{font:12px var(--mono);color:var(--muted)}
+.chain li.hl{border-color:var(--acc);background:var(--acc-soft)}
+.ls{border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:#fff}
+.ls svg{width:100%;height:auto;display:block}
+.ls text{font-family:var(--sans);fill:var(--ink)}
+.ls .h{font-size:15px;font-weight:600}
+.ls .s{font:12px var(--mono);fill:var(--muted)}
+.ls .cn{font-size:16px;font-weight:650}
+.ls .chip{fill:#0d0f0e10;stroke:#0d0f0e;stroke-width:2}
+.ls .pin{stroke:#0d0f0e;stroke-width:3}
+.ls .tick{stroke:#9aa39c;stroke-width:1.5}
+.ls .wv{fill:none;stroke-width:3;stroke-linejoin:round;stroke-dasharray:14 6;animation:flow 1s linear infinite}
+.ls .wv.in{stroke:var(--acc)}.ls .wv.out{stroke:var(--hot)}
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.specs div{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.specs b{display:block;font-size:clamp(20px,1.9vw,28px);letter-spacing:-.03em}
+.specs span{font:11.5px var(--mono);color:var(--muted)}
+.clip{position:relative;aspect-ratio:9/16;border-radius:22px;overflow:hidden;background:#111;box-shadow:0 30px 60px -30px rgba(20,30,80,.5)}
+.clip video{width:100%;height:100%;object-fit:cover}
+.clip span{position:absolute;left:12px;bottom:12px;font:11.5px var(--mono);color:#fff;background:rgba(0,0,0,.45);padding:4px 9px;border-radius:999px}
 
-/* software architecture */
-.arch2{display:grid;gap:12px;margin-top:26px}
-.lane{display:flex;align-items:center;gap:8px}
-.lane .lbl{flex:none;width:104px;font:12px var(--mono);color:var(--muted)}
-.lane.off .comp{border-style:dashed}
-.comp{flex:1;min-width:0;text-align:left;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;cursor:pointer;transition:border-color .3s,background .3s,transform .3s var(--ease)}
-.comp b{display:block;font-size:16px;font-weight:600;letter-spacing:-.02em}
-.comp small{display:block;font:11.5px var(--mono);color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.comp:hover{border-color:#c9ccc5}
-.comp.cur{border-color:var(--acc);border-style:solid;background:var(--acc-soft);transform:translateY(-3px)}
-.comp.cur small{color:var(--acc)}
-.ar{flex:none;position:relative;width:18px;height:2px;background:#c9ccc5}
-.ar::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:6px solid #c9ccc5;border-right:0}
-.exp{flex:1.4;font:12px var(--mono);color:var(--muted)}
-.lane.off .exp{flex:2.6}
-.detail{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:32px;align-items:center;margin-top:22px;height:min(40vh,400px);transition:opacity .25s}
-.detail.fade{opacity:0}
-.detail .img{height:100%;border-radius:18px;overflow:hidden;background:var(--soft);display:grid;place-items:center}
-.detail .img img{width:100%;height:100%;object-fit:contain;padding:8px}
-.detail h3{margin:6px 0 12px;font-size:clamp(26px,2.6vw,36px);letter-spacing:-.035em}
-.detail ul{margin:0;padding:0;list-style:none;display:grid;gap:9px}
-.detail li{position:relative;padding-left:20px;font-size:clamp(15px,1.25vw,18px);color:var(--ink2,#2b302d)}
-.detail li::before{content:'';position:absolute;left:0;top:.55em;width:8px;height:8px;border-radius:50%;background:#0d0f0e;box-shadow:0 0 0 2px #fff,0 0 0 3px #9aa39c}
-.d-tag{font:12px var(--mono);color:var(--acc)}
+/* software pipelines */
+.pipes{display:grid;gap:22px;margin-top:28px}
+.prow{display:flex;align-items:stretch;gap:10px}
+.pl{flex:0 0 150px;display:flex;flex-direction:column;justify-content:center}
+.pl b{font-size:18px;letter-spacing:-.025em}
+.pl small{font:12px var(--mono);color:var(--muted);margin-top:3px}
+.pc{flex:1;min-width:0;margin:0;border:1px solid var(--line);border-radius:16px;background:#fff;padding:8px 8px 12px}
+.pc .th{aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--soft)}
+.pc .th img{width:100%;height:100%;object-fit:contain}
+.pc figcaption{padding:10px 4px 0}
+.pc b{display:block;font-size:16px;letter-spacing:-.02em}
+.pc span{display:block;font-size:13px;color:var(--muted);margin-top:2px;line-height:1.35}
+.st{display:inline-block;margin-top:8px;font:11px var(--mono);font-style:normal;padding:3px 8px;border-radius:999px}
+.st.ok{background:#e6f6ee;color:#127a4a}.st.go{background:var(--acc-soft);color:var(--acc)}.st.nx{background:var(--soft);color:var(--muted)}
+.pa{flex:0 0 18px;align-self:center;height:2px;background:#c9ccc5;position:relative}
+.pa::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:6px solid #c9ccc5;border-right:0}
+
+/* timeline */
+.tl{width:100%;border-collapse:separate;border-spacing:6px;margin-top:26px;table-layout:fixed}
+.tl th{font:12px var(--mono);font-weight:400;color:var(--muted);text-align:left;padding:0 6px}
+.tl td{vertical-align:top;font-size:14px}
+.tl td:first-child{font-weight:600;font-size:15px;padding-top:9px}
+.tl td span{display:block;padding:9px 11px;border-radius:10px;background:var(--acc-soft);color:var(--ink);line-height:1.3}
+.tl tr:nth-child(2) td span{background:#fff1ea}
+.tl tr:nth-child(3) td span{background:#e6f6ee}
 
 /* bloopers */
 .bloop{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;margin-top:40px}
@@ -244,15 +238,16 @@ img,video{display:block;max-width:100%}
 @keyframes buzz{to{transform:translate(1px,-1px) rotate(.6deg)}}
 
 /* team */
-.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:36px}
+.team{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin-top:36px}
+.team .mate{flex:0 0 calc(25% - 14px);text-align:center;display:flex;flex-direction:column;align-items:center}
 .mate{position:relative;border-radius:22px;background:#fff;padding:20px 20px 22px;box-shadow:0 0 0 1px var(--line),0 24px 50px -34px rgba(20,30,80,.5);opacity:0;transform:translateY(40px) scale(.94);transition:transform .8s var(--ease),opacity .8s var(--ease),box-shadow .3s;overflow:hidden}
 .on .mate{opacity:1;transform:none}
 .on .mate:hover{transform:translateY(-6px);box-shadow:0 0 0 1px var(--acc),0 30px 60px -30px rgba(47,75,255,.45);transition-delay:0s!important}
 .mate::after{content:'';position:absolute;inset:auto -30% -60% auto;width:160px;height:160px;border-radius:50%;background:radial-gradient(closest-side,rgba(123,92,255,.16),transparent);transition:transform .6s var(--ease)}
 .mate:hover::after{transform:scale(1.5)}
-.mate .av{position:relative;width:74px;height:74px;border-radius:50%;padding:4px;background:#0d0f0e;box-shadow:0 8px 16px -8px rgba(0,0,0,.4)}
+.mate .av{position:relative;width:min(118px,13vh);height:min(118px,13vh);border-radius:50%;padding:4px;background:#0d0f0e;box-shadow:0 8px 16px -8px rgba(0,0,0,.4)}
 .mate .av div{width:100%;height:100%;border-radius:50%;border:3px solid #fff;background:var(--soft);display:grid;place-items:center;font:600 22px var(--sans);color:var(--ink);overflow:hidden}
-.mate .av img{width:100%;height:100%;object-fit:cover}
+.mate .av img{width:100%;height:100%;object-fit:cover;transform:scale(1.18)}
 .mate b{display:block;margin-top:14px;font-size:19px;letter-spacing:-.025em}
 .mate span{display:block;font:12px var(--mono);color:var(--acc);margin-top:3px}
 .mate .ig{position:relative;z-index:1;display:inline-block;margin-top:10px;font:12px var(--mono);color:var(--ink);text-decoration:none;padding:4px 10px;border-radius:999px;background:var(--soft)}
@@ -299,8 +294,8 @@ img,video{display:block;max-width:100%}
 .hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);font:12px var(--mono);color:rgba(255,255,255,.75);z-index:30;transition:opacity .4s}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.w,.rise,.eyebrow,.polaroid,.stage,.score{opacity:1;transform:none;filter:none}.filmbox{transform:none;border-radius:0}}
-@media (max-width:900px){.estage{height:62vh}.arch{right:0}.estage[data-phase="3"] .evid{opacity:0}.insp{grid-template-columns:1fr}.insp .arrow{display:none}.team{grid-template-columns:1fr 1fr}.evidence{gap:20px}.photos{height:44vh}.filmbox .phone{right:50%;transform:translate(50%,-50%)!important;height:62vh}.filmbox .cap{right:7vw;bottom:6vh}.ff{right:8vw}
-  .build,.split{grid-template-columns:1fr}.stage{height:46vh}.lane{flex-wrap:wrap}.lane .lbl{width:100%}.ar{display:none}.comp{flex:1 1 40%}.detail{grid-template-columns:1fr;height:auto}.detail .img{height:26vh}
+@media (max-width:900px){.insp{grid-template-columns:1fr}.insp .arrow{display:none}.team{grid-template-columns:1fr 1fr}.evidence{gap:20px}.photos{height:44vh}.filmbox .phone{right:50%;transform:translate(50%,-50%)!important;height:62vh}.filmbox .cap{right:7vw;bottom:6vh}.ff{right:8vw}
+  .build,.split{grid-template-columns:1fr}.stage{height:46vh}.prow{flex-wrap:wrap}.pl{flex-basis:100%}.pa{display:none}.pc{flex:1 1 40%}.elec3{grid-template-columns:1fr}.clip{display:none}.team .mate{flex-basis:calc(50% - 10px)}.tl{font-size:12px}
   .bloop{grid-template-columns:1fr 1fr}.bts{grid-template-columns:repeat(3,1fr)}.bts figure:nth-child(n+4){display:none}.tabs a{padding:5px 8px}.count{display:none}.score{top:76px}.score b{font-size:32px}}
 </style>
 </head>
@@ -356,7 +351,16 @@ img,video{display:block;max-width:100%}
       <p class="say small" data-split>So we built one.</p>
       <h2 class="say" style="font-size:clamp(70px,14vw,200px);margin-top:10px"><span class="w" style="transition-delay:.7s">Puckbot.</span></h2>
       <i class="puck" aria-hidden="true"></i>
-      <p class="lede rise" style="margin:14px auto 0;transition-delay:1.1s">An air hockey robot for our own table.</p>
+      <p class="lede rise" style="margin:14px auto 0;transition-delay:1.1s">An air hockey robot · by PuckGang</p>
+    </div>
+  </section>
+
+  <!-- 8c ── team -->
+  <section class="scene" id="team-scene">
+    <div class="inner">
+      <div class="eyebrow">PuckGang</div>
+      <h2 class="say mid" data-split>Meet our team</h2>
+      <div class="team" id="team"></div>
     </div>
   </section>
 
@@ -364,8 +368,8 @@ img,video{display:block;max-width:100%}
   <section class="scene">
     <div class="inner">
       <div class="eyebrow">Inspiration</div>
-      <h2 class="say mid" data-split>Inspired by UBC's PuckPilot.</h2>
-      <p class="lede rise" style="transition-delay:.8s">A student-built CoreXY robot. We adapted it to our full-size table.</p>
+      <h2 class="say mid" data-split>Inspiration: PuckPilot (UBC)</h2>
+      <p class="lede rise" style="transition-delay:.8s">Their CoreXY gantry was our starting point. We redesigned it for our table.</p>
       <div class="insp">
         <figure class="rise" style="--d:.9s"><div class="ph"><img src="assets/slides/ubc_puckpilot.jpg" alt="PuckPilot, University of British Columbia: two students beside their CoreXY air hockey robot" loading="lazy"></div><figcaption><b>PuckPilot</b>Univ. of British Columbia</figcaption></figure>
         <div class="arrow rise" style="--d:1.2s"><svg viewBox="0 0 80 40" aria-hidden="true"><path d="M4 20H66"/><path class="hd" d="M58 10l12 10-12 10"/></svg></div>
@@ -378,8 +382,8 @@ img,video{display:block;max-width:100%}
   <section class="scene" id="build-scene">
     <div class="build">
       <div>
-        <div class="eyebrow">Hardware</div>
-        <h2 class="say mid" data-split>Overview</h2>
+        <div class="eyebrow">Mechanical</div>
+        <h2 class="say mid" data-split>Mechanical overview</h2>
         <ul class="facts rise" style="transition-delay:.7s" id="facts">
           <li class="cur">CAD finished: 44 printed parts</li>
           <li>Table sides replaced with wood, so we screw straight in</li>
@@ -404,15 +408,15 @@ img,video{display:block;max-width:100%}
     <div class="mech">
       <div>
         <div class="eyebrow">Mechanical</div>
-        <h2 class="say mid" data-split>CoreXY</h2>
-        <p class="lede rise" style="transition-delay:.7s">Two fixed motors, two belts, one carriage. Motor A and B together set x and y.</p>
+        <h2 class="say mid" data-split>CoreXY gantry</h2>
+        <p class="lede rise" style="transition-delay:.7s">Keeps the carriage in tension and uses two belt systems to move in both X and Y. Commonly used in 3D printers.</p>
         <ul class="moves rise" style="transition-delay:.9s" id="moves">
           <li><i><span class="a">A</span> only</i>diagonal</li>
           <li><i><span class="b">B</span> only</i>other diagonal</li>
           <li><i><span class="a">A</span> = <span class="b">B</span></i>forward / back</li>
           <li><i><span class="a">A</span> = −<span class="b">B</span></i>side to side</li>
         </ul>
-        <div class="formula rise" style="transition-delay:1s">x = (A + B) / 2 &nbsp;·&nbsp; y = (A − B) / 2</div>
+        <div class="formula rise" style="transition-delay:1s">ΔX = ½(ΔA + ΔB) &nbsp;·&nbsp; ΔY = ½(ΔA − ΔB)</div>
       </div>
       <div class="rise" style="transition-delay:.3s">
         <div class="xystage">
@@ -430,99 +434,78 @@ img,video{display:block;max-width:100%}
     </div>
   </section>
 
-  <!-- 6 ── electrical: 1 the gist, 2 the motor video big, 3 the full wiring -->
+  <!-- 6 ── electrical: signal chain, level shifter, motor -->
   <section class="scene" id="elec-scene">
-    <div class="elec2">
-      <div class="ehead">
-        <div>
-          <div class="eyebrow">Electrical</div>
-          <h2 class="say mid" data-split>Sense, decide, drive.</h2>
-          <p class="lede rise" style="transition-delay:.6s">Camera + encoders → laptop → Arduino → drivers → motors</p>
-        </div>
-        <div class="esteps rise" style="transition-delay:.6s" id="esteps"><button type="button" id="ereplay">replay</button></div>
+    <div class="elec3">
+      <div>
+        <div class="eyebrow">Electrical</div>
+        <h2 class="say mid" data-split>Electrical overview</h2>
+        <ol class="chain rise" style="transition-delay:.5s">
+          <li><b>Camera</b><small>puck position</small></li>
+          <li><b>Computer</b><small>vision + policy</small></li>
+          <li><b>ESP32</b><small>step / dir, 3.3 V logic</small></li>
+          <li class="hl"><b>Level shifter</b><small>3.3 V → 5 V</small></li>
+          <li><b>Motor driver</b><small>closed loop</small></li>
+          <li><b>Stepper motor</b><small>NEMA 23</small></li>
+        </ol>
       </div>
-      <div class="estage" id="estage" data-phase="0">
-        <div class="gist">
-          <svg viewBox="0 0 900 330" role="img" aria-label="Camera says where the puck is and the motor encoders say where our mallet is. Both go to the laptop, which sends a target to the motors.">
-            <path id="g1" class="gw" d="M250 80 C310 80 310 150 370 150"/>
-            <path id="g2" class="gw" d="M250 250 C310 250 310 185 370 185"/>
-            <path id="g3" class="gw out" d="M550 167 H650"/>
-            <g class="gn" style="--i:0"><rect x="40" y="30" width="210" height="100" rx="22"/><rect x="66" y="60" width="44" height="34" rx="8" fill="#0d0f0e"/><circle cx="88" cy="77" r="9" fill="#fff"/><circle cx="88" cy="77" r="4" fill="#2f4bff"/>
-              <text x="126" y="74">Camera</text><text class="s" x="126" y="98">puck position</text></g>
-            <g class="gn" style="--i:1"><rect x="40" y="200" width="210" height="100" rx="22"/><circle cx="88" cy="250" r="19" fill="none" stroke="#0d0f0e" stroke-width="5" stroke-dasharray="4 4"/><circle cx="88" cy="250" r="6" fill="#0d0f0e"/>
-              <text x="126" y="244">Encoders</text><text class="s" x="126" y="268">mallet position</text></g>
-            <g class="gn hub" style="--i:2"><rect x="370" y="110" width="180" height="114" rx="24"/><rect x="420" y="128" width="80" height="48" rx="6" fill="none" stroke="#0d0f0e" stroke-width="4"/><path d="M408 186h104" stroke="#0d0f0e" stroke-width="5" stroke-linecap="round"/>
-              <text x="460" y="212" text-anchor="middle">Laptop</text></g>
-            <g class="gn" style="--i:3"><rect x="650" y="117" width="210" height="100" rx="22"/><rect x="674" y="146" width="42" height="42" rx="8" fill="#0d0f0e"/><circle cx="695" cy="167" r="9" fill="#fff"/>
-              <text x="732" y="162">Motors</text><text class="s" x="732" y="186">2 × NEMA 23</text></g>
-            <text class="s lab" x="262" y="62">puck x, y</text><text class="s lab" x="262" y="286">mallet x, y</text><text class="s lab" x="562" y="152">target, 50 Hz</text>
-            <circle r="8" class="dot"><animateMotion dur="1.4s" repeatCount="indefinite"><mpath href="#g1"/></animateMotion></circle>
-            <circle r="8" class="dot"><animateMotion dur="1.4s" begin=".2s" repeatCount="indefinite"><mpath href="#g2"/></animateMotion></circle>
-            <circle r="8" class="dot hot"><animateMotion dur=".9s" begin=".7s" repeatCount="indefinite"><mpath href="#g3"/></animateMotion></circle>
+      <div class="rise" style="transition-delay:.7s">
+        <div class="ls">
+          <svg viewBox="0 0 520 250" role="img" aria-label="SN74AHCT125 level shifter: 3.3 volt logic in from the ESP32, 5 volt logic out to the motor driver">
+            <text class="h" x="0" y="18">Level shifter for the motor controller</text>
+            <path class="wv in" d="M20 150h30v-40h40v40h40v-40h40v40h10"/>
+            <text class="s" x="20" y="186">3.3 V in · ESP32</text>
+            <path class="tick" d="M14 110h-6M14 150h-6"/><text class="s" x="0" y="104">3.3</text>
+            <rect class="chip" x="200" y="60" width="120" height="140" rx="10"/>
+            <text x="260" y="122" text-anchor="middle" class="cn">SN74AHCT125</text><text x="260" y="142" text-anchor="middle" class="s">quad buffer</text>
+            <path class="pin" d="M180 90h20M180 120h20M180 150h20M180 180h20M320 90h20M320 120h20M320 150h20M320 180h20"/>
+            <path class="wv out" d="M340 150h30v-60h40v60h40v-60h40v60h10"/>
+            <text class="s" x="340" y="186">5 V out · driver PUL / DIR / ENA</text>
+            <text class="s" x="260" y="48" text-anchor="middle">VCC 5 V</text><text class="s" x="260" y="222" text-anchor="middle">GND (shared)</text>
           </svg>
         </div>
-        <div class="arch wiring">
-          <svg viewBox="0 0 860 330" role="img" aria-label="Camera and the ESP32 reading the motor encoders both feed the laptop over USB. The laptop sends targets to the Arduino, which sends step and direction to two drivers that run two NEMA 23 motors. A 48 volt supply goes through an e-stop to the drivers.">
-            <g class="w8">
-              <path id="a1" class="sig" d="M90 84 V124"/>
-              <path id="a2" class="sig" d="M150 168 H210 V78 H270"/>
-              <path class="sig" d="M390 78 H450 V54 H520"/><path class="sig" d="M450 78 V134 H520"/>
-              <path class="sig" d="M640 54 H702"/><path class="sig" d="M640 134 H702"/>
-              <path class="fb" d="M760 54 H800 V226 H390"/><path class="fb" d="M760 134 H800"/>
-              <path id="a3" class="fb" d="M270 226 H210 V188 H150"/>
-              <path class="pwr" d="M150 290 H270"/><path class="pwr" d="M390 290 H580 V162"/>
-              <text class="s" x="104" y="108">USB video</text><text class="s" x="218" y="70">USB</text><text class="s" x="600" y="218">encoder counts</text><text class="s" x="160" y="182">USB</text>
-              <circle r="6" fill="#2f4bff"><animateMotion dur="1s" repeatCount="indefinite"><mpath href="#a1"/></animateMotion></circle>
-              <circle r="6" fill="#ff5a1f"><animateMotion dur="1.5s" repeatCount="indefinite"><mpath href="#a2"/></animateMotion></circle>
-              <circle r="6" fill="#6b716c"><animateMotion dur="1.5s" begin=".4s" repeatCount="indefinite"><mpath href="#a3"/></animateMotion></circle>
-            </g>
-            <g class="n" style="--i:0"><rect class="box" x="30" y="24" width="120" height="60" rx="14"/><rect x="48" y="44" width="26" height="20" rx="4" fill="#0d0f0e"/><circle cx="61" cy="54" r="5" fill="#fff"/><text x="112" y="52" text-anchor="middle">Camera</text><text class="s" x="112" y="68" text-anchor="middle">120 fps</text></g>
-            <g class="n" style="--i:1"><rect class="box" x="30" y="124" width="120" height="84" rx="16" style="stroke:#2f4bff;stroke-width:1.5"/><rect x="58" y="138" width="64" height="36" rx="4" fill="none" stroke="#0d0f0e" stroke-width="2"/><path d="M50 180h80" stroke="#0d0f0e" stroke-width="2.4" stroke-linecap="round"/><text x="90" y="200" text-anchor="middle">Laptop</text></g>
-            <g class="n" style="--i:2"><rect class="box" x="270" y="44" width="120" height="68" rx="16"/><rect x="290" y="58" width="44" height="28" rx="4" fill="#00878f"/><circle class="led" cx="326" cy="64" r="3" fill="#ffd24a"/><text x="356" y="78" text-anchor="middle">Arduino</text><text class="s" x="330" y="102" text-anchor="middle">step + dir</text></g>
-            <g class="n" style="--i:3"><rect class="box" x="270" y="194" width="120" height="64" rx="16"/><rect x="290" y="208" width="40" height="26" rx="4" fill="#0d0f0e"/><circle class="led" cx="322" cy="214" r="3" fill="#18b26b"/><text x="360" y="226" text-anchor="middle">ESP32</text><text class="s" x="330" y="248" text-anchor="middle">reads encoders</text></g>
-            <g class="n" style="--i:4"><rect class="box" x="520" y="26" width="120" height="56" rx="14"/><text x="580" y="52" text-anchor="middle">Driver A</text><text class="s" x="580" y="68" text-anchor="middle">closed loop</text></g>
-            <g class="n" style="--i:5"><rect class="box" x="520" y="106" width="120" height="56" rx="14"/><text x="580" y="132" text-anchor="middle">Driver B</text><text class="s" x="580" y="148" text-anchor="middle">closed loop</text></g>
-            <g class="n" style="--i:6"><circle cx="730" cy="54" r="28" fill="#0d0f0e"/><circle cx="730" cy="54" r="9" fill="#fff"/><circle cx="730" cy="54" r="33" fill="none" stroke="#9aa39c" stroke-width="2" stroke-dasharray="3 4"/><text class="s" x="730" y="102" text-anchor="middle">motor A + encoder</text></g>
-            <g class="n" style="--i:7"><circle cx="730" cy="134" r="28" fill="#0d0f0e"/><circle cx="730" cy="134" r="9" fill="#fff"/><circle cx="730" cy="134" r="33" fill="none" stroke="#9aa39c" stroke-width="2" stroke-dasharray="3 4"/><text class="s" x="730" y="182" text-anchor="middle">motor B + encoder</text></g>
-            <g class="n" style="--i:8"><rect class="box" x="30" y="260" width="120" height="60" rx="14"/><text x="90" y="288" text-anchor="middle">48 V</text><text class="s" x="90" y="305" text-anchor="middle">power supply</text></g>
-            <g class="n" style="--i:9"><rect class="box" x="270" y="260" width="120" height="60" rx="14" style="stroke:#ff5a1f"/><circle cx="298" cy="290" r="12" fill="#e0453a"/><text x="350" y="288" text-anchor="middle">E-stop</text><text class="s" x="350" y="305" text-anchor="middle">cuts motors</text></g>
-          </svg>
-          <div class="legend"><span><i style="background:var(--acc)"></i>signal</span><span><i style="background:var(--hot)"></i>power</span><span><i style="background:#9aa39c"></i>feedback</span></div>
+        <div class="specs">
+          <div><b>1,600</b><span>RPM now</span></div>
+          <div><b>2,000</b><span>RPM possible</span></div>
+          <div><b>3.0 N·m</b><span>holding torque</span></div>
+          <div><b>1000</b><span>line encoder</span></div>
         </div>
-        <div class="evid"><video id="evid" src="assets/slides/motors.mp4" poster="assets/slides/motors_poster.jpg" muted playsinline preload="auto" aria-label="Team wiring the drivers on the floor, then the NEMA 23 motor spinning"></video><span>first spin</span></div>
+      </div>
+      <div class="clip rise" style="transition-delay:.9s"><video class="autoplay" src="assets/slides/motors.mp4" poster="assets/slides/motors_poster.jpg" muted playsinline loop preload="none" aria-label="Driver wiring on the floor, then the NEMA 23 motor spinning"></video><span>first spin</span></div>
+    </div>
+  </section>
+
+  <!-- 7 ── software: training pipeline (offline) and inference pipeline (live) -->
+  <section class="scene" id="soft-scene">
+    <div class="inner" style="max-width:1280px">
+      <div class="eyebrow">Software</div>
+      <h2 class="say mid" data-split>Software overview</h2>
+      <div class="pipes">
+        <div class="prow rise" style="transition-delay:.5s"><div class="pl"><b>Training pipeline</b><small>offline · GPU</small></div>
+          <figure class="pc "><div class="th"><img src="assets/fit/raw.jpg" alt="" loading="lazy"></div><figcaption><b>Record shots</b><span>Videos of real puck motion · 7,726 frames</span><em class="st ok">done</em></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc "><div class="th"><img src="assets/fit/tracks.png" alt="" loading="lazy"></div><figcaption><b>World model</b><span>Sim physics fitted to the tracked shots</span><em class="st ok">done</em></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc "><div class="th"><img src="assets/training/iter_150.gif" alt="" loading="lazy"></div><figcaption><b>PPO training</b><span>4,096 simulated tables on a GPU</span><em class="st go">started</em></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc "><div class="th"><img src="assets/training/iter_199.gif" alt="" loading="lazy"></div><figcaption><b>Policy</b><span>Small network exported to ONNX</span><em class="st nx">next</em></figcaption></figure></div>
+        <div class="prow rise" style="transition-delay:.8s"><div class="pl"><b>Inference pipeline</b><small>live · on the table</small></div>
+          <figure class="pc "><div class="th"><img src="assets/vision/0_original.jpg" alt="" loading="lazy"></div><figcaption><b>Camera</b><span>Overhead frames to the computer</span><em class="st ok">working</em></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc "><div class="th"><img src="assets/vision/3_result_px.jpg" alt="" loading="lazy"></div><figcaption><b>Vision</b><span>Table → inches; finds puck + mallets</span><em class="st ok">working</em></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc "><div class="th"><img src="assets/training/iter_199.gif" alt="" loading="lazy"></div><figcaption><b>Policy</b><span>Picks the mallet target, 50 Hz</span><em class="st nx">next</em></figcaption></figure><i class="pa" aria-hidden="true"></i><figure class="pc "><div class="th"><img src="assets/slides/motors_poster.jpg" alt="" loading="lazy"></div><figcaption><b>ESP32 → motors</b><span>Target → step / dir → drivers</span><em class="st go">testing</em></figcaption></figure></div>
       </div>
     </div>
   </section>
 
-  <!-- 7 ── software architecture: live loop on top, offline training below; one component at a time -->
-  <section class="scene" id="soft-scene">
-    <div class="inner" style="max-width:1240px">
-      <div class="eyebrow">Software</div>
-      <h2 class="say mid" data-split>Software architecture</h2>
-      <div class="arch2 rise" style="transition-delay:.5s" id="arch2">
-        <div class="lane"><span class="lbl">live · laptop</span>
-          <button class="comp" data-k="0" type="button"><b>Camera</b><small>frames</small></button><i class="ar"></i>
-          <button class="comp" data-k="1" type="button"><b>Vision</b><small>OpenCV</small></button><i class="ar"></i>
-          <button class="comp" data-k="2" type="button"><b>Tracker</b><small>history + bounces</small></button><i class="ar"></i>
-          <button class="comp" data-k="3" type="button"><b>Policy</b><small>ONNX · 50 Hz</small></button><i class="ar"></i>
-          <button class="comp" data-k="4" type="button"><b>Arduino link</b><small>USB serial</small></button></div>
-        <div class="lane off"><span class="lbl">offline · GPU</span>
-          <button class="comp" data-k="5" type="button"><b>Simulator</b><small>MuJoCo, fitted</small></button><i class="ar"></i>
-          <button class="comp" data-k="6" type="button"><b>Training</b><small>PPO</small></button><i class="ar"></i>
-          <span class="exp">exports the Policy</span></div>
-      </div>
-      <div class="detail" id="detail">
-        <div class="img"><img id="d-img" src="assets/vision/0_original.jpg" alt=""></div>
-        <div><span class="d-tag" id="d-tag"></span><h3 id="d-name">Camera</h3><ul id="d-list"></ul></div>
-      </div>
+  <!-- 7b ── timeline -->
+  <section class="scene">
+    <div class="inner">
+      <div class="eyebrow">Plan</div>
+      <h2 class="say mid" data-split>Project timeline</h2>
+      <table class="tl rise" style="transition-delay:.5s">
+        <thead><tr><th style="width:16%"></th><th>January</th><th>February</th><th>March</th><th>April</th><th>May</th></tr></thead>
+        <tbody><tr><td>Gantry</td><td><span>Finalize design</span></td><td><span>Build and mount on table</span></td><td></td><td></td><td></td></tr><tr><td>Electrical &amp; controls</td><td></td><td><span>Size and wire power supply</span></td><td><span>Measure motor speed and acceleration</span></td><td><span>Test controller on table</span></td><td></td></tr><tr><td>Software &amp; testing</td><td></td><td><span>Develop motor control software</span></td><td><span>Log motor test data</span></td><td><span>Run sim with motor data</span></td><td><span>Play against a person</span></td></tr></tbody>
+      </table>
     </div>
   </section>
 
   <!-- 8 ── bloopers -->
   <section class="scene" data-sfx="scratch@.15">
     <div class="inner">
-      <div class="eyebrow">Bloopers</div>
-      <h2 class="say mid" data-split>It wasn't always pretty.</h2>
+      <div class="eyebrow">Build log</div>
+      <h2 class="say mid" data-split>Bloopers</h2>
       <div class="bloop">
         <div class="polaroid" style="--r:-3deg;--d:.5s"><div class="ph"><img src="assets/slides/bloop_bit_photo.jpg" alt="Teammate smiling, holding a drill, with the drill bit stuck in the board" loading="lazy"></div><p>Drill bit 1, us 0.</p><small>the bit lives there now</small></div>
         <div class="polaroid" style="--r:2.5deg;--d:.62s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_bit.mp4" muted playsinline loop preload="none"></video></div><p>How it happened.</p><small>RIP, bit #1</small></div>
@@ -536,7 +519,7 @@ img,video{display:block;max-width:100%}
   <section class="scene" data-sfx="boom@.5 boom@.75">
     <div class="inner">
       <div class="eyebrow">Bloopers, part 2</div>
-      <h2 class="say mid" data-split>Some tools were "borrowed".</h2>
+      <h2 class="say mid" data-split>Tools we "borrowed"</h2>
       <div class="evidence">
         <figure class="exhibit" style="--r:-2.5deg;--d:.5s"><span class="tag">Exhibit A</span>
           <svg viewBox="0 0 300 300" role="img" aria-label="Sam holding the drill we borrowed">
@@ -572,20 +555,11 @@ img,video{display:block;max-width:100%}
     </div>
   </section>
 
-  <!-- 8c ── team -->
-  <section class="scene" id="team-scene">
-    <div class="inner">
-      <div class="eyebrow">Puckbot</div>
-      <h2 class="say mid" data-split>The team</h2>
-      <div class="team" id="team"></div>
-    </div>
-  </section>
-
   <!-- 8d ── group photos -->
   <section class="scene" data-sfx="pop@.4 pop@.5 pop@.6 pop@.7 pop@.8">
     <div class="inner">
-      <div class="eyebrow">Group photos</div>
-      <h2 class="say mid" data-split>Us, mid-build.</h2>
+      <div class="eyebrow">PuckGang</div>
+      <h2 class="say mid" data-split>Group photos</h2>
       <div class="photos">
         <div style="--d:.4s">group photo 1</div><div style="--d:.5s">group photo 2</div><div style="--d:.6s">group photo 3</div><div style="--d:.7s">group photo 4</div><div style="--d:.8s">group photo 5</div>
       </div>
@@ -602,8 +576,9 @@ img,video{display:block;max-width:100%}
         <figure style="--r:2deg;--d:.4s"><img src="assets/slides/bts_camera.jpg" alt="Overhead camera on a stand, laptop showing its view of the table" loading="lazy"></figure>
         <figure style="--r:-1.5deg;--d:.5s"><img src="assets/slides/bloop_bit_photo.jpg" alt="Drill bit stuck in a board" loading="lazy"></figure>
       </div>
-      <h2 class="say" data-split>Sam, ready when you are.</h2>
-      <p class="lede rise" style="margin:18px auto 0;transition-delay:.9s">Puckbot · USC Makers · <a href="https://github.com/uscmakers/puckbot">GitHub</a> · <a href="https://www.figma.com/slides/G4Z5eb8V5124EqCAHJsoK7">Figma deck</a></p>
+      <h2 class="say" data-split>Thank you!</h2>
+      <p class="say small rise" style="transition-delay:.7s;margin-top:6px">By: PuckGang</p>
+      <p class="lede rise" style="margin:18px auto 0;transition-delay:1s">Puckbot · USC Makers · <a href="https://github.com/uscmakers/puckbot">GitHub</a> · <a href="https://www.figma.com/slides/G4Z5eb8V5124EqCAHJsoK7">Figma deck</a></p>
     </div>
   </section>
 
@@ -622,11 +597,10 @@ document.querySelectorAll('.scene').forEach(scene => {
 
 // ── team: edit this list (photo = path under assets/, or leave '' for initials) ──
 const TEAM = [
-  {name: 'Urvi Bhuwania', role: 'Role', note: 'One fun line', photo: '', ig: 'urvi.bhu5_____'},
-  {name: 'Sam Doane', role: 'Role', note: 'Too good at air hockey', photo: 'assets/slides/sam_face.jpg', ig: 'sam__doane'},
-  {name: 'Vardhan Jain', role: 'Role', note: 'One fun line', photo: ''}, {name: 'Name', role: 'Role', note: 'One fun line', photo: ''},
-  {name: 'Name', role: 'Role', note: 'One fun line', photo: ''}, {name: 'Name', role: 'Role', note: 'One fun line', photo: ''},
-  {name: 'Name', role: 'Role', note: 'One fun line', photo: ''}, {name: 'Name', role: 'Role', note: 'One fun line', photo: ''}];
+  {name: 'Sam Doane', photo: 'assets/team/sam.jpg', ig: 'sam__doane'}, {name: 'Kelly Cai', photo: 'assets/team/kelly.jpg'},
+  {name: 'Rao Deng', photo: 'assets/team/rao.jpg'}, {name: 'Cynthia Liu', photo: 'assets/team/cynthia.jpg'},
+  {name: 'Urvi Bhuwania', photo: 'assets/team/urvi.jpg', ig: 'urvi.bhu5_____'}, {name: 'Vardhan Jain', photo: 'assets/team/vardhan.jpg'},
+  {name: 'Akshay', photo: 'assets/team/akshay.jpg'}];
 {
   const box = document.getElementById('team');
   TEAM.forEach((m, i) => {
@@ -635,7 +609,7 @@ const TEAM = [
     if (m.photo) { const img = document.createElement('img'); img.src = m.photo; img.alt = m.name; img.loading = 'lazy'; inner.appendChild(img); }
     else inner.textContent = m.name.split(/\s+/).map(w => w[0] || '').join('').slice(0, 2).toUpperCase();
     av.appendChild(inner); card.appendChild(av);
-    for (const [tag, text] of [['b', m.name], ['span', m.role], ['small', m.note]]) { const el = document.createElement(tag); el.textContent = text; card.appendChild(el); }
+    for (const [tag, text] of [['b', m.name], ['span', m.role], ['small', m.note]].filter(([, t]) => t)) { const el = document.createElement(tag); el.textContent = text; card.appendChild(el); }
     if (m.ig) { const a = document.createElement('a'); a.className = 'ig'; a.href = 'https://instagram.com/' + encodeURIComponent(m.ig);
       a.target = '_blank'; a.rel = 'noopener'; a.textContent = '@' + m.ig; card.appendChild(a); }
     box.appendChild(card);
@@ -708,48 +682,6 @@ const film = (() => {
   };
 })();
 
-// ── electrical: 1 the gist (dots flow in and out), 2 the motor video zoomed in, 3 it slides aside and the full wiring builds ──
-const elec = (() => {
-  const st = document.getElementById('estage'), v = document.getElementById('evid'), steps = [...document.querySelectorAll('#esteps span')];
-  const GIST = 2.8, VIDEO = 5.2;   // seconds on each phase before moving on
-  let timers = [];
-  const phase = p => { st.dataset.phase = p; steps.forEach((el, k) => el.classList.toggle('on', k === p - 1));
-    if (p === 2) { sfx.play('whoosh'); v.loop = false; v.currentTime = 0; v.play().catch(() => {}); }
-    if (p === 3) { v.loop = true; v.play().catch(() => {}); } };
-  const start = () => { timers.forEach(clearTimeout); v.pause(); phase(1);
-    timers = [setTimeout(() => phase(2), GIST * 1000), setTimeout(() => phase(3), (GIST + VIDEO) * 1000)]; };
-  document.getElementById('ereplay').onclick = start;
-  return {start, stop() { timers.forEach(clearTimeout); v.pause(); }};
-})();
-
-// ── software architecture: step through the components one by one; click one to stop on it ──
-const COMP = [
-  {tag: 'live · input', name: 'Camera', img: 'assets/vision/0_original.jpg', alt: 'Raw overhead photo of the table',
-   pts: ['Overhead camera, frames into OpenCV on the laptop', 'One frame-source interface: photo, video or live camera', 'Live USB camera at 60–120 fps is next']},
-  {tag: 'live · perception', name: 'Vision', img: 'assets/vision/3_result_px.jpg', alt: 'Full table outlined, puck and mallet detected',
-   pts: ['Finds the blue surface, fits its 4 corners', 'Homography: pixels → table inches', 'White shapes sorted into puck, mallets or rejected (lines, logo, rails)']},
-  {tag: 'live · state', name: 'Tracker', img: 'assets/fit/tracks.png', alt: 'Measured puck tracks',
-   pts: ['Keeps the puck position history', 'Velocity from a least-squares fit over the last frames', 'Predicts lossy wall bounces and arrival time']},
-  {tag: 'live · decision', name: 'Policy', img: 'assets/training/iter_150.gif', alt: 'Simulated match played by the policy',
-   pts: ['Small neural net, run with onnxruntime', 'In: puck + mallet history. Out: target x, y', 'Runs at 50 Hz, same inputs as in training']},
-  {tag: 'live · output', name: 'Arduino link', img: 'assets/slides/motors_poster.jpg', alt: 'Motor drivers wired on the floor',
-   pts: ['Target x, y over USB serial', 'Arduino turns it into step + dir pulses', 'Closed-loop drivers move both motors']},
-  {tag: 'offline · model', name: 'Simulator', img: 'assets/fit/tracks.png', alt: 'Puck tracks used to fit the simulator',
-   pts: ['MuJoCo model of our table', 'Physics fitted to 7,726 real frames', 'Friction 0.44 m/s², rail and mallet bounces measured']},
-  {tag: 'offline · learning', name: 'Training', img: 'assets/training/iter_199.gif', alt: 'Policy late in training',
-   pts: ['PPO on a GPU', '4,096 tables simulated at once', 'Exported to ONNX for the laptop']}];
-const arch = (() => {
-  const comps = [...document.querySelectorAll('#arch2 .comp')], box = document.getElementById('detail');
-  const img = document.getElementById('d-img'), tag = document.getElementById('d-tag'), name = document.getElementById('d-name'), list = document.getElementById('d-list');
-  let k = 0, timer = null;
-  const show = i => { k = i; comps.forEach(c => c.classList.toggle('cur', +c.dataset.k === i)); box.classList.add('fade');
-    setTimeout(() => { const c = COMP[i]; img.src = c.img; img.alt = c.alt; tag.textContent = c.tag; name.textContent = c.name;
-      list.replaceChildren(...c.pts.map(t => { const li = document.createElement('li'); li.textContent = t; return li; })); box.classList.remove('fade'); }, 200); };
-  const stop = () => { clearInterval(timer); timer = null; };
-  const start = () => { stop(); show(0); timer = setInterval(() => { show((k + 1) % COMP.length); sfx.play('pop', 0, 1 + k * .06); }, 3400); };
-  comps.forEach(c => c.onclick = () => { stop(); show(+c.dataset.k); });
-  return {start, stop};
-})();
 
 // ── hardware overview: four points on one slide; the live one grows and its picture shows (point 1 = the 3D CAD) ──
 const overview = (() => {
@@ -771,9 +703,7 @@ let current = 0;
 function go(i) { i = Math.max(0, Math.min(scenes.length - 1, i)); deck.scrollTo({top: scenes[i].offsetTop}); }
 const seen = new IntersectionObserver(es => es.forEach(e => {
   if (e.target.id === 'film') e.isIntersecting ? film.play() : film.pause();
-  if (e.target.id === 'elec-scene') e.isIntersecting ? elec.start() : elec.stop();
   if (e.target.id === 'build-scene') e.isIntersecting ? overview.start() : overview.stop();
-  if (e.target.id === 'soft-scene') e.isIntersecting ? arch.start() : arch.stop();
   e.target.querySelectorAll('video.autoplay').forEach(v => e.isIntersecting ? v.play().catch(() => {}) : v.pause());
   if (!e.isIntersecting) return;
   const i = scenes.indexOf(e.target); if (i !== current) { sfx.play('whoosh'); sfx.scene(e.target); } current = i;
