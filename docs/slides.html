@@ -117,6 +117,18 @@ img,video{display:block;max-width:100%}
 .chips div:nth-child(1){transition-delay:.7s}.chips div:nth-child(2){transition-delay:.85s}.chips div:nth-child(3){transition-delay:1s}
 
 /* mechanical: the real CAD, seen from above, moved by the two motors */
+/* parts panel on the overview stage: printed subassemblies, then hardware */
+.shot.parts{background:#fff;display:flex;flex-direction:column;justify-content:center;gap:2.4vh;padding:0 6px}
+.hwrow{display:flex;flex-direction:column;gap:10px;opacity:0;transform:translateY(12px);transition:opacity .6s var(--ease),transform .7s var(--ease)}
+.shot.parts.cur .hwrow{opacity:1;transform:none}.shot.parts.cur .hwrow+.hwrow{transition-delay:.2s}
+.hwlabel{font:12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+.hwlabel span{color:var(--muted);margin-left:8px}
+.hwgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.hwi{position:relative;aspect-ratio:1;width:min(100%,21vh);margin:0 0 8px;border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 14px 30px -24px rgba(20,30,80,.45)}
+.hwi img{position:absolute;inset:4%;width:92%;height:92%;object-fit:contain;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent),linear-gradient(transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
+.hwc b{display:block;font-size:clamp(14px,1.1vw,17px);letter-spacing:-.02em;color:var(--ink)}
+.hwc em{display:block;margin-top:2px;font:600 11px var(--mono);font-style:normal;color:var(--acc)}
+.hwc span{display:block;margin-top:2px;font:11px/1.4 var(--mono);color:var(--muted)}
 .mech{display:grid;grid-template-columns:minmax(0,.5fr) minmax(0,1fr);gap:4vw;align-items:center;width:100%;max-width:1400px}
 .xystage{position:relative;height:min(74vh,760px);border-radius:26px;background:radial-gradient(70% 70% at 50% 45%,#f3f5ff,#fff 75%);overflow:visible}
 #xy3d{position:absolute;inset:0;width:100%;height:100%}
@@ -231,7 +243,8 @@ img,video{display:block;max-width:100%}
 
 /* bloopers */
 .bloop-in{display:grid;grid-template-columns:minmax(0,300px) 1fr;align-items:center;gap:40px}
-.bloop{display:grid;grid-template-columns:repeat(3,minmax(0,min(27vh,300px)));justify-content:center;gap:20px 28px}
+.bloop{display:grid;grid-template-columns:repeat(6,minmax(0,min(13.5vh,150px)));justify-content:center;gap:20px 28px}
+.bloop .polaroid{grid-column:span 2}.bloop .polaroid:nth-child(4){grid-column:2/span 2}
 .polaroid{background:#fff;border-radius:16px;padding:12px 12px 16px;box-shadow:0 24px 50px -28px rgba(20,30,80,.45),0 0 0 1px var(--line);transform:rotate(var(--r)) translateY(30px);opacity:0;transition:all .8s var(--ease);transition-delay:var(--d)}
 .on .polaroid{transform:rotate(var(--r));opacity:1}
 .on .polaroid:hover{transform:rotate(0) scale(1.04);transition-delay:0s}
@@ -441,9 +454,9 @@ img,video{display:block;max-width:100%}
 .hint{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);font:12px var(--mono);color:rgba(255,255,255,.75);z-index:30;transition:opacity .4s}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.w,.rise,.eyebrow,.polaroid,.stage,.score{opacity:1;transform:none;filter:none}.filmbox{transform:none;border-radius:0}}
-@media (max-width:900px){.insp{grid-template-columns:1fr}.insp .arrow{display:none}.team{grid-template-columns:1fr 1fr}.evidence{gap:20px}.photos{height:44vh}.filmbox .phone{right:50%;transform:translate(50%,-50%)!important;height:62vh}.filmbox .cap{right:7vw;bottom:6vh}.ff{right:8vw}
+@media (max-width:900px){.hwgrid{grid-template-columns:1fr 1fr}.insp{grid-template-columns:1fr}.insp .arrow{display:none}.team{grid-template-columns:1fr 1fr}.evidence{gap:20px}.photos{height:44vh}.filmbox .phone{right:50%;transform:translate(50%,-50%)!important;height:62vh}.filmbox .cap{right:7vw;bottom:6vh}.ff{right:8vw}
   .build,.split{grid-template-columns:1fr}.stage{height:46vh}.prow{flex-wrap:wrap}.pl{flex-basis:100%}.pa{display:none}.pc{flex:1 1 40%}.chain{flex-wrap:wrap;gap:10px}.chain li{flex:1 1 30%}.chain li::after{display:none}.ebody{grid-template-columns:1fr}.clip{display:none}.team .mate{flex-basis:calc(50% - 10px)}.tl{font-size:12px}
-  .bloop-in{grid-template-columns:1fr}.bloop{grid-template-columns:1fr 1fr}.bts{grid-template-columns:repeat(3,1fr)}.bts figure:nth-child(n+4){display:none}.tabs a{padding:5px 8px}.count{display:none}.score{top:76px}.score b{font-size:32px}}
+  .bloop-in{grid-template-columns:1fr}.bloop{grid-template-columns:1fr 1fr}.bloop .polaroid,.bloop .polaroid:nth-child(4){grid-column:auto}.bts{grid-template-columns:repeat(3,1fr)}.bts figure:nth-child(n+4){display:none}.tabs a{padding:5px 8px}.count{display:none}.score{top:76px}.score b{font-size:32px}}
 </style>
 </head>
 <body class="dark-on">
@@ -541,13 +554,30 @@ img,video{display:block;max-width:100%}
         <canvas id="gantry" aria-label="3D CAD of the gantry assembling itself on the table, then spinning. Drag to orbit."></canvas>
         <div class="hud" id="hud">loading CAD</div>
         <button class="replay" id="replay" type="button">replay</button>
-        <figure class="shot" data-k="1"><img src="assets/slides/bts_measure.jpg" alt="Measuring and marking the boards for the new wooden table sides" loading="lazy"><figcaption>new wooden sides</figcaption></figure>
+        <!-- parts: the printed subassemblies (Fusion renders) and the hardware we bought (motor is the product photo, the rest CAD renders);  -->
+        <figure class="shot parts" data-k="1">
+          <div class="hwrow"><div class="hwlabel">Printed subassemblies <span>PETG</span></div>
+            <div class="hwgrid">
+              <div class="hwc"><div class="hwi"><img src="assets/slides/sub/front_tower.jpg" alt="Motor tower in Fusion" loading="lazy"></div><b>Motor tower</b><span>motor on a belt-tensioning slide</span></div>
+              <div class="hwc"><div class="hwi"><img src="assets/slides/sub/rear_tower.jpg" alt="Idler tower in Fusion" loading="lazy"></div><b>Idler tower</b><span>turns both belts at the back</span></div>
+              <div class="hwc"><div class="hwi"><img src="assets/slides/sub/beam_joint.jpg" alt="Beam-end joint in Fusion" loading="lazy"></div><b>Beam-end joint</b><span>rides the side rail, guides the belts</span></div>
+              <div class="hwc"><div class="hwi"><img src="assets/slides/sub/y_carriage.jpg" alt="Paddle carrier in Fusion" loading="lazy"></div><b>Paddle carrier</b><span>holds the mallet, clamps the belts</span></div>
+            </div></div>
+          <div class="hwrow"><div class="hwlabel">Hardware</div>
+            <div class="hwgrid">
+              <div class="hwc"><div class="hwi"><img src="assets/slides/mech/motor.jpg" alt="Motor: NEMA 23 closed loop" loading="lazy"></div><b>Motor</b><em>NEMA 23 closed loop</em><span>StepperOnline 23HS40, 3.0 N·m</span></div>
+              <div class="hwc"><div class="hwi"><img src="assets/slides/mech/beltdrive.jpg" alt="Belt drive: HTD-3M, 15 mm" loading="lazy"></div><b>Belt drive</b><em>HTD-3M, 15 mm</em><span>24T pulleys on F608 bearings</span></div>
+              <div class="hwc"><div class="hwi"><img src="assets/slides/mech/rail.jpg" alt="Linear rails: HGR15 rails" loading="lazy"></div><b>Linear rails</b><em>HGR15 rails</em><span>HIWIN + ANWOK, HGH15CA blocks</span></div>
+              <div class="hwc"><div class="hwi"><img src="assets/slides/mech/extrusion.jpg" alt="Frame: 2040 aluminum" loading="lazy"></div><b>Frame</b><em>2040 aluminum</em><span>1,060 mm crossbeam, 1,200 mm sides</span></div>
+            </div></div>
+        </figure>
+        <figure class="shot" data-k="2"><img src="assets/slides/bts_measure.jpg" alt="Measuring and marking the boards for the new wooden table sides" loading="lazy"><figcaption>new wooden sides</figcaption></figure>
         <!-- fit check: the printed paddle carrier in hand, next to the same part in the gantry CAD (rest ghosted) -->
-        <figure class="shot duo" data-k="2">
+        <figure class="shot duo" data-k="3">
           <div class="half photo"><img src="assets/slides/fit_paddle_carrier.jpg" alt="Rao holding the printed paddle carrier, with the mallet and rail block fitted" loading="lazy"><span class="pill">paddle carrier</span></div>
           <div class="half cad"><canvas id="solo" aria-label="Gantry CAD with the paddle carrier highlighted and every other part ghosted"></canvas><span class="pill light">in the gantry</span></div>
         </figure>
-        <figure class="shot whole" data-k="3"><img src="assets/slides/bts_camera.jpg" alt="Overhead camera on a tripod, laptop showing its view of the table" loading="lazy"><figcaption>camera on a tripod</figcaption></figure>
+        <figure class="shot whole" data-k="4"><img src="assets/slides/bts_camera.jpg" alt="Overhead camera on a tripod, laptop showing its view of the table" loading="lazy"><figcaption>camera on a tripod</figcaption></figure>
       </div>
     </div>
   </section>
@@ -631,7 +661,6 @@ img,video{display:block;max-width:100%}
       <div class="bloop">
         <div class="polaroid" style="--r:-3deg;--d:.5s"><div class="ph"><img src="assets/slides/bloop_bit_photo.jpg" alt="Teammate smiling, holding a drill, with the drill bit stuck in the board" loading="lazy"></div><p>Drill bit 1, us 0.</p><small>the bit lives there now</small></div>
         <div class="polaroid" style="--r:2.5deg;--d:.62s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_bit.mp4" muted playsinline loop preload="none"></video></div><p>How it happened.</p><small>RIP, bit #1</small></div>
-        <div class="polaroid" style="--r:-1.5deg;--d:.74s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_holes.mp4" muted playsinline loop preload="none"></video></div><p>Holes: added by force.</p><small>tolerances are a suggestion</small></div>
         <div class="polaroid" style="--r:3deg;--d:.86s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_table.mp4" muted playsinline loop preload="none"></video></div><p>Drilling into the table.</p><small>the table did not consent</small></div>
         <div class="polaroid" style="--r:-2deg;--d:.98s"><div class="ph"><img src="assets/slides/bloop_smashed.jpg" alt="3D-printed gantry part with its screw holes smashed through" loading="lazy"></div><p>Screw holes: forced.</p><small>the part did not survive</small></div>
         <div class="polaroid" style="--r:2.5deg;--d:1.14s"><div class="ph"><img src="assets/slides/bloop_dropped.jpg" alt="Sam in a hallway looking down at everything he just dropped, Vardhan holding his head" loading="lazy"></div><p>Sam dropped everything.</p><small>the bag gave up first</small></div>
@@ -811,13 +840,14 @@ const overview = (() => {
   const facts = [...document.querySelectorAll('#facts li')], shots = [...document.querySelectorAll('.shot')];
   const FIRST = 7.5, EACH = 3.6;   // seconds: the CAD gets time to assemble + spin, then each photo
   let timers = [], cur = 0;
-  const show = k => { cur = k; facts.forEach((f, i) => f.classList.toggle('cur', i === k)); shots.forEach(sh => sh.classList.toggle('cur', +sh.dataset.k === k));
-    solo.toggle(k === 2); };
+  const POINT = [0, 0, 1, 2, 3];   // step -> bullet point: the first point has two steps (CAD, then the parts panel)
+  const show = k => { cur = k; facts.forEach((f, i) => f.classList.toggle('cur', i === POINT[k])); shots.forEach(sh => sh.classList.toggle('cur', +sh.dataset.k === k));
+    solo.toggle(k === 3); };
   const stop = () => { timers.forEach(clearTimeout); timers = []; };
   const start = () => { stop(); show(0); };   // points only advance on Next
-  facts.forEach((f, i) => f.onclick = () => { stop(); show(i); });
+  facts.forEach((f, i) => f.onclick = () => { stop(); show(POINT.indexOf(i)); });
   // Next/Down walks the points; returns false once the last one is showing so the deck moves on
-  const next = () => { stop(); if (cur >= facts.length - 1) return false; show(cur + 1); sfx.play('pop', 0, 1 + cur * .1); return true; };
+  const next = () => { stop(); if (cur >= POINT.length - 1) return false; show(cur + 1); sfx.play('pop', 0, 1 + cur * .1); return true; };
   const prev = () => { stop(); if (cur <= 0) return false; show(cur - 1); return true; };
   return {start, stop, next, prev};
 })();
