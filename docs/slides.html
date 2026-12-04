@@ -152,6 +152,10 @@ img,video{display:block;max-width:100%}
 .polaroid small{display:block;font:11.5px var(--mono);color:var(--muted);margin-top:3px;font-weight:400}
 
 /* end */
+.bts{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin:0 auto 46px;max-width:1100px}
+.bts figure{margin:0;aspect-ratio:4/5;border-radius:18px;overflow:hidden;background:var(--soft);box-shadow:0 24px 50px -30px rgba(20,30,80,.5);transform:translateY(40px) rotate(var(--r));opacity:0;transition:all .9s var(--ease);transition-delay:var(--d)}
+.on .bts figure{transform:rotate(var(--r));opacity:1}
+.bts img,.bts video{width:100%;height:100%;object-fit:cover}
 .end .ring{width:84px;height:84px;margin:0 auto 26px;border-radius:50%;background:var(--ink);box-shadow:inset 0 0 0 16px #fff,0 0 0 3px var(--ink);opacity:0;transform:scale(.6);transition:all .8s var(--ease)}
 .on .ring{opacity:1;transform:none}
 
@@ -165,7 +169,7 @@ img,video{display:block;max-width:100%}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.w,.rise,.eyebrow,.polaroid,.stage,.score{opacity:1;transform:none;filter:none}.filmbox{transform:none;border-radius:0}}
 @media (max-width:900px){.elec{grid-template-columns:1fr}.clip{max-width:240px}.filmbox .phone{right:50%;transform:translate(50%,-50%)!important;height:62vh}.filmbox .cap{right:7vw;bottom:6vh}.ff{right:8vw}
   .build,.split{grid-template-columns:1fr}.stage{height:46vh}.soft3{grid-template-columns:1fr}.soft3 figure:nth-child(n+2){display:none}
-  .bloop{grid-template-columns:1fr 1fr}.tabs a{padding:5px 8px}.count{display:none}.score{top:76px}.score b{font-size:32px}}
+  .bloop{grid-template-columns:1fr 1fr}.bts{grid-template-columns:repeat(3,1fr)}.bts figure:nth-child(n+4){display:none}.tabs a{padding:5px 8px}.count{display:none}.score{top:76px}.score b{font-size:32px}}
 </style>
 </head>
 <body class="dark-on">
@@ -325,8 +329,8 @@ img,video{display:block;max-width:100%}
       <div class="eyebrow">Bloopers</div>
       <h2 class="say mid" data-split>It wasn't always pretty.</h2>
       <div class="bloop">
-        <div class="polaroid" style="--r:-3deg;--d:.5s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_bit.mp4" muted playsinline loop preload="none"></video></div><p>Drill bit 1, us 0.</p><small>RIP, bit #1</small></div>
-        <div class="polaroid" style="--r:2.5deg;--d:.62s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_remains.mp4" muted playsinline loop preload="none"></video></div><p>Inspecting the remains.</p><small>it was like that when we got here</small></div>
+        <div class="polaroid" style="--r:-3deg;--d:.5s"><div class="ph"><img src="assets/slides/bloop_bit_photo.jpg" alt="Teammate smiling, holding a drill, with the drill bit stuck in the board" loading="lazy"></div><p>Drill bit 1, us 0.</p><small>the bit lives there now</small></div>
+        <div class="polaroid" style="--r:2.5deg;--d:.62s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_bit.mp4" muted playsinline loop preload="none"></video></div><p>How it happened.</p><small>RIP, bit #1</small></div>
         <div class="polaroid" style="--r:-1.5deg;--d:.74s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_holes.mp4" muted playsinline loop preload="none"></video></div><p>Holes: added by force.</p><small>tolerances are a suggestion</small></div>
         <div class="polaroid" style="--r:3deg;--d:.86s"><div class="ph"><video class="autoplay" src="assets/slides/bloop_table.mp4" muted playsinline loop preload="none"></video></div><p>Drilling into the table.</p><small>the table did not consent</small></div>
       </div>
@@ -336,7 +340,13 @@ img,video{display:block;max-width:100%}
   <!-- 9 ── end -->
   <section class="scene end">
     <div class="inner" style="text-align:center">
-      <div class="ring"></div>
+      <div class="bts" aria-label="Making of Puckbot">
+        <figure style="--r:-2deg;--d:.1s"><img src="assets/slides/bts_measure.jpg" alt="Measuring and marking boards on the floor" loading="lazy"></figure>
+        <figure style="--r:1.5deg;--d:.2s"><video class="autoplay" src="assets/slides/bts_marking.mp4" muted playsinline loop preload="none" aria-label="Marking cut lines on a board"></video></figure>
+        <figure style="--r:-1deg;--d:.3s"><img src="assets/slides/bts_table.jpg" alt="Table tipped on its side to fit the new rails" loading="lazy"></figure>
+        <figure style="--r:2deg;--d:.4s"><img src="assets/slides/bts_camera.jpg" alt="Overhead camera on a stand, laptop showing its view of the table" loading="lazy"></figure>
+        <figure style="--r:-1.5deg;--d:.5s"><img src="assets/slides/bloop_bit_photo.jpg" alt="Drill bit stuck in a board" loading="lazy"></figure>
+      </div>
       <h2 class="say" data-split>Sam, ready when you are.</h2>
       <p class="lede rise" style="margin:18px auto 0;transition-delay:.9s">Puckbot · USC Makers · <a href="https://github.com/uscmakers/puckbot">GitHub</a> · <a href="https://www.figma.com/slides/G4Z5eb8V5124EqCAHJsoK7">Figma deck</a></p>
     </div>
