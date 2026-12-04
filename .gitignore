@@ -11,3 +11,6 @@ outputs/
 !src/puckbot/rl/sim/demo/*.mp4
 *.avi
 MUJOCO_LOG.TXT
+
+# slide deck videos are small (web-encoded) and must ship with the site
+!docs/assets/slides/*.mp4
